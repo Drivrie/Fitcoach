@@ -234,6 +234,9 @@ function estadoVeterano(){
   t('v83→v86: el esfuerzo aparece en el resumen, ahora por serie',/\(al límite\)/.test(body),'');
   t('v83: si no se marcó esfuerzo, se dice',/sin esfuerzo marcado/.test(body));
   t('v83: se declara qué fuente prevalece',/no sustituyen a estos datos/.test(body));
+  // v95: las notas ya no se rellenan solas; la copia se vuelca con el botón
+  t('v95: al abrir el registro las notas empiezan vacías',w.document.getElementById('l-notes').value==='');
+  w.insertLoadTemplate(k);
   const notas=w.document.getElementById('l-notes').value;
   t('v83→v86: la plantilla de notas trae el esfuerzo por serie',/\(al límite\)/.test(notas),notas.slice(0,120));
   t('v83: la plantilla avisa de que es una copia',/lo que cuenta para la progresión/.test(notas));
@@ -411,6 +414,7 @@ if(!boot(null).esfDetalle){ t('v85: esfDetalle existe',false); } else {
   t('v86: el resumen dice a qué se refieren los kilos',/18 kg por mancuerna/.test(body));
   t('v86: y a qué se refieren las repeticiones',/10-12 por pierna/.test(body));
   t('v86: funciona con registros anteriores a la v85 (sin pesoRef)',/pautado/.test(body));
+  w.insertLoadTemplate(k); // v95: ya no se vuelca sola
   const notas=w.document.getElementById('l-notes').value;
   t('v86: la plantilla de notas trae el esfuerzo por serie',
     /16 kg × 10 \(fácil\)/.test(notas),notas.slice(0,140));
@@ -2291,6 +2295,55 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
   t('v95 comportamiento: un día hecho no ofrece revisarla',!/Revisar semana/.test(tramo));
   w.tab('prog');
   t('v95 comportamiento: Progreso ofrece revisar lo que queda de semana',/Revisar lo que queda de semana \(3 sesiones\)/.test((w.document.getElementById('rev-entry')||{}).innerHTML||''));
+}
+
+/* ---------- 36. v95 · registro de la sesión: escribir sin pelearse con el teclado -------------- */
+{
+  const w=boot(estadoRevision(),{ahora:AHORA});
+  const nd=w.normDuracion,ndi=w.normDistancia;
+  t('v95 registro: normDuracion existe',typeof nd==='function'&&typeof ndi==='function');
+  if(typeof nd==='function'){
+    const casos=[['37','37'],['37:02','37:02'],['37,02','37:02'],['37.2','37:02'],['45 min','45'],["45'",'45'],
+      ['1:05:30','65:30'],['1,05,30','65:30'],['1h05','65'],['1 h','60'],['','?'],[' 50 ','50']];
+    const mal=casos.filter(([a,b])=>nd(a)!==b).map(([a,b])=>a+'→'+nd(a)+' (esperado '+b+')');
+    t('v95 registro: la duración acepta lo que se escribe o copia del reloj',mal.length===0,mal.join(', '));
+    t('v95 registro: una duración sin sentido sigue rechazándose',nd('hola')===null&&nd('37:75')===null);
+    const cd=[['7,34','7.34'],['7.34 km','7.34'],['10.125','10.13'],['7','7'],['','']];
+    const mald=cd.filter(([a,b])=>ndi(a)!==b).map(([a,b])=>a+'→'+ndi(a));
+    t('v95 registro: la distancia acepta «km» y más decimales',mald.length===0,mald.join(', '));
+    t('v95 registro: una distancia sin sentido sigue rechazándose',ndi('siete')===null);
+  }
+  // el formulario
+  w.openLog('2026-12-09','log');
+  const d=w.document;
+  const dur=d.getElementById('l-dur'),ta=d.getElementById('l-notes');
+  t('v95 registro: la duración abre el teclado numérico',dur&&dur.getAttribute('inputmode')==='decimal');
+  t('v95 registro: las notas crecen con lo escrito',ta&&ta.hasAttribute('data-crece'));
+  t('v95 registro: abrir el registro no enfoca las notas',d.activeElement!==ta);
+  // guardar con «45 min» funciona sin aviso
+  let avisos=0;w.alert=()=>{avisos++;};
+  dur.value='45 min';d.getElementById('l-dist').value='';d.getElementById('l-type').value='Fuerza (sesión IA)';
+  w.saveLog();
+  const r=w.S.history.find(h=>h.key==='2026-12-09');
+  t('v95 registro: «45 min» se guarda como 45 sin aviso',avisos===0&&r&&r.duration==='45',r&&r.duration);
+  // modo teclado al enfocar un campo dentro de un panel
+  w.openLog('2026-12-10','add');
+  const inp=d.getElementById('l-dur');inp.focus();
+  inp.dispatchEvent(new w.FocusEvent('focusin',{bubbles:true}));
+  t('v95 registro: enfocar un campo de un panel activa el modo teclado',d.body.classList.contains('teclado-abierto'));
+  w.closeSheet('log-bg');inp.blur();
+  // el reajuste también atiende al desplazamiento de la ventana visible y a lo que se escribe
+  t('v95 registro: se recoloca el campo cuando iOS desplaza la ventana visible',/vv\.addEventListener\('scroll',_pedirAjuste\)/.test(HTML));
+  t('v95 registro: la parte visible se mide desde visualViewport.offsetTop',/top0=vv\?\(vv\.offsetTop\|\|0\):0/.test(HTML));
+  // la revisión del día ya no pierde lo escrito detrás de la copia de las series
+  const h=w.S.history.find(x=>x.key==='2026-12-08'&&x.sets&&x.sets.length);
+  if(h){
+    const copia='(Cargas y esfuerzo registrados serie a serie en la sesión guiada. Lo de abajo es una COPIA para que lo veas: lo que cuenta para la progresión es lo anotado en la sesión, no este texto. Escribe aquí solo comentarios o correcciones, y dilo con palabras si algo no cuadra.)\n'
+      +h.sets.map(e=>e.nombre+': '+w.fmtSetsDetalladas(e)).join('\n');
+    h.notes=copia+'\nCOMENTARIO-MUÑECA';
+    const pd=w.buildDailyPrompt('2026-12-09',{estado:'normal',dolor:[]});
+    t('v95 registro: la revisión del día recibe el comentario escrito detrás de la copia',copia.length>300&&/COMENTARIO-MUÑECA/.test(pd));
+  }else t('v95 registro: hay una sesión de martes con series para probar las notas',false);
 }
 
 /* ============================================================================================ */

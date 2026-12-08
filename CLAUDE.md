@@ -66,7 +66,7 @@ npm install
 npm test
 ```
 `npm test` lo ejecuta en las cinco zonas horarias (Europe/Madrid, UTC, America/Santiago,
-Australia/Sydney, Pacific/Kiritimati). Resultado esperado en v95 sin copia real: **763 OK, 0 fallos**
+Australia/Sydney, Pacific/Kiritimati). Resultado esperado en v95 sin copia real: **777 OK, 0 fallos**
 en cada una (con la copia real se añaden sus 26 comprobaciones).
 
 - Una sola zona: `TZ=Europe/Madrid node test-v95.js`.

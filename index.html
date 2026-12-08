@@ -754,7 +754,7 @@ body{font-size:calc(15px*var(--fs))}
     <div class="fw6 mb-6" style="font-size:calc(13px*var(--fs))">1 · ¿Qué ha pasado?</div>
     <div id="rev-motivo"></div>
     <div class="field"><label>💬 Explícalo con tus palabras (Claude lo tendrá en cuenta)</label>
-      <textarea id="rev-nota" class="u-mh60" placeholder='Ej: "el lunes noté el hombro derecho en el press; el martes bien, pero no quiero cargarlo hasta el fin de semana"'></textarea>
+      <textarea id="rev-nota" data-crece class="u-mh60" placeholder='Ej: "el lunes noté el hombro derecho en el press; el martes bien, pero no quiero cargarlo hasta el fin de semana"'></textarea>
       <div id="rev-nota-hint" class="note mt-6"></div></div>
     <div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">2 · Sesiones que se revisan</div>
     <div id="rev-dias"></div>
@@ -1293,7 +1293,18 @@ applyFontScale();
     document.documentElement.style.setProperty('--vvt',top+'px');
     document.documentElement.style.setProperty('--kb',kb+'px');
     // con el teclado desplegado los paneles pasan a ocupar TODA la ventana visible
-    document.body.classList.toggle('teclado-abierto',kb>90);
+    document.body.classList.toggle('teclado-abierto',kb>90||_escribiendo());
+  }
+  /* v95: el modo teclado ya no depende solo de la geometría. Cuando iOS desplaza la ventana
+     visible para enseñar el campo (offsetTop>0), alto + desplazamiento casi suman la ventana de
+     diseño y el hueco calculado caía por debajo de 90 px: el panel volvía a ser una hoja corta en
+     pleno tecleo. Un campo de texto enfocado dentro de un panel o del reproductor ya cuenta como
+     teclado abierto (en el iPhone siempre lo abre). */
+  function _escribiendo(){
+    const el=document.activeElement;
+    if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName))return false;
+    if(/^(checkbox|radio|range|file|button|submit)$/.test(el.type))return false;
+    return !!(el.closest&&el.closest('.sheet-bg.show,.player.show'));
   }
   setVH();
   if(vv){vv.addEventListener('resize',setVH);vv.addEventListener('scroll',setVH);}
@@ -1317,13 +1328,22 @@ applyFontScale();
     try{
       const r=el.getBoundingClientRect();
       const visH=(vv?vv.height:window.innerHeight);
+      /* v95: las coordenadas de getBoundingClientRect van referidas a la ventana de DISEÑO; la parte
+         visible empieza en visualViewport.offsetTop, no en 0. Antes se comparaba contra [0, alto
+         visible] y, con la ventana visible desplazada, el cálculo daba por bueno o colocaba mal el
+         campo. En un área de texto alta lo que importa es su parte de abajo (donde se escribe). */
+      const top0=vv?(vv.offsetTop||0):0,bot0=top0+visH;
+      const alto=Math.min(r.height,visH*0.6);
       // margen holgado: si el campo ya se ve entero, no se toca nada
-      if(r.bottom<=visH-16&&r.top>=12)return;
+      if(r.top+alto<=bot0-16&&r.top>=top0+12)return;
       const cont=el.closest('.sheet,#player-body,.screen')||null;
       if(cont&&cont.scrollHeight>cont.clientHeight){
         const cr=cont.getBoundingClientRect();
-        // dejar el campo a un tercio de la altura útil: cómodo para la vista y para el pulgar
-        cont.scrollTop+=(r.top-cr.top)-Math.max(12,(visH-cr.top)/3);
+        const arriba=Math.max(cr.top,top0);
+        const util=bot0-arriba;
+        // dejar el campo a un tercio de la altura útil (o más arriba si es alto y no cabe)
+        const hueco=Math.max(12,Math.min(util/3,util-alto-16));
+        cont.scrollTop+=(r.top-arriba)-hueco;
       }else{
         el.scrollIntoView({block:'center',behavior:'auto'});
       }
@@ -1335,11 +1355,37 @@ applyFontScale();
     if(!el||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
     if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;
     _campoActivo=el;
-    [150,420].forEach(t=>setTimeout(_asegurarVisible,t));
+    setVH(); // v95: entra en modo teclado al enfocar, sin esperar a que iOS mueva la ventana
+    [150,420,800].forEach(t=>setTimeout(_asegurarVisible,t));
   });
-  document.addEventListener('focusout',()=>{_campoActivo=null;clearTimeout(_ajusteEnCurso);});
-  if(vv){vv.addEventListener('resize',_pedirAjuste);}
+  // v95: al pasar de un campo a otro hay un focusout seguido de un focusin; se comprueba después
+  // para no deshacer y rehacer el modo teclado (el panel daba un salto entre campos).
+  document.addEventListener('focusout',()=>{_campoActivo=null;clearTimeout(_ajusteEnCurso);setTimeout(setVH,120);});
+  /* v95: el reajuste solo se pedía cuando cambiaba el ALTO visible. Con el teclado ya abierto, al
+     pasar de un campo a otro iOS solo DESPLAZA la ventana visible (evento scroll): el panel, anclado
+     a --vvt, se movía con ella y el campo acababa debajo del teclado sin que nadie lo recolocara.
+     También al escribir: un área de texto que crece puede bajar su última línea bajo el teclado. */
+  if(vv){vv.addEventListener('resize',_pedirAjuste);vv.addEventListener('scroll',_pedirAjuste);}
+  document.addEventListener('input',e=>{
+    const el=e.target;
+    if(el&&el.tagName==='TEXTAREA'&&el.hasAttribute('data-crece'))_crecer(el);
+    if(el&&el===_campoActivo)_pedirAjuste();
+  });
+  window._asegurarVisible=_asegurarVisible; // v95: para el arnés
 })();
+/* v95: las notas crecen con lo escrito hasta un tope (40 % de la ventana visible) en vez de
+   quedarse en una caja de tres líneas con su propio desplazamiento, donde no se veía lo que se
+   escribía. Con el tope el campo entero siempre cabe por encima del teclado. */
+function _crecer(el){
+  try{
+    el.style.height='auto';
+    const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||600;
+    const tope=Math.max(96,Math.round(vh*0.4));
+    const h=Math.min(el.scrollHeight+2,tope);
+    if(h>0)el.style.height=h+'px';
+    el.style.overflowY=el.scrollHeight+2>tope?'auto':'hidden';
+  }catch(_){}
+}
 
 /* --- Fechas --- */
 function weekDates(off){const n=new Date();const d=n.getDay()||7;const mon=new Date(n);mon.setDate(n.getDate()-d+1+off*7);return Array.from({length:7},(_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return x})}
@@ -2648,8 +2694,8 @@ function openLog(key,mode){
     ${dayPicker}
     <div class="field"><label>Tipo</label><select id="l-type">${typeOpts}</select></div>
     <div class="row2">
-      <div class="field"><label>Duración (min o min:seg)</label><input type="text" id="l-dur" placeholder="37 ó 37:02" autocapitalize="off" autocorrect="off"></div>
-      <div class="field"><label>Distancia (km)</label><input type="text" id="l-dist" placeholder="7,34 (opcional)" inputmode="decimal" autocapitalize="off" autocorrect="off"></div>
+      <div class="field"><label>Duración (min o min:seg)</label><input type="text" id="l-dur" placeholder="37 ó 37,02" inputmode="decimal" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="next"></div>
+      <div class="field"><label>Distancia (km)</label><input type="text" id="l-dist" placeholder="7,34 (opcional)" inputmode="decimal" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="next"></div>
     </div>
     <div class="row2">
       <div class="field"><label>kcal (Watch)</label><input type="number" id="l-kcal" placeholder="opcional" inputmode="numeric"></div>
@@ -2679,16 +2725,15 @@ function openLog(key,mode){
       <p class="note mt-6">La distinción importa: las agujetas son parte normal del entrenamiento y solo se anotan como contexto. Una molestia <b>articular o punzante</b> sí hace que el generador evite durante 14 días los ejercicios de más carga o impacto para esa zona, y se le señala a Claude para que adapte en vez de suprimir el movimiento.</p></div>
     ${resumenReal}
     <div class="field"><label style="display:flex;justify-content:space-between;align-items:center">Notas (pesos, series reales, sensaciones)${isAdd?'':`<button class="btn btn-xs" onclick="insertLoadTemplate('${key}')">${(()=>{const s=mainAISess(key);return (s&&s.sets&&s.sets.length)?'＋ Cargas reales':'＋ Plantilla cargas';})()}</button>`}</label>
-      <textarea id="l-notes" placeholder="${isAdd?'Ej: 7,1 km, 5:30/km, 412 kcal, FC media 152...':'Ej: goblet 16kg llegué a 12, press 16kg 3×10 justo...'}"></textarea></div>`;
+      <textarea id="l-notes" data-crece autocapitalize="sentences" placeholder="${isAdd?'Ej: 7,1 km, 5:30/km, 412 kcal, FC media 152...':'Ej: goblet 16kg llegué a 12, press 16kg 3×10 justo...'}"></textarea></div>`;
   openSheet('log-bg');
-  if(window._blkNote){const ta=document.getElementById('l-notes');if(ta)ta.value=window._blkNote;window._blkNote=null;}
-  // v59: al llegar aquí justo tras finalizar la sesión guiada, si hay cargas reales registradas,
-  // precargamos la plantilla con ELLAS automáticamente, para que lo que se ve al registrar coincida
-  // con lo que se acaba de guardar (evita la duda de "¿qué he guardado?").
-  if(!isAdd){
-    const sess=mainAISess(key);
-    if(sess&&sess.sets&&sess.sets.length){const ta=document.getElementById('l-notes');if(ta&&!ta.value.trim())insertLoadTemplate(key);}
-  }
+  if(window._blkNote){const ta=document.getElementById('l-notes');if(ta){ta.value=window._blkNote;_crecer(ta);}window._blkNote=null;}
+  /* v95: desde la v59 las notas se rellenaban solas con una copia de las series y se ENFOCABAN: al
+     abrir el registro saltaba el teclado sobre el último campo del panel, a mitad de la animación,
+     y había que escribir detrás de una copia larga dentro de una caja de tres líneas. Esa copia ya
+     está a la vista en «Esto es lo que se guardará» (v83) y las series viajan aparte; además, en la
+     revisión del día las notas se recortaban a 300 caracteres y lo escrito detrás de la copia se
+     perdía. Las notas empiezan vacías; el botón «＋ Cargas reales» sigue volcándolas si se quieren. */
 }
 function selFatiga(el){document.querySelectorAll('.fatiga-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
 function selOrden(el){document.querySelectorAll('.orden-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');} // v83
@@ -2726,26 +2771,45 @@ function insertLoadTemplate(key){
   } else {
     tpl='Ejercicio 1 (kg × reps logradas): \nEjercicio 2: ';
   }
-  ta.value=(ta.value?ta.value.trimEnd()+'\n':'')+tpl;
+  ta.value=(ta.value?ta.value.trimEnd()+'\n':'')+tpl+'\n';
+  _crecer(ta);
   ta.focus();
+  // v95: cursor al final, que es donde se va a escribir
+  try{const n=ta.value.length;ta.setSelectionRange(n,n);ta.scrollTop=ta.scrollHeight;}catch(_){}
 }
 function selFeel(el){document.querySelectorAll('.feel-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+/* v95: la duración y la distancia rechazaban lo que se escribe con naturalidad o se copia del
+   reloj: «45 min», «1:05:30» (horas), «7,34 km», «10.125». Ahora se limpian las unidades, se aceptan
+   horas y se redondean los km a dos decimales. Devuelven null solo si de verdad no se entiende. */
+function normDuracion(v){
+  let t=String(v||'').trim().toLowerCase();
+  if(!t)return '?';
+  t=t.replace(/\s*(minutos|minuto|mins|min|m|')\s*$/,'').trim();
+  let m=t.match(/^(\d{1,2})\s*h\s*(\d{1,2})?\s*$/); // 1h05 / 1 h
+  if(m)return String(+m[1]*60+(+(m[2]||0)));
+  t=t.replace(/\s+/g,'').replace(/[.,'´]/g,':');
+  if(/^\d{1,3}$/.test(t))return String(+t);
+  m=t.match(/^(\d{1,3}):([0-5]?\d)$/);
+  if(m)return String(+m[1])+':'+m[2].padStart(2,'0');
+  m=t.match(/^(\d{1,2}):([0-5]\d):([0-5]\d)$/);
+  if(m)return String(+m[1]*60+(+m[2]))+':'+m[3];
+  return null;
+}
+function normDistancia(v){
+  let t=String(v||'').trim().toLowerCase().replace(/\s*(km|kms|kilómetros|kilometros)\s*$/,'').replace(/\s+/g,'').replace(',','.');
+  if(!t)return '';
+  if(!/^\d{1,3}(\.\d+)?$/.test(t))return null;
+  return String(Math.round(parseFloat(t)*100)/100);
+}
 function saveLog(){
   let key=S.logKey;
   const daySel=document.getElementById('l-day');
   if(S.logMode==='add'&&daySel)key=daySel.value;
   const type=document.getElementById('l-type').value;
-  let dur=(document.getElementById('l-dur').value||'').trim()||'?';
-  // admite "37", "37:02", "37,02" (coma como separa min:seg también) → normaliza a min o min:seg
-  if(dur!=='?'){
-    dur=dur.replace(/[.,]/g,':'); // por si el usuario usa coma/punto en vez de :
-    if(!/^\d{1,3}(:[0-5]?\d)?$/.test(dur)){alert('Duración: escribe minutos ("37") o minutos:segundos ("37:02").');return;}
-  }
-  let dist=(document.getElementById('l-dist').value||'').trim();
-  if(dist){
-    dist=dist.replace(',','.'); // coma decimal española → punto
-    if(!/^\d{1,3}(\.\d{1,2})?$/.test(dist)){alert('Distancia: escribe los km como "7" o "7,34".');return;}
-  }
+  let dur=normDuracion(document.getElementById('l-dur').value);
+  if(dur===null){alert('Duración: escribe minutos ("37"), minutos y segundos ("37,02") o horas, minutos y segundos ("1,05,30").');return;}
+  let dist=normDistancia(document.getElementById('l-dist').value);
+  if(dist===null){alert('Distancia: escribe los km como "7" o "7,34".');return;}
   const kcal=document.getElementById('l-kcal')?document.getElementById('l-kcal').value:'';
   const hr=document.getElementById('l-hr')?document.getElementById('l-hr').value:'';
   const feel=document.querySelector('.feel-b.sel').dataset.f;
@@ -5937,7 +6001,7 @@ function buildDailyPrompt(key,estado){
     return u?`- ${x.nombre} (${u.fecha})${refSetsCon(u.e,[x])}: ${fmtSetsDetalladas(u.e)}`:`- ${x.nombre}: sin registros anteriores`;}).join('\n');
   const desde=new Date(key+'T00:00:00');desde.setDate(desde.getDate()-7);const dk=fmt(desde);
   const hist=(S.history||[]).filter(h=>h.key&&h.key>=dk&&h.key<key).map(h=>
-    `- ${h.key}: ${h.type||h.title||'Actividad'}${h.duration?', '+h.duration+' min':''}${h.distance?', '+h.distance+' km':''}${h.feeling?', esfuerzo '+h.feeling:''}${h.fatiga&&h.fatiga!=='normal'?', llegaba '+h.fatiga:''}${h.pain&&h.pain.length?', '+(h.painKind==='muscular'?'agujetas en ':'molestia ARTICULAR en ')+h.pain.map(areaLabel).join('/'):''}${h.sets&&h.sets.length?'. Series: '+h.sets.map(e=>e.nombre+refSets(e)+' '+fmtSetsDetalladas(e)).join('; '):''}${h.notes?'. Notas: '+String(h.notes).slice(0,300):''}`).join('\n');
+    `- ${h.key}: ${h.type||h.title||'Actividad'}${h.duration?', '+h.duration+' min':''}${h.distance?', '+h.distance+' km':''}${h.feeling?', esfuerzo '+h.feeling:''}${h.fatiga&&h.fatiga!=='normal'?', llegaba '+h.fatiga:''}${h.pain&&h.pain.length?', '+(h.painKind==='muscular'?'agujetas en ':'molestia ARTICULAR en ')+h.pain.map(areaLabel).join('/'):''}${h.sets&&h.sets.length?'. Series: '+h.sets.map(e=>e.nombre+refSets(e)+' '+fmtSetsDetalladas(e)).join('; '):''}${notasLibres(h)?'. Notas: '+notasLibres(h).slice(0,300):''}`).join('\n'); // v95: sin la copia de las series, que se comía el recorte
   const props=ajustesDelDia(key,estado);
   const pr=props.length?props.map(x=>`- ${x.nombre}: ${_descCambios(x.cambios)||'sin cambio'}. ${x.motivos.concat(x.avisos).join(' ')}`).join('\n'):'- ninguna: las reglas no ven nada que ajustar.';
   return `Actúa como mi entrenador personal. Voy a empezar la sesión de HOY (${key}, "${sess.title||''}"). Antes de empezar, revísala con lo que he hecho estos días y dime si hay que ajustar algo, como harías al verme llegar al gimnasio.

@@ -8,7 +8,7 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
-## v95: revisar lo que queda de semana
+## v95: revisar lo que queda de semana, y escribir al registrar sin pelearse con el teclado
 
 ### De dónde sale
 Petición del usuario: poder pedir una revisión de las sesiones pendientes de la semana en curso por
@@ -59,18 +59,51 @@ curso (la siguiente se planifica el domingo con lo realizado).
   confirmar) y reescribe mesociclo, nutrición y análisis. Para cambios a mitad de semana, usar esta
   revisión.
 
+### Registro de la sesión: teclado y errores al escribir
+Uso real en el iPhone antes de publicar: al guardar la sesión, escribir daba errores y a menudo el
+teclado tapaba el cuadro de texto. Causas encontradas en el código (la geometría exacta de iOS no se
+puede reproducir aquí):
+1. **Las notas se rellenaban y enfocaban solas al abrir el registro** (desde la v59): saltaba el
+   teclado sobre el último campo del panel en plena animación de apertura, y había que escribir
+   detrás de una copia larga de las series dentro de una caja de tres líneas (en Chromium, 70 px de
+   alto con 690 px de texto dentro). Ahora las notas empiezan vacías: la copia ya se ve en «Esto es
+   lo que se guardará» (v83) y el botón «＋ Cargas reales» la sigue volcando si se quiere, con el
+   cursor al final.
+2. **Las notas crecen con lo escrito** hasta el 40 % de la ventana visible, en vez de una caja fija.
+3. **El recolocado solo atendía a cambios de ALTO de la ventana visible.** Con el teclado ya abierto,
+   iOS solo desplaza la ventana visible al pasar de un campo a otro; el panel se movía con ella y
+   nadie recolocaba el campo. Ahora también al desplazarse y al escribir.
+4. **La parte visible se medía desde 0** y no desde `visualViewport.offsetTop`; con la ventana
+   desplazada el cálculo fallaba.
+5. **El modo teclado (panel a pantalla completa, v78) dependía solo de la geometría**, que con la
+   ventana desplazada daba un hueco menor de 90 px y lo desactivaba. Ahora un campo de texto
+   enfocado dentro de un panel ya cuenta como teclado abierto.
+6. **Duración y distancia rechazaban lo normal**: «45 min», «1:05:30» del reloj, «7,34 km». Ahora se
+   aceptan (horas incluidas) y la duración abre el teclado numérico (la coma hace de «:»).
+7. La revisión del día («¿Cómo llegas hoy?») recortaba las notas a 300 caracteres **contando la
+   copia de las series**: lo escrito detrás se perdía. Ahora usa solo lo escrito a mano
+   (`notasLibres`, v88), como el mensaje semanal.
+
 ### Validación
-- **763 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v95.js`), sin la copia
-  real (715 de la v94 + 48 nuevas). Secciones 34 (semana de prueba 7-13 dic. 2026 con lunes y martes
+- **777 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v95.js`), sin la copia
+  real (715 de la v94 + 62 nuevas). Secciones 34 (semana de prueba 7-13 dic. 2026 con lunes y martes
   hechos: vía sin conexión, deshacer, vía Claude con respuesta que intenta tocar el lunes, sesión vacía
   no aplicable, mensaje semanal) y 35 (botones en el detalle del día y en Progreso). Se comprueba que
   lunes y martes quedan idénticos byte a byte.
-- Contra la v94: 5 fallos (versión, caché, función nueva y los dos botones).
+- Sección 36 (registro): formatos de duración y distancia, notas vacías y sin foco al abrir, teclado
+  numérico, modo teclado al enfocar, recolocado por desplazamiento y notas en la revisión del día.
+- Contra la v94: 14 fallos (versión, caché, función nueva, los dos botones y los nueve del registro).
+- Teclado simulado en Chromium (ventana visible falsa de 476 px y desplazada 300 px, como iOS): en la
+  v94 el registro abría con el foco en las notas y una caja de 70 px con todo el texto dentro; en la
+  v95 abre sin foco y la caja crece a 188 px. En ambas el campo quedaba visible: la simulación no
+  reproduce el tapado de iOS, así que la prueba de verdad es en el iPhone.
 - Playwright a 375×812 y 390×844, letra al 100%, 130% y 145%: seis pestañas, la hoja y la vista previa
   sin errores de JavaScript ni desbordes laterales; aplicar cambia el miércoles como se espera.
 - `node --check` correcto, 0 llamadas a `api.anthropic.com`.
 
 ### Pendiente en el iPhone
+- **Registro de la sesión**: tocar las notas, escribir varias líneas y pasar de duración a notas con el
+  teclado abierto; el cuadro no debe quedar tapado ni dar saltos. Escribir «45 min» y «1,05,30».
 - La hoja es larga (chips, nota, días, vista previa): comprobar el desplazamiento y que el teclado no
   tapa la nota ni el cuadro para pegar la respuesta.
 - Copiar y compartir el mensaje, pegar la respuesta de Claude con comillas tipográficas.
