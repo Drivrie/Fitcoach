@@ -340,6 +340,7 @@ body{font-size:calc(15px*var(--fs))}
     <div class="card">
       <div class="card-t">📈 Esta semana</div>
       <div id="wk-prog"></div>
+      <div id="rev-entry"></div>
     </div>
     <div class="card" id="plan-card">
       <div class="card-t">🗓️ Planificar la semana</div>
@@ -656,7 +657,7 @@ body{font-size:calc(15px*var(--fs))}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 94</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 95</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -743,6 +744,35 @@ body{font-size:calc(15px*var(--fs))}
         <textarea class="bridge-out" id="mod-in" placeholder='{ "titulo":..., "ejercicios":[...] }'></textarea></div>
       <button class="btn btn-block" onclick="applyModify()">✓ Aplicar a esta sesión</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="rev-bg">
+  <div class="sheet">
+    <div class="sheet-h"><h3>🩹 Revisar lo que queda de semana</h3><button class="btn btn-sm" onclick="closeSheet('rev-bg')">✕</button></div>
+    <p class="note mb-11">Para algo que ha surgido a mitad de semana: una molestia, otro material, menos tiempo… Solo se revisan las sesiones <b>pendientes</b>. Lo que ya has hecho o registrado esta semana no se toca, y cada sesión revisada se puede deshacer.</p>
+    <div class="fw6 mb-6" style="font-size:calc(13px*var(--fs))">1 · ¿Qué ha pasado?</div>
+    <div id="rev-motivo"></div>
+    <div class="field"><label>💬 Explícalo con tus palabras (Claude lo tendrá en cuenta)</label>
+      <textarea id="rev-nota" data-crece class="u-mh60" placeholder='Ej: "el lunes noté el hombro derecho en el press; el martes bien, pero no quiero cargarlo hasta el fin de semana"'></textarea>
+      <div id="rev-nota-hint" class="note mt-6"></div></div>
+    <div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">2 · Sesiones que se revisan</div>
+    <div id="rev-dias"></div>
+    <div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">3 · Revisar</div>
+    <button class="btn btn-primary btn-block" onclick="revConClaude()">✨ Revisar con Claude (recomendado)</button>
+    <button class="btn btn-block mt-8" onclick="revOffline()">⚡ Revisar sin conexión</button>
+    <p class="note mt-9"><b>Con Claude</b> recibe la semana entera (lo hecho y lo pendiente), tu explicación y las condiciones de cada día, y reorganiza lo pendiente para que la progresión prevista se resienta lo menos posible. <b>Sin conexión</b> aplica reglas: cambia de variante por el material, baja una serie y un escalón en lo que carga una zona con molestia articular (no lo sustituye) y recorta al tiempo de cada día; no interpreta tu texto.</p>
+    <div id="rev-claude" style="display:none;margin-top:12px">
+      <div class="divider"></div>
+      <button class="btn btn-primary btn-block" onclick="revCopiar()" id="rev-copy">📋 Copiar mensaje para Claude</button>
+      <button class="btn btn-block mt-8" onclick="revCompartir()">📤 Compartir con Claude (recomendado en iPhone)</button>
+      <a class="btn btn-block mt-8 nodec" href="https://claude.ai/new" target="_blank" rel="noopener">↗ Abrir claude.ai</a>
+      <button class="btn btn-primary btn-block mt-10" onclick="pasteInto('rev-in',revLeerClaude)">📋 Pegar respuesta y revisar</button>
+      <div class="field mt-10"><label>…o pega aquí la respuesta JSON a mano</label>
+        <textarea class="bridge-out" id="rev-in" placeholder='{ "analisis":"...", "dias":[...] }'></textarea></div>
+      <button class="btn btn-block" onclick="revLeerClaude()">✓ Revisar propuesta</button>
+    </div>
+    <div id="rev-prev" style="margin-top:12px"></div>
   </div>
 </div>
 
@@ -889,6 +919,15 @@ function recentPainAreas(beforeKey,days){
     let d;try{d=new Date(h.key+'T00:00:00');}catch(e){return;}
     if(isNaN(d)||d<start||d>cutoff)return;
     h.pain.forEach(a=>{if(a!=='otra'&&a!=='ninguna')areas.add(a);});
+  });
+  // v95: molestias declaradas al revisar la semana. Cuentan al menos 7 días, porque se declaran
+  // precisamente para las sesiones que quedan.
+  const start7=new Date(cutoff);start7.setDate(start7.getDate()-Math.max(days||14,7));
+  (S.molestias||[]).forEach(m=>{
+    if(!m||m.tipo==='muscular'||!Array.isArray(m.zonas))return;
+    let d;try{d=new Date(m.fecha+'T00:00:00');}catch(e){return;}
+    if(isNaN(d)||d<start7||d>cutoff)return;
+    m.zonas.forEach(a=>{if(a!=='otra'&&a!=='ninguna')areas.add(a);});
   });
   return areas;
 }
@@ -1254,7 +1293,18 @@ applyFontScale();
     document.documentElement.style.setProperty('--vvt',top+'px');
     document.documentElement.style.setProperty('--kb',kb+'px');
     // con el teclado desplegado los paneles pasan a ocupar TODA la ventana visible
-    document.body.classList.toggle('teclado-abierto',kb>90);
+    document.body.classList.toggle('teclado-abierto',kb>90||_escribiendo());
+  }
+  /* v95: el modo teclado ya no depende solo de la geometría. Cuando iOS desplaza la ventana
+     visible para enseñar el campo (offsetTop>0), alto + desplazamiento casi suman la ventana de
+     diseño y el hueco calculado caía por debajo de 90 px: el panel volvía a ser una hoja corta en
+     pleno tecleo. Un campo de texto enfocado dentro de un panel o del reproductor ya cuenta como
+     teclado abierto (en el iPhone siempre lo abre). */
+  function _escribiendo(){
+    const el=document.activeElement;
+    if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName))return false;
+    if(/^(checkbox|radio|range|file|button|submit)$/.test(el.type))return false;
+    return !!(el.closest&&el.closest('.sheet-bg.show,.player.show'));
   }
   setVH();
   if(vv){vv.addEventListener('resize',setVH);vv.addEventListener('scroll',setVH);}
@@ -1278,13 +1328,22 @@ applyFontScale();
     try{
       const r=el.getBoundingClientRect();
       const visH=(vv?vv.height:window.innerHeight);
+      /* v95: las coordenadas de getBoundingClientRect van referidas a la ventana de DISEÑO; la parte
+         visible empieza en visualViewport.offsetTop, no en 0. Antes se comparaba contra [0, alto
+         visible] y, con la ventana visible desplazada, el cálculo daba por bueno o colocaba mal el
+         campo. En un área de texto alta lo que importa es su parte de abajo (donde se escribe). */
+      const top0=vv?(vv.offsetTop||0):0,bot0=top0+visH;
+      const alto=Math.min(r.height,visH*0.6);
       // margen holgado: si el campo ya se ve entero, no se toca nada
-      if(r.bottom<=visH-16&&r.top>=12)return;
+      if(r.top+alto<=bot0-16&&r.top>=top0+12)return;
       const cont=el.closest('.sheet,#player-body,.screen')||null;
       if(cont&&cont.scrollHeight>cont.clientHeight){
         const cr=cont.getBoundingClientRect();
-        // dejar el campo a un tercio de la altura útil: cómodo para la vista y para el pulgar
-        cont.scrollTop+=(r.top-cr.top)-Math.max(12,(visH-cr.top)/3);
+        const arriba=Math.max(cr.top,top0);
+        const util=bot0-arriba;
+        // dejar el campo a un tercio de la altura útil (o más arriba si es alto y no cabe)
+        const hueco=Math.max(12,Math.min(util/3,util-alto-16));
+        cont.scrollTop+=(r.top-arriba)-hueco;
       }else{
         el.scrollIntoView({block:'center',behavior:'auto'});
       }
@@ -1296,11 +1355,37 @@ applyFontScale();
     if(!el||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
     if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;
     _campoActivo=el;
-    [150,420].forEach(t=>setTimeout(_asegurarVisible,t));
+    setVH(); // v95: entra en modo teclado al enfocar, sin esperar a que iOS mueva la ventana
+    [150,420,800].forEach(t=>setTimeout(_asegurarVisible,t));
   });
-  document.addEventListener('focusout',()=>{_campoActivo=null;clearTimeout(_ajusteEnCurso);});
-  if(vv){vv.addEventListener('resize',_pedirAjuste);}
+  // v95: al pasar de un campo a otro hay un focusout seguido de un focusin; se comprueba después
+  // para no deshacer y rehacer el modo teclado (el panel daba un salto entre campos).
+  document.addEventListener('focusout',()=>{_campoActivo=null;clearTimeout(_ajusteEnCurso);setTimeout(setVH,120);});
+  /* v95: el reajuste solo se pedía cuando cambiaba el ALTO visible. Con el teclado ya abierto, al
+     pasar de un campo a otro iOS solo DESPLAZA la ventana visible (evento scroll): el panel, anclado
+     a --vvt, se movía con ella y el campo acababa debajo del teclado sin que nadie lo recolocara.
+     También al escribir: un área de texto que crece puede bajar su última línea bajo el teclado. */
+  if(vv){vv.addEventListener('resize',_pedirAjuste);vv.addEventListener('scroll',_pedirAjuste);}
+  document.addEventListener('input',e=>{
+    const el=e.target;
+    if(el&&el.tagName==='TEXTAREA'&&el.hasAttribute('data-crece'))_crecer(el);
+    if(el&&el===_campoActivo)_pedirAjuste();
+  });
+  window._asegurarVisible=_asegurarVisible; // v95: para el arnés
 })();
+/* v95: las notas crecen con lo escrito hasta un tope (40 % de la ventana visible) en vez de
+   quedarse en una caja de tres líneas con su propio desplazamiento, donde no se veía lo que se
+   escribía. Con el tope el campo entero siempre cabe por encima del teclado. */
+function _crecer(el){
+  try{
+    el.style.height='auto';
+    const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||600;
+    const tope=Math.max(96,Math.round(vh*0.4));
+    const h=Math.min(el.scrollHeight+2,tope);
+    if(h>0)el.style.height=h+'px';
+    el.style.overflowY=el.scrollHeight+2>tope?'auto':'hidden';
+  }catch(_){}
+}
 
 /* --- Fechas --- */
 function weekDates(off){const n=new Date();const d=n.getDay()||7;const mon=new Date(n);mon.setDate(n.getDate()-d+1+off*7);return Array.from({length:7},(_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return x})}
@@ -1895,12 +1980,15 @@ function selDay(key,idx,keep){
       h+=`<div class="sess ${s.type}${s.done?' done':''}${s.skipped?' skipped':''}">
         <div class="sess-h" onclick="tapSess('${key}',${si})"><span class="sess-tt">${esc(s.title)}</span>${badge}</div>
         <div class="sess-m" onclick="tapSess('${key}',${si})">${esc(s.meta||'')}${/…\s*$/.test(s.meta||'')?'<span style="color:var(--text3)"> (el final se perdió al guardarse en una versión anterior)</span>':''}${s.done&&s.log?' · '+esc(s.log.feeling)+' '+esc(s.log.duration)+'min':''}</div>
+        ${s.revision?`<div class="note mt-6" style="border-left:3px solid var(--ai)">🩹 Revisada el ${esc(_fechaCorta(s.revision.fecha))}${s.skipped&&s.skippedBy==='revision'?' (sin sesión)':''}: ${esc(s.revision.cambio||s.revision.motivo||'')}</div>`:''}
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">`;
       if(!s.done&&!s.skipped){
         if(s.type==='ai')h+=`<button class="btn btn-xs" onclick="openModify('${key}')">⚙ Modificar</button>`;
+        if(s.type==='ai'&&S.currentWeek===0&&diaRevisable(key))h+=`<button class="btn btn-xs" onclick="abrirRevision()">🩹 Revisar semana</button>`; // v95
         h+=`<button class="btn btn-xs" onclick="markSkipped('${key}',${si})">⃠ No realizado</button>`;
       }
-      if(s.skipped)h+=`<button class="btn btn-xs" onclick="restoreSession('${key}',${si})">↩ Restaurar</button>`;
+      if(s.skipped&&s.skippedBy!=='revision')h+=`<button class="btn btn-xs" onclick="restoreSession('${key}',${si})">↩ Restaurar</button>`;
+      if(s.type==='ai'&&s._preRevision&&!s.done)h+=`<button class="btn btn-xs" onclick="deshacerRevision('${key}')">↩ Deshacer revisión</button>`; // v95
       if(s.done)h+=`<button class="btn btn-xs" onclick="undoDone('${key}',${si})">↩ Deshacer</button>`;
       h+=`</div></div>`;
     });
@@ -1920,7 +2008,7 @@ function markSkipped(key,si){
 }
 function restoreSession(key,si){
   const s=S.schedule[key]&&S.schedule[key][si];if(!s)return;
-  delete s.skipped;save();renderCal();
+  delete s.skipped;delete s.skippedBy;save();renderCal();
   selDay(key,weekDates(S.currentWeek).map(fmt).indexOf(key),true);renderProg();
 }
 function undoDone(key,si){
@@ -2606,8 +2694,8 @@ function openLog(key,mode){
     ${dayPicker}
     <div class="field"><label>Tipo</label><select id="l-type">${typeOpts}</select></div>
     <div class="row2">
-      <div class="field"><label>Duración (min o min:seg)</label><input type="text" id="l-dur" placeholder="37 ó 37:02" autocapitalize="off" autocorrect="off"></div>
-      <div class="field"><label>Distancia (km)</label><input type="text" id="l-dist" placeholder="7,34 (opcional)" inputmode="decimal" autocapitalize="off" autocorrect="off"></div>
+      <div class="field"><label>Duración (min o min:seg)</label><input type="text" id="l-dur" placeholder="37 ó 37,02" inputmode="decimal" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="next"></div>
+      <div class="field"><label>Distancia (km)</label><input type="text" id="l-dist" placeholder="7,34 (opcional)" inputmode="decimal" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="next"></div>
     </div>
     <div class="row2">
       <div class="field"><label>kcal (Watch)</label><input type="number" id="l-kcal" placeholder="opcional" inputmode="numeric"></div>
@@ -2637,16 +2725,15 @@ function openLog(key,mode){
       <p class="note mt-6">La distinción importa: las agujetas son parte normal del entrenamiento y solo se anotan como contexto. Una molestia <b>articular o punzante</b> sí hace que el generador evite durante 14 días los ejercicios de más carga o impacto para esa zona, y se le señala a Claude para que adapte en vez de suprimir el movimiento.</p></div>
     ${resumenReal}
     <div class="field"><label style="display:flex;justify-content:space-between;align-items:center">Notas (pesos, series reales, sensaciones)${isAdd?'':`<button class="btn btn-xs" onclick="insertLoadTemplate('${key}')">${(()=>{const s=mainAISess(key);return (s&&s.sets&&s.sets.length)?'＋ Cargas reales':'＋ Plantilla cargas';})()}</button>`}</label>
-      <textarea id="l-notes" placeholder="${isAdd?'Ej: 7,1 km, 5:30/km, 412 kcal, FC media 152...':'Ej: goblet 16kg llegué a 12, press 16kg 3×10 justo...'}"></textarea></div>`;
+      <textarea id="l-notes" data-crece autocapitalize="sentences" placeholder="${isAdd?'Ej: 7,1 km, 5:30/km, 412 kcal, FC media 152...':'Ej: goblet 16kg llegué a 12, press 16kg 3×10 justo...'}"></textarea></div>`;
   openSheet('log-bg');
-  if(window._blkNote){const ta=document.getElementById('l-notes');if(ta)ta.value=window._blkNote;window._blkNote=null;}
-  // v59: al llegar aquí justo tras finalizar la sesión guiada, si hay cargas reales registradas,
-  // precargamos la plantilla con ELLAS automáticamente, para que lo que se ve al registrar coincida
-  // con lo que se acaba de guardar (evita la duda de "¿qué he guardado?").
-  if(!isAdd){
-    const sess=mainAISess(key);
-    if(sess&&sess.sets&&sess.sets.length){const ta=document.getElementById('l-notes');if(ta&&!ta.value.trim())insertLoadTemplate(key);}
-  }
+  if(window._blkNote){const ta=document.getElementById('l-notes');if(ta){ta.value=window._blkNote;_crecer(ta);}window._blkNote=null;}
+  /* v95: desde la v59 las notas se rellenaban solas con una copia de las series y se ENFOCABAN: al
+     abrir el registro saltaba el teclado sobre el último campo del panel, a mitad de la animación,
+     y había que escribir detrás de una copia larga dentro de una caja de tres líneas. Esa copia ya
+     está a la vista en «Esto es lo que se guardará» (v83) y las series viajan aparte; además, en la
+     revisión del día las notas se recortaban a 300 caracteres y lo escrito detrás de la copia se
+     perdía. Las notas empiezan vacías; el botón «＋ Cargas reales» sigue volcándolas si se quieren. */
 }
 function selFatiga(el){document.querySelectorAll('.fatiga-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
 function selOrden(el){document.querySelectorAll('.orden-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');} // v83
@@ -2684,26 +2771,45 @@ function insertLoadTemplate(key){
   } else {
     tpl='Ejercicio 1 (kg × reps logradas): \nEjercicio 2: ';
   }
-  ta.value=(ta.value?ta.value.trimEnd()+'\n':'')+tpl;
+  ta.value=(ta.value?ta.value.trimEnd()+'\n':'')+tpl+'\n';
+  _crecer(ta);
   ta.focus();
+  // v95: cursor al final, que es donde se va a escribir
+  try{const n=ta.value.length;ta.setSelectionRange(n,n);ta.scrollTop=ta.scrollHeight;}catch(_){}
 }
 function selFeel(el){document.querySelectorAll('.feel-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+/* v95: la duración y la distancia rechazaban lo que se escribe con naturalidad o se copia del
+   reloj: «45 min», «1:05:30» (horas), «7,34 km», «10.125». Ahora se limpian las unidades, se aceptan
+   horas y se redondean los km a dos decimales. Devuelven null solo si de verdad no se entiende. */
+function normDuracion(v){
+  let t=String(v||'').trim().toLowerCase();
+  if(!t)return '?';
+  t=t.replace(/\s*(minutos|minuto|mins|min|m|')\s*$/,'').trim();
+  let m=t.match(/^(\d{1,2})\s*h\s*(\d{1,2})?\s*$/); // 1h05 / 1 h
+  if(m)return String(+m[1]*60+(+(m[2]||0)));
+  t=t.replace(/\s+/g,'').replace(/[.,'´]/g,':');
+  if(/^\d{1,3}$/.test(t))return String(+t);
+  m=t.match(/^(\d{1,3}):([0-5]?\d)$/);
+  if(m)return String(+m[1])+':'+m[2].padStart(2,'0');
+  m=t.match(/^(\d{1,2}):([0-5]\d):([0-5]\d)$/);
+  if(m)return String(+m[1]*60+(+m[2]))+':'+m[3];
+  return null;
+}
+function normDistancia(v){
+  let t=String(v||'').trim().toLowerCase().replace(/\s*(km|kms|kilómetros|kilometros)\s*$/,'').replace(/\s+/g,'').replace(',','.');
+  if(!t)return '';
+  if(!/^\d{1,3}(\.\d+)?$/.test(t))return null;
+  return String(Math.round(parseFloat(t)*100)/100);
+}
 function saveLog(){
   let key=S.logKey;
   const daySel=document.getElementById('l-day');
   if(S.logMode==='add'&&daySel)key=daySel.value;
   const type=document.getElementById('l-type').value;
-  let dur=(document.getElementById('l-dur').value||'').trim()||'?';
-  // admite "37", "37:02", "37,02" (coma como separa min:seg también) → normaliza a min o min:seg
-  if(dur!=='?'){
-    dur=dur.replace(/[.,]/g,':'); // por si el usuario usa coma/punto en vez de :
-    if(!/^\d{1,3}(:[0-5]?\d)?$/.test(dur)){alert('Duración: escribe minutos ("37") o minutos:segundos ("37:02").');return;}
-  }
-  let dist=(document.getElementById('l-dist').value||'').trim();
-  if(dist){
-    dist=dist.replace(',','.'); // coma decimal española → punto
-    if(!/^\d{1,3}(\.\d{1,2})?$/.test(dist)){alert('Distancia: escribe los km como "7" o "7,34".');return;}
-  }
+  let dur=normDuracion(document.getElementById('l-dur').value);
+  if(dur===null){alert('Duración: escribe minutos ("37"), minutos y segundos ("37,02") o horas, minutos y segundos ("1,05,30").');return;}
+  let dist=normDistancia(document.getElementById('l-dist').value);
+  if(dist===null){alert('Distancia: escribe los km como "7" o "7,34".');return;}
   const kcal=document.getElementById('l-kcal')?document.getElementById('l-kcal').value:'';
   const hr=document.getElementById('l-hr')?document.getElementById('l-hr').value:'';
   const feel=document.querySelector('.feel-b.sel').dataset.f;
@@ -2725,6 +2831,7 @@ function saveLog(){
   // v52: si el reproductor registró cargas serie a serie, viajan con el registro y el historial
   if(type.includes('IA')&&aiIdx>=0&&S.schedule[key][aiIdx].sets)log.sets=S.schedule[key][aiIdx].sets;
   if(type.includes('IA')&&aiIdx>=0&&S.schedule[key][aiIdx].ajusteDia)log.ajusteDia=S.schedule[key][aiIdx].ajusteDia; // v87
+  if(type.includes('IA')&&aiIdx>=0&&S.schedule[key][aiIdx].revision)log.revision=S.schedule[key][aiIdx].revision; // v95
   if(type.includes('IA')&&aiIdx>=0){S.schedule[key][aiIdx].done=true;S.schedule[key][aiIdx].log=log;}
   else{
     const fIdx=S.schedule[key].findIndex(s=>s.type==='free'&&!s.done);
@@ -2757,6 +2864,7 @@ function openAdd(){
 function weekAdherencePct(){return weekStats();}
 function renderProg(){
   renderExc(); // v90: la planificación de la semana vive en Progreso
+  pintarEntradaRevision(); // v95
   const dates=weekDates(S.currentWeek);
   const {planned,done,pct}=weekAdherencePct();
   document.getElementById('wk-prog').innerHTML=`
@@ -3759,7 +3867,8 @@ ${coherenciaObjetivosTxt()}`;
     if(cmp)histTxt+='\n\nCUMPLIMIENTO REAL (lo que te pauté frente a lo que hice, últimas 3 semanas). Es la base de la progresión. La etiqueta entre corchetes al final de cada ejercicio es la DECISIÓN que sale de aplicar la regla de PROGRESIÓN a esos datos; la app la calcula con la fórmula de Epley y con mis escalones de carga reales: «sube a X kg y vuelve a la parte baja del rango», «misma carga una sesión más para confirmarlo», «misma carga y rango ampliado a A-B», «subida escalonada», «técnica dudosa → misma carga», «suma repeticiones», «consolidar», «mantener o bajar». «Tope abierto» en una serie = la última, que pude llevar por encima del tope hasta RIR 1; «técnica limpia/dudosa» = lo que marqué al terminar el ejercicio. Síguela salvo que tengas un motivo, y si te apartas dilo en "nota_progresion". El "esfuerzo por serie" es lo que marqué al cerrar CADA serie, en orden (s1, s2, s3…): «RIR n» = repeticiones que creo que me quedaban (3+ = tres o más); «a fallo técnico» = esa serie la llevé hasta no poder hacer otra repetición con buena técnica, así que sus repeticiones son un dato y no una estimación. En registros anteriores a la v88: fácil ≈ RIR 3 o más, justo ≈ RIR 1-2, al límite ≈ RIR 0; ojo, esas etiquetas antiguas venían premarcadas con la de la serie anterior y tienden a repetirse, así que dales menos peso que a un RIR numérico. Si una serie pone "sin marcar", no supongas nada de ella.\nAVISO SOBRE LAS UNIDADES: los kilos y las repeticiones que registro son NÚMEROS, sin unidad implícita. Su significado es el del campo "pautado" que acompaña a cada ejercicio: si pautaste "16 kg por mancuerna" y "8-10 por pierna", entonces "16 kg × 10" significa 16 kg en cada mano y 10 repeticiones POR PIERNA, no en total. Interpreta siempre el registro con esa referencia, y si en algún ejercicio no aparece el campo "pautado", dilo en "meta" en vez de suponer:\n'+cmp;
     const h=S.history.slice(0,38); // ~4 semanas completas con margen, a tu ritmo (hasta 9 ses./sem)
     histTxt+='\n\nHISTORIAL DE SESIONES COMPLETADAS (hasta ~4 semanas, más reciente primero; da más peso a la última semana para decidir la carga inmediata, y usa el conjunto para ver la trayectoria del mesociclo: si progreso, me estanco o acumulo fatiga):\n'+
-      (h.length?h.map(x=>`- ${x.key}: ${x.title}, ${x.duration}min${x.distance?' '+x.distance+'km':''}${x.kcal?' · '+x.kcal+' kcal':''}${x.hr?' · FC media '+x.hr:''}, esfuerzo ${x.feeling}${x.fatiga&&x.fatiga!=='normal'?' · llegaba '+x.fatiga:''}${x.pain&&x.pain.length?' · '+(x.painKind==='muscular'?'agujetas/molestia muscular en ':'molestia ARTICULAR en ')+x.pain.map(areaLabel).join('/'):''}${x.orden?' · esta actividad fue '+(x.orden==='antes'?'ANTES':'DESPUÉS')+' de la otra del día'+(x.sepH!=null?' ('+x.sepH+' h de separación)':' (separación sin anotar)'):''}. ${notasLibres(x)}${x.ajusteDia&&((x.ajusteDia.cambios||[]).length||(x.ajusteDia.rechazados||[]).length)?' AJUSTE DEL DÍA ('+(x.ajusteDia.fuente==='claude'?'revisado con Claude':'reglas de la app')+', llegaba '+x.ajusteDia.estado+(x.ajusteDia.dolor&&x.ajusteDia.dolor.length?', molestia '+x.ajusteDia.dolor.map(areaLabel).join('/'):'')+'): '+((x.ajusteDia.cambios||[]).length?'aplicado '+x.ajusteDia.cambios.map(c=>c.nombre+' ['+c.desc+']').join('; '):'nada aplicado')+((x.ajusteDia.rechazados||[]).length?'; rechacé '+x.ajusteDia.rechazados.map(c=>c.nombre+' ['+c.desc+']').join('; '):'')+'.':''}${cargasHist(x,cmpKeys)}`).join('\n'):'(ninguna registrada)');
+      (h.length?h.map(x=>`- ${x.key}: ${x.title}, ${x.duration}min${x.distance?' '+x.distance+'km':''}${x.kcal?' · '+x.kcal+' kcal':''}${x.hr?' · FC media '+x.hr:''}, esfuerzo ${x.feeling}${x.fatiga&&x.fatiga!=='normal'?' · llegaba '+x.fatiga:''}${x.pain&&x.pain.length?' · '+(x.painKind==='muscular'?'agujetas/molestia muscular en ':'molestia ARTICULAR en ')+x.pain.map(areaLabel).join('/'):''}${x.orden?' · esta actividad fue '+(x.orden==='antes'?'ANTES':'DESPUÉS')+' de la otra del día'+(x.sepH!=null?' ('+x.sepH+' h de separación)':' (separación sin anotar)'):''}. ${notasLibres(x)}${x.ajusteDia&&((x.ajusteDia.cambios||[]).length||(x.ajusteDia.rechazados||[]).length)?' AJUSTE DEL DÍA ('+(x.ajusteDia.fuente==='claude'?'revisado con Claude':'reglas de la app')+', llegaba '+x.ajusteDia.estado+(x.ajusteDia.dolor&&x.ajusteDia.dolor.length?', molestia '+x.ajusteDia.dolor.map(areaLabel).join('/'):'')+'): '+((x.ajusteDia.cambios||[]).length?'aplicado '+x.ajusteDia.cambios.map(c=>c.nombre+' ['+c.desc+']').join('; '):'nada aplicado')+((x.ajusteDia.rechazados||[]).length?'; rechacé '+x.ajusteDia.rechazados.map(c=>c.nombre+' ['+c.desc+']').join('; '):'')+'.':''}${revHist(x)}${cargasHist(x,cmpKeys)}`).join('\n'):'(ninguna registrada)');
+    histTxt+=revisionesTxt(); // v95
   }
   // v75 · volumen semanal por grupo muscular, fuerza estimada, cardio y memoria del entrenador
   let coachTxt='';
@@ -5892,7 +6001,7 @@ function buildDailyPrompt(key,estado){
     return u?`- ${x.nombre} (${u.fecha})${refSetsCon(u.e,[x])}: ${fmtSetsDetalladas(u.e)}`:`- ${x.nombre}: sin registros anteriores`;}).join('\n');
   const desde=new Date(key+'T00:00:00');desde.setDate(desde.getDate()-7);const dk=fmt(desde);
   const hist=(S.history||[]).filter(h=>h.key&&h.key>=dk&&h.key<key).map(h=>
-    `- ${h.key}: ${h.type||h.title||'Actividad'}${h.duration?', '+h.duration+' min':''}${h.distance?', '+h.distance+' km':''}${h.feeling?', esfuerzo '+h.feeling:''}${h.fatiga&&h.fatiga!=='normal'?', llegaba '+h.fatiga:''}${h.pain&&h.pain.length?', '+(h.painKind==='muscular'?'agujetas en ':'molestia ARTICULAR en ')+h.pain.map(areaLabel).join('/'):''}${h.sets&&h.sets.length?'. Series: '+h.sets.map(e=>e.nombre+refSets(e)+' '+fmtSetsDetalladas(e)).join('; '):''}${h.notes?'. Notas: '+String(h.notes).slice(0,300):''}`).join('\n');
+    `- ${h.key}: ${h.type||h.title||'Actividad'}${h.duration?', '+h.duration+' min':''}${h.distance?', '+h.distance+' km':''}${h.feeling?', esfuerzo '+h.feeling:''}${h.fatiga&&h.fatiga!=='normal'?', llegaba '+h.fatiga:''}${h.pain&&h.pain.length?', '+(h.painKind==='muscular'?'agujetas en ':'molestia ARTICULAR en ')+h.pain.map(areaLabel).join('/'):''}${h.sets&&h.sets.length?'. Series: '+h.sets.map(e=>e.nombre+refSets(e)+' '+fmtSetsDetalladas(e)).join('; '):''}${notasLibres(h)?'. Notas: '+notasLibres(h).slice(0,300):''}`).join('\n'); // v95: sin la copia de las series, que se comía el recorte
   const props=ajustesDelDia(key,estado);
   const pr=props.length?props.map(x=>`- ${x.nombre}: ${_descCambios(x.cambios)||'sin cambio'}. ${x.motivos.concat(x.avisos).join(' ')}`).join('\n'):'- ninguna: las reglas no ven nada que ajustar.';
   return `Actúa como mi entrenador personal. Voy a empezar la sesión de HOY (${key}, "${sess.title||''}"). Antes de empezar, revísala con lo que he hecho estos días y dime si hay que ajustar algo, como harías al verme llegar al gimnasio.
@@ -7648,6 +7757,522 @@ function confirmDeleteAll(){
   // v94: también la copia interna; si no, con las revisiones al arrancar volvería a imponerse
   clearTimeout(_mirrorT);
   idbSet('estado',null).catch(()=>{}).then(()=>location.reload());
+}
+
+/* ============================================================
+   v95 · REVISIÓN DE LO QUE QUEDA DE SEMANA
+   El plan se hace el domingo. Si a mitad de semana surge algo (una molestia tras una sesión, otro
+   material, menos tiempo), hasta la v94 solo se podía:
+     · revisar el día al pulsar Empezar (v87): un solo día, en el momento, ajustes de ±1;
+     · «⚙ Modificar» un día (v58): uno a uno y pensado para un cambio de material;
+     · replanificar la semana en curso: rehace en vez de adaptar, puede sobrescribir un día YA HECHO
+       (tras un confirm) y reescribe mesociclo, nutrición y análisis.
+   Ahora se revisan juntas las sesiones PENDIENTES, con Claude (vía principal) o con reglas.
+   Garantías que no dependen de lo que devuelva Claude:
+     · solo se tocan días de la semana en curso, de hoy en adelante, con sesión IA sin hacer, sin
+       series registradas y sin registro en el historial (`diaRevisable`);
+     · cualquier día fuera de esa lista que venga en la respuesta se ignora y se dice;
+     · no se tocan mesociclo, nutrición, análisis semanal ni historial;
+     · cada sesión guarda su versión anterior en `_preRevision` (↩ Deshacer revisión);
+     · la revisión queda en `S.revisiones` y llega al mensaje semanal siguiente;
+     · la molestia declarada queda en `S.molestias` y cuenta como molestia reciente (7 días).
+   ============================================================ */
+let REV={dias:[],zonas:[],tipo:'articular',desde:null,abierto:null,prop:null,marcados:{}};
+function _revRegistrada(key){
+  const s=mainAISess(key);
+  if(s&&Array.isArray(s.sets)&&s.sets.some(e=>e&&Array.isArray(e.series)&&e.series.length))return true;
+  return (S.history||[]).some(h=>h.key===key&&Array.isArray(h.sets)&&h.sets.length&&/IA/.test(h.type||h.title||'IA'));
+}
+function diaRevisable(key){
+  if(weekDates(0).map(fmt).indexOf(key)<0)return false;
+  if(key<todayKey())return false;
+  const s=mainAISess(key);
+  if(!s||!Array.isArray(s.exercises)||!s.exercises.length)return false;
+  if(s.done)return false;
+  if(s.skipped&&s.skippedBy!=='revision')return false;
+  return !_revRegistrada(key);
+}
+function diasRevisables(){return weekDates(0).map(fmt).filter(diaRevisable);}
+function registrarMolestia(zonas,tipo,desde,nota){
+  const z=(zonas||[]).filter(a=>PAIN_AREAS.some(p=>p[0]===a));
+  if(!z.length)return;
+  if(!Array.isArray(S.molestias))S.molestias=[];
+  S.molestias.unshift({fecha:desde||todayKey(),zonas:z,tipo:tipo==='muscular'?'muscular':'articular',
+    nota:cleanStr(nota||'',300),origen:'revision',anotada:todayKey()});
+  S.molestias=S.molestias.slice(0,30);
+}
+function pintarEntradaRevision(){
+  const el=document.getElementById('rev-entry');if(!el)return;
+  const n=diasRevisables().length;
+  el.innerHTML=n?`<button class="btn btn-block mt-10" onclick="abrirRevision()">🩹 Revisar lo que queda de semana (${n} ${n>1?'sesiones':'sesión'})</button>`:'';
+}
+function abrirRevision(){
+  if(S.currentWeek!==0){S.currentWeek=0;save();renderCal();}
+  const dias=diasRevisables();
+  if(!dias.length){alert('No quedan sesiones pendientes que revisar esta semana: las que quedan ya están hechas, registradas o marcadas como no realizadas.');return;}
+  REV={dias:dias.slice(),zonas:[],tipo:'articular',desde:todayKey(),abierto:null,prop:null,marcados:{}};
+  const n=document.getElementById('rev-nota');if(n)n.value='';
+  const ri=document.getElementById('rev-in');if(ri)ri.value='';
+  const rc=document.getElementById('rev-claude');if(rc)rc.style.display='none';
+  revPintar();openSheet('rev-bg');
+}
+function revPintar(){
+  const m=document.getElementById('rev-motivo');
+  if(m){
+    const sem=weekDates(0);const hoy=todayKey();
+    const zonas=PAIN_AREAS.map(([k,l])=>`<span class="chip${REV.zonas.includes(k)?' sel':''}" onclick="revZona('${k}')">${l}</span>`).join('');
+    let extra='';
+    if(REV.zonas.length){
+      extra=`<div class="note mb-9" style="padding:7px 10px">¿Qué tipo de molestia?</div>
+        <div class="mb-9"><span class="chip${REV.tipo==='articular'?' sel':''}" onclick="revTipo('articular')">Articular / dolor</span><span class="chip${REV.tipo==='muscular'?' sel':''}" onclick="revTipo('muscular')">Agujetas / muscular</span></div>
+        <div class="note mb-9" style="padding:7px 10px">¿Desde qué día?</div>
+        <div class="mb-9">${sem.map((d,i)=>{const k=fmt(d);if(k>hoy)return '';
+          return `<span class="chip${REV.desde===k?' sel':''}" onclick="revDesde('${k}')">${DAYS[i]} ${d.getDate()}</span>`;}).join('')}</div>`;
+    }
+    m.innerHTML=`<div class="note mb-9" style="padding:7px 10px">Molestia (opcional): ¿dónde?</div><div class="mb-9">${zonas}</div>${extra}
+      <p class="note mb-9">¿Otro material o menos tiempo algún día? Cámbialo en cada sesión, abajo.</p>`;
+  }
+  const d=document.getElementById('rev-dias');
+  if(d){
+    const sem=weekDates(0).map(fmt);
+    const gen=S.profile.equipos||['ninguno'];
+    d.innerHTML=diasRevisables().map(k=>{
+      const i=sem.indexOf(k),s=mainAISess(k),o=excDia(k),sel=REV.dias.includes(k);
+      const cond=o?`<b style="color:var(--warn)">📌 ${esc(excTxt(o))}</b>`:`<span style="color:var(--text3)">${minutosDia(k,DAYS[i])} min · ${esc(equipLabels(gen))}</span>`;
+      let ed='';
+      if(REV.abierto===k){
+        const raw=(S.dayOverrides||{})[k]||{};const eqSel=raw.equipos||null;
+        ed=`<div style="margin-top:9px;padding-top:9px;border-top:1px solid var(--border)">
+          <div class="mb-9"><span class="chip${raw.sinSesion?' sel':''}" onclick="revExc('${k}','sin')">🚫 No podré entrenar este día</span></div>
+          ${raw.sinSesion?'':`<div class="note mb-9" style="padding:7px 10px">Tiempo de ese día</div>
+          <div class="mb-9"><span class="chip${!raw.min?' sel':''}" onclick="revExc('${k}','min',0)">Como siempre</span>${EXC_MIN.map(x=>`<span class="chip${+raw.min===x?' sel':''}" onclick="revExc('${k}','min',${x})">${x}′</span>`).join('')}</div>
+          <div class="note mb-9" style="padding:7px 10px">Material de ese día</div>
+          <div class="mb-9"><span class="chip${!eqSel?' sel':''}" onclick="revExc('${k}','eq',null)">Como siempre</span>${EQUIP_LIST.map(([q,l])=>`<span class="chip${eqSel&&eqSel.includes(q)?' sel':''}" onclick="revExc('${k}','eq','${q}')">${l}</span>`).join('')}</div>`}
+          <button class="btn btn-block" onclick="revAbrir(null)">Listo</button></div>`;
+      }
+      return `<div style="padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--surface2);border:1px solid ${sel?'var(--ai)':'var(--border)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="min-width:0"><div class="fw6">${DAY_NAMES[i]} ${_fechaCorta(k)} <span style="font-weight:400;color:var(--text2)">· ${esc(s.title||'Sesión')}${s.revision?' · ya revisada':''}</span></div>
+            <div style="font-size:calc(13px*var(--fs));margin-top:2px">${cond}</div></div>
+          <span class="chip${sel?' sel':''}" style="flex-shrink:0" onclick="revDia('${k}')">${sel?'✓ Revisar':'No tocar'}</span>
+        </div>
+        ${REV.abierto===k?ed:`<button class="btn btn-xs mt-8" onclick="revAbrir('${k}')">Cambiar tiempo o material</button>`}</div>`;
+    }).join('')||'<p class="note">No quedan sesiones pendientes esta semana.</p>';
+  }
+}
+function revZona(k){const i=REV.zonas.indexOf(k);if(i>=0)REV.zonas.splice(i,1);else REV.zonas.push(k);REV.prop=null;revPintar();revLimpiarPrev();}
+function revTipo(t){REV.tipo=t;REV.prop=null;revPintar();revLimpiarPrev();}
+function revDesde(k){REV.desde=k;revPintar();}
+function revDia(k){const i=REV.dias.indexOf(k);if(i>=0)REV.dias.splice(i,1);else REV.dias.push(k);REV.dias.sort();REV.prop=null;revPintar();revLimpiarPrev();}
+function revAbrir(k){REV.abierto=k;revPintar();}
+// Los cambios de tiempo y material se guardan como los de la v89 (por fecha): así los ven también
+// el validador, el reproductor y el mensaje semanal.
+function revExc(k,campo,v){
+  const o=_excObj(k);
+  if(campo==='sin')o.sinSesion=!o.sinSesion;
+  else if(campo==='min'){if(v)o.min=v;else delete o.min;}
+  else if(campo==='eq'){
+    if(v==null)delete o.equipos;
+    else{let l=o.equipos?o.equipos.slice():[];
+      if(v==='ninguno')l=['ninguno'];
+      else{l=l.filter(x=>x!=='ninguno');const i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);}
+      if(l.length)o.equipos=l;else delete o.equipos;}
+  }
+  _excLimpia(k);if(!REV.dias.includes(k)){REV.dias.push(k);REV.dias.sort();}
+  REV.prop=null;save();revPintar();revLimpiarPrev();renderCal();
+}
+function revLimpiarPrev(){const p=document.getElementById('rev-prev');if(p)p.innerHTML='';}
+function _revMotivoOk(){
+  if(!REV.dias.length){alert('Marca al menos una sesión para revisar.');return false;}
+  const hayCond=REV.dias.some(k=>excDia(k));
+  if(!REV.zonas.length&&!userNoteFrom('rev-nota')&&!hayCond){
+    alert('Cuenta qué ha pasado: marca una molestia, cambia el tiempo o el material de algún día, o explícalo en el texto.');return false;}
+  return true;
+}
+function _revExLinea(e){
+  if(isBlock(e))return `[bloque ${blockType(e)}] ${e.nombre}: ${(e.movimientos||[]).map(m=>m.nombre).filter(Boolean).join(', ')}`;
+  return `${e.nombre}: ${e.series||'?'}×${e.reps||'?'}${e.peso?' @ '+e.peso:''}${e.escalon?` (escalonada: ${e.escalon.kg} kg en ${e.escalon.series} serie${e.escalon.series>1?'s':''})`:''}, descanso ${e.descanso_seg||'?'} s, RIR ${e.rir||'?'}${e.musculos?' ('+e.musculos+')':''}`;
+}
+function _revRegistroTxt(key){
+  const h=(S.history||[]).find(x=>x.key===key&&Array.isArray(x.sets)&&x.sets.length);
+  if(!h)return '';
+  const ser=h.sets.map(e=>`${e.nombre}: ${(e.series||[]).map(x=>`${x.kg!=null&&x.kg!==''?x.kg+' kg':x.banda?'banda '+x.banda:''}×${x.reps}${x.fallo?' (fallo)':x.rir!=null?' RIR '+x.rir:''}`).join(', ')}`).join('; ');
+  const dolor=h.pain&&h.pain.length?` · MOLESTIA ${h.painKind==='muscular'?'muscular':'articular'} en ${h.pain.map(areaLabel).join('/')}`:'';
+  return `\n    Registrado: ${ser}${dolor}`;
+}
+function _volDe(listas){
+  const vol={};MG_ORDER.forEach(g=>{vol[g]=0;});
+  (listas||[]).forEach(ejs=>(ejs||[]).forEach(ex=>{
+    if(!ex||isBlock(ex))return;const n=+ex.series||0;if(!n)return;
+    gruposPonderados(ex).forEach(({g,w})=>{if(vol[g]!=null)vol[g]+=n*w;});
+  }));
+  MG_ORDER.forEach(g=>{vol[g]=Math.round(vol[g]*2)/2;});
+  return vol;
+}
+// Ejercicios de la semana tal y como está ahora (lo revisado por una revisión anterior incluido)
+function _revSemanaActual(){
+  return weekDates(0).map(fmt).map(k=>{
+    const s=mainAISess(k);
+    if(!s||!Array.isArray(s.exercises)||(s.skipped&&!s.done))return [];
+    return s.exercises;
+  });
+}
+function revMotivoTxt(m){
+  const t=[];
+  if(m.zonas&&m.zonas.length)t.push(`molestia ${m.tipo==='muscular'?'muscular':'articular'} en ${m.zonas.map(areaLabel).join('/').toLowerCase()}${m.desde?' desde el '+_fechaCorta(m.desde):''}`);
+  (m.condiciones||[]).forEach(c=>t.push(`${_fechaCorta(c.key)}: ${c.txt}`));
+  if(m.texto)t.push('«'+m.texto+'»');
+  return t.join('; ')||'sin motivo indicado';
+}
+function revPrompt(){
+  const sem=weekDates(0),keys=sem.map(fmt),hoy=todayKey();
+  const p=S.profile;
+  const objLabels=(p.objetivos||['bienestar']).map(o=>GOAL_LABELS[o]||o).join(' + ');
+  const mi=mesoInfo(programWeekFor(hoy),hoy);
+  const mesoTxt=mi?`bloque ${mi.block}, semana ${mi.wInBlock} de ${mi.len}${mi.focus?' ('+mi.focus+')':''}`:(S.mesoFocus||'sin fase definida');
+  const nota=userNoteFrom('rev-nota');
+  const riesgo=new Set((p.limitaciones||[]).filter(a=>a!=='ninguna'&&a!=='otra'));
+  const limit=(riesgo.size||(p.limitacionesNota||'').trim())?`\n- Limitaciones fijas de mi perfil: ${[...riesgo].map(areaLabel).join(', ')}${p.limitacionesNota?' — '+p.limitacionesNota:''}`:'';
+  const semana=keys.map((k,i)=>{
+    const s=mainAISess(k);
+    const cab=`${DAYS[i]} (${DAY_NAMES[i]} ${_fechaCorta(k)})`;
+    if(!s||!Array.isArray(s.exercises)||!s.exercises.length){
+      const libre=(S.schedule[k]||[]).find(x=>x.type==='free');
+      return `- ${cab}: sin sesión de fuerza${libre?' (actividad libre'+(libre.done?', hecha':'')+')':''}.`;
+    }
+    let estado;
+    if(REV.dias.includes(k))estado='PENDIENTE · A REVISAR';
+    else if(diaRevisable(k))estado='pendiente · NO revisar (lo dejo como está)';
+    else if(s.done||_revRegistrada(k))estado='HECHA (no se toca)';
+    else if(s.skipped)estado='no realizada';
+    else estado=k<hoy?'pasada sin registrar (no se toca)':'no se toca';
+    let cond='';
+    if(REV.dias.includes(k)){
+      cond=` · ${sinSesionDia(k)?'ESE DÍA NO PODRÉ ENTRENAR':minutosDia(k,DAYS[i])+' min · material: '+equipLabels(equiposDia(k))}`;
+      const o=excDia(k);if(o&&o.nota)cond+=` · nota: «${o.nota}»`;
+    }
+    const ejs=s.exercises.map(e=>'    · '+_revExLinea(e)).join('\n');
+    return `- ${cab} — ${estado}${cond}\n  «${s.title||'Sesión'}»\n${ejs}${(s.done||_revRegistrada(k))?_revRegistroTxt(k):''}`;
+  }).join('\n');
+  const vol=_volDe(_revSemanaActual());
+  const volTxt=MG_ORDER.filter(g=>vol[g]>0).map(g=>`${MG_LABEL[g]||g} ${String(vol[g]).replace('.',',')}`).join(', ')||'sin datos';
+  const eqTodos=[...new Set([].concat(...REV.dias.map(k=>equiposDia(k))))];
+  const zonasTxt=REV.zonas.length
+    ?`- Molestia ${REV.tipo==='muscular'?'MUSCULAR (agujetas o sobrecarga, no articular)':'ARTICULAR'} en: ${REV.zonas.map(areaLabel).join(', ')}, desde el ${_fechaCorta(REV.desde||hoy)}.`
+    :'- Sin molestias declaradas.';
+  const recientes=[...recentPainAreas(hoy,7)].filter(a=>!REV.zonas.includes(a));
+  return `Actúa como mi entrenador personal. Esta semana ha surgido algo que no estaba previsto cuando planificaste la semana y necesito que REVISES las sesiones que me quedan. No es una planificación nueva: es una revisión a mitad de semana.
+
+QUÉ HA PASADO
+${zonasTxt}${recientes.length?`\n- Además, en los últimos 7 días registré molestia articular en: ${recientes.map(areaLabel).join(', ')}.`:''}
+- Lo explico con mis palabras: ${nota?'«'+nota+'»':'(sin texto)'}
+- Los cambios de tiempo o material de cada día van junto a cada sesión, abajo.
+
+QUIÉN SOY
+- Objetivos: ${objLabels}. Nivel: ${p.nivel||'intermedio'}. Edad: ${p.edad||'?'}.
+- Fase del programa: ${mesoTxt}.${limit}
+- Material general: ${equipLabels(p.equipos||['ninguno'])}${equipDetailFor(eqTodos)}
+
+LA SEMANA ENTERA TAL Y COMO ESTÁ (lo hecho y lo pendiente)
+${semana}
+
+Volumen de fuerza de la semana tal y como está planificada (series fraccionadas por grupo: 1 para el grupo principal, 0,5 para los que ayudan): ${volTxt}.
+
+CÓMO QUIERO LA REVISIÓN
+1. Solo puedes cambiar las sesiones marcadas «PENDIENTE · A REVISAR». Las demás no se tocan: no las incluyas en la respuesta (la app las ignorará).
+2. Mira la semana como un todo: lo prioritario es que la PROGRESIÓN prevista se resienta lo menos posible. Conserva igual (mismo nombre, series, repeticiones y carga) todo lo que no esté afectado por lo que ha pasado. Si un ejercicio sigue siendo viable, no lo cambies solo por variar.
+3. Puedes mover trabajo entre las sesiones a revisar (por ejemplo, llevar series de un grupo a otro día pendiente) para mantener el volumen semanal por grupo lo más cerca posible del previsto, SIN PASARTE NUNCA del tiempo de cada día. La sesión debe CABER en su tiempo: minutos ≈ calentamiento + Σ(series × (duración de la serie + descanso_seg))/60, contando ~3,5 s por repetición. La app lo comprueba.
+4. Cada sesión solo con el material de ESE día. Si un ejercicio no se puede hacer, usa la variante más parecida (mismo patrón y mismo grupo muscular) y conserva su prescripción; si la carga cambia de herramienta, dímelo claro en "peso".
+5. Molestia ARTICULAR: quita o sustituye los ejercicios que carguen esa zona por una variante del mismo grupo muscular que no la cargue; si no la hay, reparte ese volumen en otros ejercicios o días sin cargar la zona. Molestia MUSCULAR (agujetas): no hace falta quitar el patrón; baja la proximidad al fallo en esa zona (RIR +1) y no sumes volumen ahí. Si por lo que cuento parece algo más que una molestia, o empeora al moverse, dímelo en "analisis" y recomiéndame que lo valore un profesional.
+6. Si un día marcado «no podré entrenar» tenía trabajo importante, intenta encajarlo en otro día pendiente sin pasarte de su tiempo; si no cabe, prioriza los básicos y dime qué se pierde.
+7. Un ejercicio nuevo (sustituto) no tiene historial: dame una carga de partida prudente, no la del ejercicio al que sustituye. Indica el esfuerzo como RIR y en "peso" la carga de forma inequívoca. Incluye 2-3 errores comunes de técnica por ejercicio.
+8. En "analisis", en pocas frases: qué cambias, por qué, y cómo afecta a la progresión de la semana. En cada día, "motivo" en una frase.
+
+Responde SOLO con JSON válido, sin backticks ni texto extra, con esta estructura:
+{"analisis":"string","dias":[{"dia_codigo":"X","accion":"mantener|ajustar|sin_sesion","motivo":"string","sesion":{"titulo":"string","meta":"string breve","calentamiento":"string","vuelta_calma":"string","ejercicios":[{"nombre":"string","series":3,"reps":"8-12","descanso_seg":90,"rir":"1-3","tempo":"2-1-2","peso":"16 kg por mancuerna","musculos":"string","descripcion":"string","errores":["string"]}]}}]}
+- "mantener": la sesión se queda como está (no hace falta "sesion").
+- "ajustar": "sesion" COMPLETA tal y como debo hacerla ese día (incluidos los ejercicios que no cambian).
+- "sin_sesion": ese día no se entrena.
+Incluye todos los días marcados «A REVISAR» (${REV.dias.map(k=>DAYS[keys.indexOf(k)]).join(', ')}). En "nombre" usa términos comunes en español.`;
+}
+function revConClaude(){
+  if(!_revMotivoOk())return;
+  window._revPrompt=revPrompt();
+  const rc=document.getElementById('rev-claude');if(rc)rc.style.display='block';
+  revLimpiarPrev();
+  if(rc&&rc.scrollIntoView)setTimeout(()=>{try{rc.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
+}
+function revCopiar(){
+  const txt=window._revPrompt||'';
+  const ok=()=>{const b=document.getElementById('rev-copy');if(b){b.textContent='✓ Copiado';setTimeout(()=>b.textContent='📋 Copiar mensaje para Claude',1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(()=>alert('No se pudo copiar. Usa «Compartir con Claude».'));
+  else alert('No se pudo copiar. Usa «Compartir con Claude».');
+}
+function revCompartir(){
+  const txt=window._revPrompt||'';
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});
+  else{revCopiar();alert('Tu navegador no permite compartir directamente. Lo he copiado: pégalo en Claude.');}
+}
+/* Comprobaciones de una sesión propuesta para un día concreto: tiempo (validateSession), material
+   de ese día y ejercicios que cargan una zona con molestia articular declarada. */
+function _revRevisarSesion(s,key,code){
+  const iss=validateSession(s,minutosDia(key,code));
+  const eqSet=new Set(equiposDia(key));
+  const zonas=REV.tipo==='articular'?new Set(REV.zonas.filter(z=>z!=='otra')):new Set();
+  (s.ejercicios||[]).forEach(e=>{
+    if(!e||isBlock(e))return;
+    if(!exEqOk(e,eqSet))iss.warns.push(`${e.nombre}: pide material que ese día no tienes.`);
+    const zs=_zonasQueCarga(e,zonas);
+    if(zs.length)iss.warns.push(`${e.nombre} carga ${zs.map(areaLabel).join('/').toLowerCase()}, la zona con molestia.`);
+  });
+  return iss;
+}
+function _revSesionDeHoy(s){
+  return {titulo:s.title,meta:s.meta,calentamiento:s.warmup,vuelta_calma:s.cooldown,
+    ejercicios:JSON.parse(JSON.stringify(s.exercises||[]))};
+}
+function revLeerClaude(){
+  const raw=(document.getElementById('rev-in')||{}).value||'';
+  if(!raw.trim()){alert('Pega la respuesta de Claude primero.');return;}
+  let o;try{o=looseJSON(raw);}catch(e){alert('No se pudo leer el JSON. Copia la respuesta completa de Claude (desde la primera { hasta la última }).');return;}
+  if(!o||!Array.isArray(o.dias)){alert('La respuesta no trae "dias". Pide a Claude que responda con la estructura del mensaje.');return;}
+  const keys=weekDates(0).map(fmt);
+  const prop={fuente:'claude',analisis:cleanMulti(o.analisis||'',3000),dias:[],ignorados:[]};
+  o.dias.forEach(d=>{
+    if(!d||typeof d!=='object')return;
+    const code=String(d.dia_codigo||'').trim().toUpperCase();
+    const key=DAYS.indexOf(code)>=0?keys[DAYS.indexOf(code)]:null;
+    if(!key||!REV.dias.includes(key)||!diaRevisable(key)){prop.ignorados.push(code||'?');return;}
+    if(prop.dias.some(x=>x.key===key))return;
+    let accion=['mantener','ajustar','sin_sesion'].includes(d.accion)?d.accion:(d.sesion?'ajustar':'mantener');
+    const it={key,code,accion,motivo:cleanMulti(d.motivo||'',600),errores:[],avisos:[]};
+    if(accion==='ajustar'){
+      const s=d.sesion;
+      if(!s||typeof s!=='object'){it.errores.push('falta "sesion"');}
+      else{cleanSession(s);const iss=_revRevisarSesion(s,key,code);it.sesion=s;it.errores=iss.errors;it.avisos=iss.warns;}
+    }
+    prop.dias.push(it);
+  });
+  REV.dias.forEach(k=>{if(diaRevisable(k)&&!prop.dias.some(x=>x.key===k))
+    prop.dias.push({key:k,code:DAYS[keys.indexOf(k)],accion:'mantener',motivo:'Claude no la ha incluido: se queda como está.',errores:[],avisos:[]});});
+  prop.dias.sort((a,b)=>a.key<b.key?-1:1);
+  REV.prop=prop;revPintarPrev();
+}
+// Variante del mismo grupo muscular que no carga ninguna de las zonas y se puede hacer con eqSet
+function _revAltSinZona(ex,eqSet,zonas,usados){
+  const grp=grupoDe(ex);const pat=ex.p||patFromName(ex.nombre);
+  const ok=e=>e.n!==ex.nombre&&!usados.has(e.n)&&(e.eq.includes('ninguno')||e.eq.some(t=>eqSet.has(t)))
+    &&!(e.anc&&!S.bandAnchor)&&!_zonasQueCarga({nombre:e.n},zonas).length;
+  const c=EXDB.filter(e=>ok(e)&&muscleGroup(e.m||e.n)===grp);
+  const c2=c.length?c:EXDB.filter(e=>ok(e)&&e.p===pat&&muscleGroup(e.m||e.n)===grp);
+  const conMat=c2.filter(e=>e.eq.some(t=>t!=='ninguno'&&eqSet.has(t)));
+  return (conMat.length?conMat:c2)[0]||null;
+}
+function _revExDe(base,db,eqSet){
+  const g=GOALS[primaryGoal(S.profile.objetivos)];
+  return Object.assign({},base,{nombre:db.n,p:db.p,yt:db.yt,descripcion:db.d||descFor(db),musculos:db.m,
+    peso:pesoHintFor(db,eqSet,g),errores:ERRORS[figKey(db.n)]||[],_origRev:base._origRev||base.nombre});
+}
+function revOffline(){
+  if(!_revMotivoOk())return;
+  const keys=weekDates(0).map(fmt);
+  const zonas=REV.tipo==='articular'?new Set(REV.zonas.filter(z=>z!=='otra')):new Set();
+  const g=GOALS[primaryGoal(S.profile.objetivos)];
+  const prop={fuente:'reglas',analisis:'',dias:[],ignorados:[]};
+  REV.dias.filter(diaRevisable).forEach(k=>{
+    const code=DAYS[keys.indexOf(k)];const s=mainAISess(k);
+    const it={key:k,code,accion:'mantener',motivo:'',errores:[],avisos:[],cambios:[]};
+    if(sinSesionDia(k)){it.accion='sin_sesion';it.motivo='Marcado «no podré entrenar» ese día. Sin conexión no se reparte su trabajo en otros días.';prop.dias.push(it);return;}
+    const eqSet=new Set(equiposDia(k));
+    const usados=new Set(s.exercises.map(e=>e.nombre));
+    const ejs=JSON.parse(JSON.stringify(s.exercises)).map(ex=>{
+      if(isBlock(ex)){
+        if(zonas.size&&(ex.movimientos||[]).some(m=>_zonasQueCarga(m,zonas).length))
+          it.avisos.push(`${ex.nombre}: el bloque incluye movimientos que cargan la zona con molestia; cámbialos en el reproductor o sáltalos.`);
+        return ex;
+      }
+      let cur=ex;
+      if(!exEqOk(cur,eqSet)){
+        const r=adaptExerciseToEquip(cur,eqSet,g,usados);
+        if(r.status==='variant'){it.cambios.push(`${cur.nombre} → ${r.ex.nombre} (material de ese día)`);cur=r.ex;}
+        else{const a=_revAltSinZona(cur,eqSet,zonas,usados);
+          if(a){it.cambios.push(`${cur.nombre} → ${a.n} (material de ese día)`);cur=_revExDe(cur,a,eqSet);}
+          else it.avisos.push(`${cur.nombre}: no hay variante con el material de ese día; se deja.`);}
+      }
+      /* Molestia articular: sin conexión NO se sustituye. La lista de ejercicios de riesgo va por
+         nombres y es incompleta: en la prueba visual, para el hombro proponía elevaciones laterales
+         y un press con banda, que lo siguen cargando. Se aplica lo mismo que la revisión del día
+         (v87): una serie menos y un escalón menos, y se avisa. Sustituir es trabajo de Claude. */
+      if(zonas.size&&_zonasQueCarga(cur,zonas).length){
+        const zs=_zonasQueCarga(cur,zonas).map(areaLabel).join('/').toLowerCase();
+        const ser=parseInt(cur.series)||0;
+        if(ser>2)cur=Object.assign({},cur,{series:ser-1});
+        const kg=_conKg(cur)?parseKg(cur.peso):null;const dn=kg!=null?_stepKg(kg,-1,cur.peso):null;
+        if(dn!=null)cur=Object.assign({},cur,{peso:_pesoCon(cur.peso,dn)});
+        if(ser>2||dn!=null)it.cambios.push(`${cur.nombre}: carga ${zs}; ${ser>2?'una serie menos':''}${ser>2&&dn!=null?' y ':''}${dn!=null?'un escalón menos ('+dn+' kg)':''}`);
+        it.avisos.push(`${cur.nombre} carga ${zs}: si molesta en el calentamiento, cámbialo en el reproductor o sáltalo. Para sustituirlo con criterio, revisa con Claude.`);
+      }
+      usados.add(cur.nombre);return cur;
+    });
+    if(REV.zonas.length&&REV.tipo==='muscular')it.avisos.push('Agujetas o molestia muscular: no hace falta cambiar ejercicios, pero no persigas el fallo en esa zona.');
+    const min=minutosDia(k,code);const antes=estimateSessionMin(ejs);
+    ajustarATiempo(ejs,min);
+    const despues=estimateSessionMin(ejs);
+    if(despues<antes)it.cambios.push(`recortada a ${min} min (~${antes} → ~${despues} min)`);
+    if(it.cambios.length){
+      it.accion='ajustar';
+      it.sesion=Object.assign(_revSesionDeHoy(s),{ejercicios:ejs});
+      const iss=_revRevisarSesion(it.sesion,k,code);it.errores=iss.errors;
+      iss.warns.forEach(w=>{if(!it.avisos.includes(w))it.avisos.push(w);});
+      it.motivo=it.cambios.join('; ');
+    }else it.motivo='Nada que cambiar con las reglas.';
+    prop.dias.push(it);
+  });
+  if(!prop.dias.length){alert('Las sesiones marcadas ya no se pueden revisar.');return;}
+  REV.prop=prop;revPintarPrev();
+}
+function _revDiff(antes,despues){
+  const out=[];const n=e=>e&&e.nombre;
+  const a=(antes||[]).filter(e=>!isBlock(e)),d=(despues||[]).filter(e=>!isBlock(e));
+  d.forEach(e=>{
+    const o=a.find(x=>_norm(n(x))===_norm(n(e)));
+    if(!o){out.push('＋ '+_revExLinea(e));return;}
+    const c=[];
+    if(String(o.series)!==String(e.series))c.push(`series ${o.series} → ${e.series}`);
+    if(String(o.reps)!==String(e.reps))c.push(`reps ${o.reps} → ${e.reps}`);
+    if(String(o.peso||'')!==String(e.peso||''))c.push(`carga «${o.peso||'—'}» → «${e.peso||'—'}»`);
+    if(String(o.rir||'')!==String(e.rir||''))c.push(`RIR ${o.rir||'—'} → ${e.rir||'—'}`);
+    if(c.length)out.push(`✎ ${e.nombre}: ${c.join(', ')}`);
+  });
+  a.forEach(o=>{if(!d.some(e=>_norm(n(e))===_norm(n(o))))out.push('－ '+o.nombre);});
+  return out;
+}
+function revPintarPrev(){
+  const el=document.getElementById('rev-prev');const p=REV.prop;if(!el||!p)return;
+  const keys=weekDates(0).map(fmt);
+  REV.marcados={};
+  p.dias.forEach(d=>{REV.marcados[d.key]=d.accion!=='mantener'&&!d.errores.length;});
+  // volumen semanal antes y después
+  const antes=_volDe(_revSemanaActual());
+  const desp=_volDe(keys.map((k,i)=>{
+    const d=p.dias.find(x=>x.key===k);
+    if(d&&d.accion==='sin_sesion')return [];
+    if(d&&d.accion==='ajustar'&&d.sesion)return d.sesion.ejercicios;
+    return _revSemanaActual()[i];
+  }));
+  const cambiosVol=MG_ORDER.filter(g=>Math.abs((antes[g]||0)-(desp[g]||0))>=1)
+    .map(g=>`${MG_LABEL[g]||g}: ${String(antes[g]).replace('.',',')} → ${String(desp[g]).replace('.',',')}`);
+  const fila=d=>{
+    const i=keys.indexOf(d.key);const s=mainAISess(d.key);
+    const tit={mantener:'Se mantiene',ajustar:'Se ajusta',sin_sesion:'Sin sesión'}[d.accion];
+    const dif=d.accion==='ajustar'&&d.sesion?_revDiff(s&&s.exercises,d.sesion.ejercicios):[];
+    const puede=d.accion!=='mantener'&&!d.errores.length;
+    return `<div style="padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--surface2);border:1px solid ${d.errores.length?'var(--danger)':puede?'var(--ai)':'var(--border)'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div class="fw6">${DAY_NAMES[i]} ${_fechaCorta(d.key)} · ${tit}</div>
+        ${puede?`<span class="chip${REV.marcados[d.key]?' sel':''}" id="revm-${d.key}" onclick="revMarcar('${d.key}')">${REV.marcados[d.key]?'✓ Aplicar':'No aplicar'}</span>`:''}
+      </div>
+      ${d.motivo?`<div class="note mt-6">${esc(d.motivo)}</div>`:''}
+      ${dif.length?`<div style="font-size:calc(12.5px*var(--fs));margin-top:6px;line-height:1.5">${dif.map(x=>esc(x)).join('<br>')}</div>`:''}
+      ${d.accion==='ajustar'&&d.sesion?`<div class="note mt-6">~${estimateSessionMin(d.sesion.ejercicios)} min estimados de ${minutosDia(d.key,d.code)} disponibles</div>`:''}
+      ${d.errores.length?`<div class="note mt-6" style="color:var(--danger)">No se puede aplicar: ${esc(d.errores.join(' · '))}</div>`:''}
+      ${d.avisos.length?`<div class="note mt-6" style="color:var(--warn)">⚠ ${esc(d.avisos.join(' · '))}</div>`:''}
+    </div>`;
+  };
+  const hayErr=p.dias.some(d=>d.errores.length||d.avisos.length);
+  el.innerHTML=`<div class="divider"></div>
+    <div class="fw6 mb-6" style="font-size:calc(13px*var(--fs))">Propuesta ${p.fuente==='claude'?'de Claude':'de las reglas'}</div>
+    ${p.analisis?`<div class="note mb-9">${esc(p.analisis)}</div>`:''}
+    ${p.ignorados.length?`<div class="note mb-9" style="color:var(--warn)">Ignorado: la respuesta traía cambios para días que no se revisan (${esc(p.ignorados.join(', '))}). Lo hecho no se toca.</div>`:''}
+    ${p.dias.map(fila).join('')}
+    ${cambiosVol.length?`<div class="note mb-9">Volumen de la semana por grupo (series fraccionadas): ${esc(cambiosVol.join(' · '))}</div>`:''}
+    <button class="btn btn-primary btn-block" onclick="revAplicar()">✓ Aplicar lo marcado</button>
+    ${hayErr&&p.fuente==='claude'?`<button class="btn btn-block mt-8" onclick="revCorreccion()">📋 Copiar petición de corrección para Claude</button>`:''}`;
+  if(el.scrollIntoView)setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
+}
+function revMarcar(k){
+  const d=REV.prop&&REV.prop.dias.find(x=>x.key===k);if(!d||d.errores.length||d.accion==='mantener')return;
+  REV.marcados[k]=!REV.marcados[k];
+  const c=document.getElementById('revm-'+k);if(c){c.className='chip'+(REV.marcados[k]?' sel':'');c.textContent=REV.marcados[k]?'✓ Aplicar':'No aplicar';}
+}
+function revCorreccion(){
+  const p=REV.prop;if(!p)return;
+  const keys=weekDates(0).map(fmt);
+  const lineas=[];
+  p.dias.forEach(d=>{d.errores.concat(d.avisos).forEach(x=>lineas.push(`${DAYS[keys.indexOf(d.key)]}: ${x}`));});
+  window._fixMsg='La revisión que me diste tiene estos problemas:\n- '+lineas.join('\n- ')+'\nDevuélvemela corregida y COMPLETA (todos los días a revisar), en texto plano, SOLO el JSON, con la misma estructura.';
+  copyFixMsg();
+}
+function revAplicar(){
+  const p=REV.prop;if(!p)return;
+  const keys=weekDates(0).map(fmt);
+  const motivo={zonas:REV.zonas.slice(),tipo:REV.zonas.length?REV.tipo:null,desde:REV.zonas.length?(REV.desde||todayKey()):null,
+    texto:userNoteFrom('rev-nota')||'',
+    condiciones:REV.dias.map(k=>{const o=excDia(k);return o?{key:k,txt:excTxt(o)}:null;}).filter(Boolean)};
+  const rec={id:'r'+Date.now(),fecha:todayKey(),semana:weekKeyOf(todayKey()),fuente:p.fuente,motivo,
+    analisis:p.analisis||'',dias:[],rechazados:[]};
+  p.dias.forEach(d=>{
+    if(d.accion==='mantener')return;
+    const cambio=cleanStr(d.motivo||'',300);
+    if(!REV.marcados[d.key]||d.errores.length||!diaRevisable(d.key)){rec.rechazados.push({key:d.key,accion:d.accion,cambio});return;}
+    const s=mainAISess(d.key);if(!s)return;
+    if(!s._preRevision)s._preRevision=JSON.parse(JSON.stringify({title:s.title,meta:s.meta,warmup:s.warmup,cooldown:s.cooldown,
+      exercises:s.exercises,skipped:!!s.skipped,skippedBy:s.skippedBy||null,ajusteDia:s.ajusteDia||null}));
+    if(d.accion==='sin_sesion'){s.skipped=true;s.skippedBy='revision';}
+    else{
+      const ns=d.sesion;
+      s.title=ns.titulo||s.title;
+      s.meta=String(ns.meta||s.meta||'').replace(/ · revisada.*$/,'')+' · revisada';
+      if(ns.calentamiento)s.warmup=ns.calentamiento;
+      if(ns.vuelta_calma)s.cooldown=ns.vuelta_calma;
+      s.exercises=ns.ejercicios;
+      if(s.skippedBy==='revision'){delete s.skipped;delete s.skippedBy;}
+    }
+    delete s.ajusteDia; // la revisión previa del día se hace otra vez sobre la sesión nueva
+    s.revision={id:rec.id,fecha:rec.fecha,fuente:p.fuente,motivo:cleanStr(revMotivoTxt(motivo),400),cambio};
+    rec.dias.push({key:d.key,accion:d.accion,cambio});
+  });
+  if(!rec.dias.length){
+    if(!confirm('No hay nada marcado para aplicar. ¿Cerrar sin cambios?'))return;
+    closeSheet('rev-bg');return;
+  }
+  if(REV.zonas.length)registrarMolestia(REV.zonas,REV.tipo,REV.desde,motivo.texto);
+  if(!Array.isArray(S.revisiones))S.revisiones=[];
+  S.revisiones.unshift(rec);S.revisiones=S.revisiones.slice(0,20);
+  save();closeSheet('rev-bg');renderCal();renderProg();
+  const dias=rec.dias.map(x=>DAY_NAMES[keys.indexOf(x.key)]).join(', ');
+  alert('✓ Revisión aplicada: '+dias+'.\n\nLo que ya habías hecho esta semana no ha cambiado. Puedes deshacer la revisión de cada día desde el calendario.');
+}
+function deshacerRevision(key){
+  const arr=S.schedule[key]||[];
+  const s=arr.find(x=>x.type==='ai'&&x._preRevision&&!x.done);
+  if(!s){alert('Esta sesión no tiene una revisión que deshacer.');return;}
+  if(_revRegistrada(key)){alert('Ya has registrado series de esta sesión: no se deshace para no mezclar lo hecho con otro plan.');return;}
+  if(!confirm('¿Volver a la sesión tal y como estaba antes de la revisión?'))return;
+  const o=s._preRevision;
+  s.title=o.title;s.meta=o.meta;s.warmup=o.warmup;s.cooldown=o.cooldown;s.exercises=o.exercises;
+  if(o.skipped){s.skipped=true;if(o.skippedBy)s.skippedBy=o.skippedBy;}else{delete s.skipped;delete s.skippedBy;}
+  if(o.ajusteDia)s.ajusteDia=o.ajusteDia;else delete s.ajusteDia;
+  const rid=s.revision&&s.revision.id;
+  delete s._preRevision;delete s.revision;
+  const r=(S.revisiones||[]).find(x=>x.id===rid);
+  if(r){const d=r.dias.find(x=>x.key===key);if(d)d.deshecha=todayKey();}
+  save();renderCal();renderProg();
+  selDay(key,weekDates(S.currentWeek).map(fmt).indexOf(key),true);
+}
+// Para el mensaje semanal: revisiones de las últimas 3 semanas
+function revisionesTxt(){
+  const rs=(S.revisiones||[]).filter(r=>r&&r.fecha&&daysSince(r.fecha)<=21);
+  if(!rs.length)return '';
+  const lin=rs.map(r=>{
+    const dias=(r.dias||[]).map(d=>`${_fechaCorta(d.key)} ${d.accion==='sin_sesion'?'sin sesión':'ajustada'}${d.deshecha?' (la deshice después)':''}${d.cambio?': '+d.cambio:''}`).join('; ');
+    const rech=(r.rechazados||[]).length?` · Rechacé: ${r.rechazados.map(d=>_fechaCorta(d.key)+(d.cambio?' ('+d.cambio+')':'')).join('; ')}`:'';
+    return `- ${_fechaCorta(r.fecha)} (${r.fuente==='claude'?'revisada con Claude':'reglas de la app'}). Motivo: ${revMotivoTxt(r.motivo||{})}. ${dias?'Cambios: '+dias+'.':''}${rech}`;
+  }).join('\n');
+  return '\n\nREVISIONES A MITAD DE SEMANA (sesiones pendientes que cambié por algo sobrevenido). Tenlas en cuenta: los ejercicios sustituidos esa semana no son un estancamiento; si la molestia vuelve a aparecer en el historial, mantén la adaptación; si no, vuelve al plan de forma progresiva. Si las revisiones se repiten por el mismo motivo, la planificación semanal debe corregirlo de raíz:\n'+lin;
+}
+function revHist(x){
+  return x&&x.revision?` · SESIÓN REVISADA a mitad de semana (${x.revision.motivo||'sin motivo'})`:'';
 }
 
 /* Service worker */

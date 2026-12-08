@@ -18,6 +18,9 @@ de copiar y pegar con Claude.
   y molestias. Se compara lo prescrito con lo realizado.
 - **Progresión de carga** con una única regla: sube solo si el salto cabe en el rango y el margen está
   confirmado; si no, amplía el rango o sube de forma escalonada.
+- **Revisar lo que queda de semana** (Progreso → Esta semana, o el día pendiente): por molestias, falta
+  de material, menos tiempo u otro motivo, rehace las sesiones pendientes de la semana en curso con
+  Claude o sin conexión, sin tocar lo ya hecho ni pasarse del tiempo de cada día. Se puede deshacer.
 - **Revisión previa** («¿Cómo llegas hoy?»): ajustes acotados de la sesión según cansancio o molestias.
 - **Progreso**: volumen semanal por grupo muscular, fuerza estimada (1RM), cumplimiento, marcadores de
   salud y peso.
@@ -112,4 +115,4 @@ Para publicar desde cero: en el repositorio, **Settings → Pages → Deploy fro
 (root)**. GitHub Pages da HTTPS, que la PWA necesita.
 
 ## Changelog
-Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v94**.
+Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v95**.

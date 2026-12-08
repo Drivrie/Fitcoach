@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v94
-   Uso: node test-v94.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v95
+   Uso: node test-v95.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -34,6 +34,11 @@ function boot(estadoInicial,op){
   if(!w.navigator.clipboard)Object.defineProperty(w.navigator,'clipboard',{value:{writeText:()=>Promise.resolve()},configurable:true});
   if(!w.navigator.serviceWorker)Object.defineProperty(w.navigator,'serviceWorker',{value:{register:()=>Promise.resolve({addEventListener(){}}),addEventListener(){},ready:Promise.resolve({})},configurable:true});
   w.indexedDB=op.idb||undefined;
+  if(op.ahora){ // v95: reloj fijo para las pruebas que dependen del día de la semana
+    const R=w.Date;const t0=new R(op.ahora).getTime();
+    class FD extends R{constructor(...a){if(a.length===0)super(t0);else super(...a);} static now(){return t0;}}
+    w.Date=FD;
+  }
   if(op.ls!=null)w.localStorage.setItem('fitcoach',op.ls);
   if(op.lleno){const orig=w.Storage.prototype.setItem;
     w.Storage.prototype.setItem=function(k,v){if(k==='fitcoach')throw new w.DOMException('cuota','QuotaExceededError');return orig.call(this,k,v);};}
@@ -44,7 +49,8 @@ function boot(estadoInicial,op){
   w.eval(code+"\n;Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v;},configurable:true});"
     +"\n;window.__k={};try{window.__k.ESF_OPTS=()=>ESF_OPTS;}catch(e){}window.__k.RIR_OPTS=()=>{try{return RIR_OPTS;}catch(e){return [];}};window.__k.MOD=()=>{try{return MOD;}catch(e){return null;}};window.__k.FIGS=()=>{try{return FIGS;}catch(e){return null;}};window.__k.GEN=()=>{try{return GEN;}catch(e){return null;}};"
     +"\n;Object.defineProperty(window,'P',{get:()=>P,set:v=>{P=v;},configurable:true});"
-    +"\n;Object.defineProperty(window,'PRE',{get:()=>{try{return PRE;}catch(e){return undefined;}},configurable:true});");
+    +"\n;Object.defineProperty(window,'PRE',{get:()=>{try{return PRE;}catch(e){return undefined;}},configurable:true});"
+    +"\n;Object.defineProperty(window,'REV',{get:()=>{try{return REV;}catch(e){return undefined;}},configurable:true});");
   return w;
 }
 
@@ -228,6 +234,9 @@ function estadoVeterano(){
   t('v83→v86: el esfuerzo aparece en el resumen, ahora por serie',/\(al límite\)/.test(body),'');
   t('v83: si no se marcó esfuerzo, se dice',/sin esfuerzo marcado/.test(body));
   t('v83: se declara qué fuente prevalece',/no sustituyen a estos datos/.test(body));
+  // v95: las notas ya no se rellenan solas; la copia se vuelca con el botón
+  t('v95: al abrir el registro las notas empiezan vacías',w.document.getElementById('l-notes').value==='');
+  w.insertLoadTemplate(k);
   const notas=w.document.getElementById('l-notes').value;
   t('v83→v86: la plantilla de notas trae el esfuerzo por serie',/\(al límite\)/.test(notas),notas.slice(0,120));
   t('v83: la plantilla avisa de que es una copia',/lo que cuenta para la progresión/.test(notas));
@@ -405,6 +414,7 @@ if(!boot(null).esfDetalle){ t('v85: esfDetalle existe',false); } else {
   t('v86: el resumen dice a qué se refieren los kilos',/18 kg por mancuerna/.test(body));
   t('v86: y a qué se refieren las repeticiones',/10-12 por pierna/.test(body));
   t('v86: funciona con registros anteriores a la v85 (sin pesoRef)',/pautado/.test(body));
+  w.insertLoadTemplate(k); // v95: ya no se vuelca sola
   const notas=w.document.getElementById('l-notes').value;
   t('v86: la plantilla de notas trae el esfuerzo por serie',
     /16 kg × 10 \(fácil\)/.test(notas),notas.slice(0,140));
@@ -1344,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v94 M: versión en el pie',/FitCoach IA · versión 94</.test(HTML));
+    t('v88→v95 M: versión en el pie',/FitCoach IA · versión 95</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1359,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v94 M: la caché del service worker cambia de nombre',/fitcoach-v94/.test(fs.readFileSync(sw,'utf8')));
+      t('v95 M: la caché del service worker cambia de nombre',/fitcoach-v95/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2137,6 +2147,203 @@ async function seccion33(){
     t('v94 comportamiento: eliminar todos los datos vacía también la copia interna',!m||!m.data,m?'sigue':'');
     w.close();
   }
+}
+
+/* ---------- 34. v95 · revisión de lo que queda de semana ----------------------------------------- */
+function estadoRevision(){
+  // Semana del lunes 7 al domingo 13 de diciembre de 2026; «hoy» es el miércoles 9 a las 10:00.
+  const e=estadoVeterano();
+  e.profile.equipos=['mancuernas','bandas'];e.profile.minutos=45;e.profile.limitaciones=[];e.profile.limitacionesNota='';
+  e.dumbbells={min:4,max:24,step:2};
+  e.aiDays=['L','M','X','V','S'];e.briefDays=[];e.freeDays=['J'];
+  const ej=(n,m,ser,peso)=>({nombre:n,musculos:m,series:ser,reps:'8-12',descanso_seg:90,rir:'1-3',peso:peso||'14 kg por mancuerna',descripcion:'d',errores:['e1','e2']});
+  const hecho=(n)=>({nombre:n,series:[{kg:14,reps:'10',rir:2},{kg:14,reps:'10',rir:1},{kg:14,reps:'9',rir:1}]});
+  e.schedule={
+    '2026-12-07':[{type:'ai',title:'Lunes A',done:true,exercises:[ej('Press con mancuernas','Pecho, hombro',3),ej('Sentadilla goblet','Cuádriceps, glúteos',3)],
+      sets:[hecho('Press con mancuernas'),hecho('Sentadilla goblet')],log:{feeling:'💪',duration:'45'}}],
+    '2026-12-08':[{type:'ai',title:'Martes B',done:true,exercises:[ej('Remo con mancuerna','Espalda, bíceps',3),ej('Peso muerto rumano','Isquios, glúteos',3)],
+      sets:[hecho('Remo con mancuerna'),hecho('Peso muerto rumano')],log:{feeling:'💪',duration:'44'}}],
+    '2026-12-09':[{type:'ai',title:'Miércoles C',done:false,exercises:[ej('Press con mancuernas','Pecho, hombro',3),ej('Sentadilla goblet','Cuádriceps, glúteos',3),ej('Remo con mancuerna','Espalda, bíceps',3)]}],
+    '2026-12-10':[{type:'free',title:'Entrenamiento libre',done:false}],
+    '2026-12-11':[{type:'ai',title:'Viernes D',done:false,exercises:[ej('Press militar','Hombros',3),ej('Peso muerto rumano','Isquios, glúteos',3),ej('Curl de bíceps','Bíceps',2,'10 kg por mancuerna')]}],
+    '2026-12-12':[{type:'ai',title:'Sábado E',done:false,exercises:[ej('Sentadilla goblet','Cuádriceps, glúteos',4),ej('Remo con mancuerna','Espalda, bíceps',4)]}]
+  };
+  e.history=[
+    {key:'2026-12-08',title:'Martes B',type:'Sesión IA',duration:'44',feeling:'💪',sets:[hecho('Remo con mancuerna'),hecho('Peso muerto rumano')]},
+    {key:'2026-12-07',title:'Lunes A',type:'Sesión IA',duration:'45',feeling:'💪',pain:['hombro'],painKind:'articular',sets:[hecho('Press con mancuernas'),hecho('Sentadilla goblet')]}
+  ];
+  e.currentWeek=0;e.dayOverrides={};e.revisiones=[];e.molestias=[];
+  return e;
+}
+const AHORA='2026-12-09T10:00:00';
+if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
+  const avisos=[];
+  const w=boot(estadoRevision(),{ahora:AHORA,alert:m=>avisos.push(m)});
+  const fijo=k=>JSON.stringify(w.S.schedule[k]);
+  const L0=fijo('2026-12-07'),M0=fijo('2026-12-08'),H0=JSON.stringify(w.S.history);
+  t('v95: hoy es miércoles en la prueba',w.todayKey()==='2026-12-09',w.todayKey());
+  t('v95: solo se pueden revisar las sesiones pendientes (X, V, S)',JSON.stringify(w.diasRevisables())===JSON.stringify(['2026-12-09','2026-12-11','2026-12-12']),JSON.stringify(w.diasRevisables()));
+  t('v95: un día hecho no se puede revisar',!w.diaRevisable('2026-12-07')&&!w.diaRevisable('2026-12-08'));
+  t('v95: un día de actividad libre no se revisa',!w.diaRevisable('2026-12-10'));
+  // día pendiente con series ya registradas (sesión empezada): no se toca
+  w.S.schedule['2026-12-12'][0].sets=[{nombre:'Sentadilla goblet',series:[{kg:16,reps:'10'}]}];
+  t('v95: una sesión con series ya registradas no se revisa',!w.diaRevisable('2026-12-12'));
+  delete w.S.schedule['2026-12-12'][0].sets;
+
+  // --- sin conexión: molestia articular de hombro + menos tiempo el sábado
+  w.abrirRevision();
+  t('v95: la hoja abre con las tres sesiones pendientes marcadas',JSON.stringify(w.REV.dias)===JSON.stringify(['2026-12-09','2026-12-11','2026-12-12']));
+  w.revZona('hombro');w.revDesde('2026-12-07');
+  w.revExc('2026-12-12','min',20);w.revExc('2026-12-12','eq','bandas');
+  t('v95: el tiempo del día se guarda como cambio de ese día (v89)',w.excDia('2026-12-12')&&w.excDia('2026-12-12').min===20);
+  w.revOffline();
+  const P1=w.REV.prop;
+  const dX=P1.dias.find(d=>d.key==='2026-12-09'),dV=P1.dias.find(d=>d.key==='2026-12-11'),dS=P1.dias.find(d=>d.key==='2026-12-12');
+  const cargaHombro=ejs=>ejs.filter(e=>w._zonasQueCarga(e,new Set(['hombro'])).length).map(e=>e.nombre);
+  const pX=dX&&dX.sesion&&dX.sesion.ejercicios.find(e=>e.nombre==='Press con mancuernas');
+  t('v95 reglas: lo que carga el hombro baja una serie y un escalón (no se sustituye)',dX&&dX.accion==='ajustar'&&pX&&pX.series===2&&pX.peso==='12 kg por mancuerna',dX&&JSON.stringify(dX.sesion&&dX.sesion.ejercicios.map(e=>[e.nombre,e.series,e.peso])));
+  t('v95 reglas: y avisa de comprobarlo en el calentamiento',dX&&dX.avisos.some(x=>/Press con mancuernas carga hombro/.test(x)));
+  t('v95 reglas: lo que no carga el hombro se conserva igual',dX&&dX.sesion.ejercicios.some(e=>e.nombre==='Sentadilla goblet'&&e.series===3&&e.peso==='14 kg por mancuerna'));
+  t('v95 reglas: el viernes también reduce el press militar',dV&&dV.sesion.ejercicios.find(e=>e.nombre==='Press militar').series===2);
+  t('v95 reglas: el sábado solo con bandas cambia a variantes que se pueden hacer',dS&&dS.sesion.ejercicios.every(e=>w.exEqOk(e,new Set(['bandas']))),dS&&JSON.stringify(dS.sesion.ejercicios.map(e=>e.nombre)));
+  t('v95 reglas: la variante por material cambia entera y recuerda el original',dS&&dS.sesion.ejercicios.some(e=>e._origMat==='Sentadilla goblet'||e._origRev==='Sentadilla goblet'));
+  t('v95 reglas: el sábado se recorta a sus 20 minutos',dS&&dS.accion==='ajustar'&&w.estimateSessionMin(dS.sesion.ejercicios)<=22,dS&&String(w.estimateSessionMin(dS.sesion.ejercicios)));
+  w.revPintarPrev();
+  t('v95: la vista previa enseña los cambios y el botón de aplicar',/Aplicar lo marcado/.test(w.document.getElementById('rev-prev').innerHTML)&&/✎ Press con mancuernas: series 3 → 2/.test(w.document.getElementById('rev-prev').innerHTML));
+  w.revMarcar('2026-12-11'); // el viernes NO se aplica
+  w.revAplicar();
+  t('v95: lo hecho el lunes y el martes queda idéntico',fijo('2026-12-07')===L0&&fijo('2026-12-08')===M0);
+  t('v95: el historial no cambia',JSON.stringify(w.S.history)===H0);
+  const sX=w.S.schedule['2026-12-09'][0];
+  t('v95: el miércoles cambia y guarda la versión anterior',sX._preRevision&&sX._preRevision.exercises[0].series===3&&sX.exercises[0].series===2);
+  t('v95: la sesión revisada lo dice (meta y revision)',/· revisada$/.test(sX.meta)&&sX.revision&&/hombro/.test(sX.revision.motivo));
+  t('v95: el viernes desmarcado no cambia',w.S.schedule['2026-12-11'][0].exercises[0].nombre==='Press militar'&&!w.S.schedule['2026-12-11'][0]._preRevision);
+  const r=w.S.revisiones[0];
+  t('v95: la revisión queda registrada con lo aplicado y lo rechazado',r&&r.dias.length===2&&r.rechazados.length===1&&r.rechazados[0].key==='2026-12-11'&&r.fuente==='reglas',JSON.stringify(r));
+  t('v95: la molestia declarada queda guardada',w.S.molestias[0]&&w.S.molestias[0].zonas[0]==='hombro'&&w.S.molestias[0].fecha==='2026-12-07');
+  t('v95: la molestia cuenta como reciente para el viernes (revisión previa del día)',w.recentPainAreas('2026-12-11',3).has('hombro'));
+  w.S.history=w.S.history.filter(h=>h.key!=='2026-12-07'); // sin la del lunes, solo queda la declarada
+  t('v95: la molestia declarada cuenta aunque no haya sesión con dolor',w.recentPainAreas('2026-12-11',3).has('hombro'));
+  w.S.history=JSON.parse(H0);
+  // el calendario
+  w.S.selDay='2026-12-09';w.selDay('2026-12-09',2,true);
+  const det=w.document.body.innerHTML;
+  t('v95: el día revisado ofrece deshacer y explica la revisión',/Deshacer revisión/.test(det)&&/🩹 Revisada el 9\/12/.test(det));
+  // deshacer
+  w.deshacerRevision('2026-12-09');
+  t('v95: deshacer devuelve la sesión original',w.S.schedule['2026-12-09'][0].exercises[0].series===3&&!w.S.schedule['2026-12-09'][0]._preRevision&&!w.S.schedule['2026-12-09'][0].revision);
+  t('v95: deshacer queda anotado en la revisión',w.S.revisiones[0].dias.find(d=>d.key==='2026-12-09').deshecha==='2026-12-09');
+
+  // --- con Claude: la respuesta intenta tocar el lunes (hecho); el viernes, sin sesión
+  w.abrirRevision();
+  w.revZona('hombro');
+  w.document.getElementById('rev-nota').value='el lunes noté el hombro derecho en el press';
+  w.revConClaude();
+  const pr=w._revPrompt||'';
+  t('v95 Claude: el mensaje marca lo hecho y lo pendiente',/HECHA \(no se toca\)/.test(pr)&&/PENDIENTE · A REVISAR/.test(pr));
+  t('v95 Claude: el mensaje lleva lo registrado en los días hechos',/Registrado: Press con mancuernas: 14 kg×10 RIR 2/.test(pr));
+  t('v95 Claude: el mensaje lleva el texto libre y la molestia',/el lunes noté el hombro derecho/.test(pr)&&/Molestia ARTICULAR en: Hombro/.test(pr));
+  t('v95 Claude: pide proteger la progresión y no pasarse del tiempo',/la PROGRESIÓN prevista se resienta lo menos posible/.test(pr)&&/SIN PASARTE NUNCA del tiempo de cada día/.test(pr));
+  t('v95 Claude: lleva el volumen semanal previsto',/Volumen de fuerza de la semana/.test(pr)&&/Pecho/.test(pr));
+  t('v95 Claude: no llama a la API',HTML.indexOf('api.anthropic.com')<0);
+  const sesion=(ejs)=>({titulo:'Revisada',meta:'m',calentamiento:'c',vuelta_calma:'v',ejercicios:ejs});
+  const ejC=(n,m,ser)=>({nombre:n,series:ser,reps:'10-12',descanso_seg:90,rir:'2',peso:'12 kg por mancuerna',musculos:m,descripcion:'d',errores:['a','b']});
+  const resp={analisis:'Quito el press del miércoles y paso volumen de pecho al sábado.',dias:[
+    {dia_codigo:'L',accion:'ajustar',motivo:'intento tocar el lunes',sesion:sesion([ejC('Flexiones','Pecho',3)])},
+    {dia_codigo:'X',accion:'ajustar',motivo:'sin press',sesion:sesion([ejC('Sentadilla goblet','Cuádriceps, glúteos',3),ejC('Remo con mancuerna','Espalda, bíceps',3)])},
+    {dia_codigo:'V',accion:'sin_sesion',motivo:'descanso para el hombro'},
+    {dia_codigo:'S',accion:'ajustar',motivo:'demasiado larga',sesion:sesion(Array.from({length:9},(_,i)=>ejC(['Sentadilla goblet','Remo con mancuerna','Peso muerto rumano','Curl de bíceps','Zancadas','Hip thrust','Plancha','Puente de glúteo','Remo con banda'][i],'Cuádriceps',4)))}
+  ]};
+  w.document.getElementById('rev-in').value=JSON.stringify(resp);
+  w.revLeerClaude();
+  const P2=w.REV.prop;
+  t('v95 Claude: lo que viene para un día hecho se ignora y se dice',P2.ignorados.includes('L')&&!P2.dias.some(d=>d.key==='2026-12-07'));
+  t('v95 Claude: la sesión que no cabe en su tiempo avisa',P2.dias.find(d=>d.key==='2026-12-12').avisos.some(x=>/min estimados/.test(x)),JSON.stringify(P2.dias.find(d=>d.key==='2026-12-12').avisos));
+  w.revPintarPrev();
+  t('v95 Claude: la vista previa enseña lo ignorado y el volumen',/Ignorado/.test(w.document.getElementById('rev-prev').innerHTML)&&/Volumen de la semana por grupo/.test(w.document.getElementById('rev-prev').innerHTML));
+  w.revAplicar();
+  t('v95 Claude: el lunes y el martes siguen idénticos',fijo('2026-12-07')===L0&&fijo('2026-12-08')===M0);
+  t('v95 Claude: el miércoles queda sin press',w.S.schedule['2026-12-09'][0].exercises.map(e=>e.nombre).join('|')==='Sentadilla goblet|Remo con mancuerna');
+  const sV=w.S.schedule['2026-12-11'][0];
+  t('v95 Claude: el viernes queda sin sesión y es reversible',sV.skipped===true&&sV.skippedBy==='revision'&&sV._preRevision&&sV._preRevision.skipped===false);
+  t('v95 Claude: no toca mesociclo, nutrición ni análisis',JSON.stringify(w.S.nutri)===JSON.stringify(estadoRevision().nutri)&&w.S.insight===estadoRevision().insight&&w.S.mesoFocus===estadoRevision().mesoFocus);
+  t('v95 Claude: la revisión registra la fuente Claude',w.S.revisiones[0].fuente==='claude');
+  // una respuesta sin ejercicios no se aplica
+  w.abrirRevision();w.document.getElementById('rev-nota').value='prueba';
+  w.document.getElementById('rev-in').value=JSON.stringify({analisis:'x',dias:[{dia_codigo:'S',accion:'ajustar',motivo:'roto',sesion:{titulo:'x'}}]});
+  w.revLeerClaude();
+  const dRoto=w.REV.prop.dias.find(d=>d.key==='2026-12-12');
+  t('v95 Claude: una sesión sin ejercicios no se puede aplicar',dRoto&&dRoto.errores.length>0&&w.REV.marcados['2026-12-12']===false);
+  // el mensaje semanal recibe la revisión
+  w.S.currentWeek=1;
+  w.S.history.unshift({key:'2026-12-09',title:'Revisada',type:'Sesión IA',duration:'40',feeling:'💪',revision:{motivo:'molestia articular en hombro'}});
+  const pw=w.buildPrompt('adapt');
+  t('v95: el mensaje semanal recibe las revisiones a mitad de semana',/REVISIONES A MITAD DE SEMANA/.test(pw)&&/revisada con Claude/.test(pw)&&/reglas de la app/.test(pw));
+  t('v95: el historial marca la sesión revisada',/SESIÓN REVISADA a mitad de semana \(molestia articular en hombro\)/.test(pw));
+  // registrar una sesión revisada lleva la revisión al historial
+  t('v95: saveLog copia la revisión al historial',/log\.revision=S\.schedule\[key\]\[aiIdx\]\.revision/.test(HTML));
+}
+
+/* ---------- 35. v95 · comportamiento observable (se ejecuta también contra la v94) ------------- */
+{
+  const w=boot(estadoRevision(),{ahora:AHORA});
+  w.S.selDay='2026-12-11';w.selDay('2026-12-11',4,true);
+  t('v95 comportamiento: un día pendiente ofrece revisar la semana',/Revisar semana/.test(w.document.body.innerHTML));
+  w.S.selDay='2026-12-07';w.selDay('2026-12-07',0,true);
+  const det=w.document.body.innerHTML;
+  const tramo=det.slice(det.indexOf('Lunes A'),det.indexOf('Lunes A')+1500);
+  t('v95 comportamiento: un día hecho no ofrece revisarla',!/Revisar semana/.test(tramo));
+  w.tab('prog');
+  t('v95 comportamiento: Progreso ofrece revisar lo que queda de semana',/Revisar lo que queda de semana \(3 sesiones\)/.test((w.document.getElementById('rev-entry')||{}).innerHTML||''));
+}
+
+/* ---------- 36. v95 · registro de la sesión: escribir sin pelearse con el teclado -------------- */
+{
+  const w=boot(estadoRevision(),{ahora:AHORA});
+  const nd=w.normDuracion,ndi=w.normDistancia;
+  t('v95 registro: normDuracion existe',typeof nd==='function'&&typeof ndi==='function');
+  if(typeof nd==='function'){
+    const casos=[['37','37'],['37:02','37:02'],['37,02','37:02'],['37.2','37:02'],['45 min','45'],["45'",'45'],
+      ['1:05:30','65:30'],['1,05,30','65:30'],['1h05','65'],['1 h','60'],['','?'],[' 50 ','50']];
+    const mal=casos.filter(([a,b])=>nd(a)!==b).map(([a,b])=>a+'→'+nd(a)+' (esperado '+b+')');
+    t('v95 registro: la duración acepta lo que se escribe o copia del reloj',mal.length===0,mal.join(', '));
+    t('v95 registro: una duración sin sentido sigue rechazándose',nd('hola')===null&&nd('37:75')===null);
+    const cd=[['7,34','7.34'],['7.34 km','7.34'],['10.125','10.13'],['7','7'],['','']];
+    const mald=cd.filter(([a,b])=>ndi(a)!==b).map(([a,b])=>a+'→'+ndi(a));
+    t('v95 registro: la distancia acepta «km» y más decimales',mald.length===0,mald.join(', '));
+    t('v95 registro: una distancia sin sentido sigue rechazándose',ndi('siete')===null);
+  }
+  // el formulario
+  w.openLog('2026-12-09','log');
+  const d=w.document;
+  const dur=d.getElementById('l-dur'),ta=d.getElementById('l-notes');
+  t('v95 registro: la duración abre el teclado numérico',dur&&dur.getAttribute('inputmode')==='decimal');
+  t('v95 registro: las notas crecen con lo escrito',ta&&ta.hasAttribute('data-crece'));
+  t('v95 registro: abrir el registro no enfoca las notas',d.activeElement!==ta);
+  // guardar con «45 min» funciona sin aviso
+  let avisos=0;w.alert=()=>{avisos++;};
+  dur.value='45 min';d.getElementById('l-dist').value='';d.getElementById('l-type').value='Fuerza (sesión IA)';
+  w.saveLog();
+  const r=w.S.history.find(h=>h.key==='2026-12-09');
+  t('v95 registro: «45 min» se guarda como 45 sin aviso',avisos===0&&r&&r.duration==='45',r&&r.duration);
+  // modo teclado al enfocar un campo dentro de un panel
+  w.openLog('2026-12-10','add');
+  const inp=d.getElementById('l-dur');inp.focus();
+  inp.dispatchEvent(new w.FocusEvent('focusin',{bubbles:true}));
+  t('v95 registro: enfocar un campo de un panel activa el modo teclado',d.body.classList.contains('teclado-abierto'));
+  w.closeSheet('log-bg');inp.blur();
+  // el reajuste también atiende al desplazamiento de la ventana visible y a lo que se escribe
+  t('v95 registro: se recoloca el campo cuando iOS desplaza la ventana visible',/vv\.addEventListener\('scroll',_pedirAjuste\)/.test(HTML));
+  t('v95 registro: la parte visible se mide desde visualViewport.offsetTop',/top0=vv\?\(vv\.offsetTop\|\|0\):0/.test(HTML));
+  // la revisión del día ya no pierde lo escrito detrás de la copia de las series
+  const h=w.S.history.find(x=>x.key==='2026-12-08'&&x.sets&&x.sets.length);
+  if(h){
+    const copia='(Cargas y esfuerzo registrados serie a serie en la sesión guiada. Lo de abajo es una COPIA para que lo veas: lo que cuenta para la progresión es lo anotado en la sesión, no este texto. Escribe aquí solo comentarios o correcciones, y dilo con palabras si algo no cuadra.)\n'
+      +h.sets.map(e=>e.nombre+': '+w.fmtSetsDetalladas(e)).join('\n');
+    h.notes=copia+'\nCOMENTARIO-MUÑECA';
+    const pd=w.buildDailyPrompt('2026-12-09',{estado:'normal',dolor:[]});
+    t('v95 registro: la revisión del día recibe el comentario escrito detrás de la copia',copia.length>300&&/COMENTARIO-MUÑECA/.test(pd));
+  }else t('v95 registro: hay una sesión de martes con series para probar las notas',false);
 }
 
 /* ============================================================================================ */
