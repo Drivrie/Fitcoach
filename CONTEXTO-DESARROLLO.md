@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v94** · Última revisión: noviembre 2026
+**Versión actual: v95** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -187,6 +187,13 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
    (restaurar, nube, rescate) termina en `save()`, y cualquiera que borre datos borra también el
    espejo. Con la cuota llena, un aviso por sesión, no por guardado.
 
+47. **La revisión a mitad de semana no toca lo hecho (v95).** Solo cambia días revisables
+   (`diaRevisable`: semana en curso, de hoy en adelante, sesión IA sin hacer y sin series ni historial);
+   lo que llegue para otros días se ignora. Guarda la sesión original en `_preRevision`, se anota en
+   `S.revisiones` y en la sesión (`revision`), y llega al mensaje del domingo. Nunca toca mesociclo,
+   nutrición, análisis, historial ni `coachLog`. Sin conexión no sustituye por molestia articular
+   (reduce y avisa): la lista de riesgo por nombre no basta para elegir sustituto.
+
 ## Estado de los datos
 
 Todo cuelga de `S`, persistido en `localStorage` bajo la clave `'fitcoach'`.
@@ -202,7 +209,11 @@ cambios guardan una copia en `cond`), `mesoNota` (v91: lo que dijo el entrenador
 último plan, para mostrarlo en Perfil), `v92Desde` (v92: primer día con repeticiones sin prellenar;
 el mensaje lo usa para avisar de cómo leer los registros anteriores), `dbSueltas` (v92: texto
 «28, 32» con los pesos de los que solo hay una mancuerna). `_rev` y `_guardadoEn` (v94: revisión creciente y hora del
-último guardado; los pone `save()`, no se tocan a mano).
+último guardado; los pone `save()`, no se tocan a mano). `molestias` (v95: `[{fecha,zonas,tipo,nota,
+origen,anotada}]`, últimas 30; cuentan como molestia reciente al menos 7 días) y `revisiones` (v95:
+revisiones a mitad de semana, últimas 20, con `dias` y `rechazados`; `deshecha` si se deshizo). En la
+sesión del día, v95 añade `revision` (`{id,fecha,fuente,motivo,cambio}`), `_preRevision` (copia de la
+sesión antes de revisarla) y `skippedBy:'revision'` cuando la revisión la deja sin sesión.
 
 Dentro de `schedule[fecha][i].sets[].series[]` cada serie lleva `kg` o `banda`, `reps` y, desde la
 v80, `esf` (`facil`|`justo`|`limite`): el esfuerzo que marcó el usuario al cerrarla. Es opcional; sin

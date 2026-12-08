@@ -8,6 +8,74 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v95: revisar lo que queda de semana
+
+### De dónde sale
+Petición del usuario: poder pedir una revisión de las sesiones pendientes de la semana en curso por
+algo sobrevenido (molestias tras una sesión, falta de material, menos tiempo u otro motivo, con texto
+libre para Claude), sin tocar lo ya hecho o registrado esa semana. Decisiones acordadas: respetar el
+tiempo de cada día y reconsiderar la semana como un todo para que la progresión prevista se resienta
+lo menos posible; Claude como vía principal y motor sin conexión como alternativa; solo la semana en
+curso (la siguiente se planifica el domingo con lo realizado).
+
+### Qué cambia
+- Nueva hoja **«🩹 Revisar lo que queda de semana»**. Se abre desde Progreso → «📈 Esta semana» (solo
+  si quedan sesiones revisables) y desde el detalle de un día pendiente de la semana en curso.
+- Motivo por chips (molestia articular o muscular por zona y desde cuándo, material, tiempo, otro) y
+  nota libre. Los cambios de minutos, material o «no podré entrenar» de cada día se guardan como
+  ajustes de ese día (`dayOverrides`, v89).
+- **Con Claude**: un mensaje compacto (~7.000 caracteres) con lo ocurrido, el perfil, la semana entera
+  (pendientes a revisar, pendientes sin revisar y hechas con sus series registradas), el volumen por
+  grupo y ocho reglas: progresión prevista, minutos de cada día como tope, material del día, molestia
+  articular frente a muscular, cargas prudentes en los sustitutos. Responde con `mantener`, `ajustar`
+  o `sin_sesion` por día.
+- **Sin conexión**: sustituye por material (`adaptExerciseToEquip`), recorta al tiempo del día
+  (`ajustarATiempo`) y quita la sesión de los días marcados sin entrenamiento. Con molestia articular
+  **no sustituye**: baja una serie (mínimo 2) y un escalón de carga en lo que carga la zona, y avisa.
+- Vista previa por día con cambios, errores y avisos (tiempo estimado frente al disponible, material
+  no disponible ese día, ejercicios que cargan la zona con molestia) y volumen semanal antes → después.
+  Cada día se aplica o no por separado.
+- «↩ Deshacer revisión» en el día mientras no tenga series registradas.
+- La revisión queda en `S.revisiones` (últimas 20) y en la sesión (`revision`); el registro de esa
+  sesión la conserva. El mensaje semanal del domingo incluye las revisiones de los últimos 21 días y
+  marca en el historial las sesiones revisadas.
+- La molestia declarada se guarda en `S.molestias` (últimas 30) y cuenta como molestia reciente al
+  menos 7 días, también para la revisión previa («¿Cómo llegas hoy?»).
+
+### Garantías (en el código, no confiadas a Claude)
+- Solo se tocan días **revisables**: de la semana en curso, de hoy en adelante, con sesión IA, sin
+  hacer, sin series registradas ni entrada en el historial. Lo que Claude devuelva para otro día se
+  ignora y se muestra como ignorado.
+- Antes de cambiar un día se guarda su sesión original (`_preRevision`) para poder deshacer.
+- No se tocan mesociclo, nutrición, análisis semanal, historial ni el registro de decisiones del
+  entrenador.
+
+### Lo que NO resuelve
+- **Sin conexión no se sustituye por molestia.** En la revisión visual, la sustitución por zona
+  cambiaba el press con mancuernas por press con banda y el press militar por elevaciones laterales:
+  ambos siguen cargando el hombro. La lista de riesgo (`RISK_EXCLUDE`) es por nombre e incompleta. Para
+  sustituir con criterio, Claude.
+- «Planificar la semana» sobre la semana en curso sigue pudiendo sobrescribir días hechos (tras
+  confirmar) y reescribe mesociclo, nutrición y análisis. Para cambios a mitad de semana, usar esta
+  revisión.
+
+### Validación
+- **763 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v95.js`), sin la copia
+  real (715 de la v94 + 48 nuevas). Secciones 34 (semana de prueba 7-13 dic. 2026 con lunes y martes
+  hechos: vía sin conexión, deshacer, vía Claude con respuesta que intenta tocar el lunes, sesión vacía
+  no aplicable, mensaje semanal) y 35 (botones en el detalle del día y en Progreso). Se comprueba que
+  lunes y martes quedan idénticos byte a byte.
+- Contra la v94: 5 fallos (versión, caché, función nueva y los dos botones).
+- Playwright a 375×812 y 390×844, letra al 100%, 130% y 145%: seis pestañas, la hoja y la vista previa
+  sin errores de JavaScript ni desbordes laterales; aplicar cambia el miércoles como se espera.
+- `node --check` correcto, 0 llamadas a `api.anthropic.com`.
+
+### Pendiente en el iPhone
+- La hoja es larga (chips, nota, días, vista previa): comprobar el desplazamiento y que el teclado no
+  tapa la nota ni el cuadro para pegar la respuesta.
+- Copiar y compartir el mensaje, pegar la respuesta de Claude con comillas tipográficas.
+- Que el botón aparezca en Progreso y en el día pendiente, y no en los días hechos.
+
 ## v94: el almacenamiento lleno ya no hace perder datos
 
 ### De dónde sale
