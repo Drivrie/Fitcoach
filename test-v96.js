@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v95
-   Uso: node test-v95.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v96
+   Uso: node test-v96.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v95 M: versión en el pie',/FitCoach IA · versión 95</.test(HTML));
+    t('v88→v96 M: versión en el pie',/FitCoach IA · versión 96</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v95 M: la caché del service worker cambia de nombre',/fitcoach-v95/.test(fs.readFileSync(sw,'utf8')));
+      t('v96 M: la caché del service worker cambia de nombre',/fitcoach-v96/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2334,7 +2334,9 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
   w.closeSheet('log-bg');inp.blur();
   // el reajuste también atiende al desplazamiento de la ventana visible y a lo que se escribe
   t('v95 registro: se recoloca el campo cuando iOS desplaza la ventana visible',/vv\.addEventListener\('scroll',_pedirAjuste\)/.test(HTML));
-  t('v95 registro: la parte visible se mide desde visualViewport.offsetTop',/top0=vv\?\(vv\.offsetTop\|\|0\):0/.test(HTML));
+  // v96 (corrección en el iPhone): medir el campo respecto a su panel, sin coordenadas de ventana
+  t('v96 registro: el campo se mide respecto a su panel, no a la ventana',/const rel=r\.top-cr\.top/.test(HTML)&&!/top0=vv/.test(HTML));
+  t('v96 registro: en un panel que no se desplaza no se recoloca nada al escribir',/else if\(!cont\|\|cont\.classList\.contains\('screen'\)\)/.test(HTML));
   // la revisión del día ya no pierde lo escrito detrás de la copia de las series
   const h=w.S.history.find(x=>x.key==='2026-12-08'&&x.sets&&x.sets.length);
   if(h){

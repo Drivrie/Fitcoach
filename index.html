@@ -657,7 +657,7 @@ body{font-size:calc(15px*var(--fs))}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 95</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 96</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -1326,25 +1326,36 @@ applyFontScale();
     const el=_campoActivo;
     if(!el||!document.contains(el)||document.activeElement!==el)return;
     try{
-      const r=el.getBoundingClientRect();
-      const visH=(vv?vv.height:window.innerHeight);
-      /* v95: las coordenadas de getBoundingClientRect van referidas a la ventana de DISEÑO; la parte
-         visible empieza en visualViewport.offsetTop, no en 0. Antes se comparaba contra [0, alto
-         visible] y, con la ventana visible desplazada, el cálculo daba por bueno o colocaba mal el
-         campo. En un área de texto alta lo que importa es su parte de abajo (donde se escribe). */
-      const top0=vv?(vv.offsetTop||0):0,bot0=top0+visH;
-      const alto=Math.min(r.height,visH*0.6);
-      // margen holgado: si el campo ya se ve entero, no se toca nada
-      if(r.top+alto<=bot0-16&&r.top>=top0+12)return;
+      /* v96 (corrección tras probar en el iPhone): la versión publicada medía la parte visible con
+         visualViewport.offsetTop, suponiendo que getBoundingClientRect va referido a la ventana de
+         diseño. En iOS no es así con el teclado abierto: daba el campo por «encima» de la parte
+         visible y, en cada tecla, desplazaba el panel hacia ARRIBA; el cuadro de notas acababa
+         debajo del teclado mientras se escribía y volvía a verse al parar. Ahora no se usa ninguna
+         coordenada de ventana: se mide el campo RESPECTO A SU PANEL (la resta de dos rectángulos no
+         depende de a qué ventana vayan referidos). El panel ya ocupa justo la ventana visible
+         (--vvt/--vvh y modo teclado), así que su alto es la parte que se ve. */
       const cont=el.closest('.sheet,#player-body,.screen')||null;
-      if(cont&&cont.scrollHeight>cont.clientHeight){
-        const cr=cont.getBoundingClientRect();
-        const arriba=Math.max(cr.top,top0);
-        const util=bot0-arriba;
-        // dejar el campo a un tercio de la altura útil (o más arriba si es alto y no cabe)
-        const hueco=Math.max(12,Math.min(util/3,util-alto-16));
-        cont.scrollTop+=(r.top-arriba)-hueco;
-      }else{
+      if(cont&&!cont.classList.contains('screen')&&cont.scrollHeight>cont.clientHeight){
+        const r=el.getBoundingClientRect(),cr=cont.getBoundingClientRect();
+        const cab=cont.querySelector('.sheet-h');
+        const cabH=(cab&&getComputedStyle(cab).position==='sticky')?cab.offsetHeight:0;
+        const arriba=cabH+12;                       // por debajo de la cabecera fija
+        const abajo=cont.clientHeight-16;           // el borde de abajo del panel = encima del teclado
+        const rel=r.top-cr.top;                     // posición del campo dentro del panel
+        const util=abajo-arriba;
+        const alto=Math.min(r.height,util);
+        // si el campo (o, en un área de texto alta, su parte de abajo, donde se escribe) ya se ve, nada
+        if(rel>=arriba-1&&rel+alto<=abajo+1)return;
+        if(r.height>util){                          // más alto que lo visible: que se vea su final
+          cont.scrollTop+=(rel+r.height)-abajo;return;
+        }
+        // si no, a un tercio de la altura útil, sin que se salga por abajo
+        const hueco=arriba+Math.min(util/3,util-alto);
+        cont.scrollTop+=rel-hueco;
+      }else if(!cont||cont.classList.contains('screen')){
+        // pantallas normales (sin panel): como en la v94, solo si de verdad no se ve
+        const r=el.getBoundingClientRect(),visH=(vv?vv.height:window.innerHeight);
+        if(r.bottom<=visH-16&&r.top>=12)return;
         el.scrollIntoView({block:'center',behavior:'auto'});
       }
     }catch(_){}
