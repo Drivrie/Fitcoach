@@ -115,4 +115,4 @@ Para publicar desde cero: en el repositorio, **Settings → Pages → Deploy fro
 (root)**. GitHub Pages da HTTPS, que la PWA necesita.
 
 ## Changelog
-Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v95**.
+Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v96**.

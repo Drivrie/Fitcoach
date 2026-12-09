@@ -8,6 +8,44 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v96: el cuadro de notas ya no se esconde bajo el teclado mientras se escribe
+
+### De dónde sale
+Prueba de la v95 en el iPhone, con capturas: al registrar la sesión, el cuadro de notas se podía
+ver desplazando el panel a mano, pero **en cuanto se escribía el panel se iba solo hacia abajo** (se
+volvía a ver el resumen de las series) y el cuadro quedaba bajo el teclado; al dejar de escribir se
+podía volver a desplazar.
+
+### La causa (la introdujo la propia v95)
+La v95 recolocaba el campo en cada tecla y medía la parte visible desde `visualViewport.offsetTop`,
+suponiendo que `getBoundingClientRect` va referido a la ventana de diseño. En el iPhone, con el
+teclado abierto y la ventana visible desplazada, no es así: el cálculo daba el campo por «encima»
+de lo visible y desplazaba el panel hacia arriba en cada pulsación. Reproducido en Chromium con una
+ventana visible desplazada 330 px y el panel pintado donde se ve (como en iOS): con la v95 publicada
+el cuadro quedaba tapado al tocarlo y tras escribir; con la v96, visible en los dos casos.
+
+### Qué cambia
+- El campo se mide **respecto a su panel** (resta de dos rectángulos, que no depende de a qué
+  ventana vayan referidos). El panel ya ocupa justo la ventana visible (`--vvt`/`--vvh` y modo
+  teclado), así que su alto es lo que se ve. Se descuenta la cabecera fija.
+- Si el campo ya se ve, no se toca nada; si es más alto que lo visible, se enseña su final (donde
+  se escribe).
+- En las pantallas sin panel se vuelve al criterio de la v94 y en un panel que no se desplaza no se
+  hace nada.
+
+### Validación
+- **778 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v96.js`), sin la copia
+  real (777 de la v95 + 1; se cambia la comprobación que exigía medir desde `offsetTop`).
+- Contra la v95: 4 fallos (versión, caché y las dos del recolocado).
+- Playwright: la reproducción de arriba (letra al 100% y 145%) y la regresión de la v95 (375×812 y
+  390×844, letra al 100/130/145 %, seis pestañas, hoja de revisión) sin errores ni desbordes.
+- `node --check` correcto, 0 llamadas a `api.anthropic.com`.
+
+### Pendiente en el iPhone
+- Registrar una sesión: tocar las notas **sin desplazar antes** y escribir varias líneas seguidas; el
+  cuadro debe seguir a la vista todo el rato.
+- Lo mismo en la nota de «Revisar lo que queda de semana» y en los campos del reproductor.
+
 ## v95: revisar lo que queda de semana, y escribir al registrar sin pelearse con el teclado
 
 ### De dónde sale
