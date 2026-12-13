@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v96
-   Uso: node test-v96.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v97
+   Uso: node test-v97.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v96 M: versión en el pie',/FitCoach IA · versión 96</.test(HTML));
+    t('v88→v97 M: versión en el pie',/FitCoach IA · versión 97</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v96 M: la caché del service worker cambia de nombre',/fitcoach-v96/.test(fs.readFileSync(sw,'utf8')));
+      t('v97 M: la caché del service worker cambia de nombre',/fitcoach-v97/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2346,6 +2346,28 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
     const pd=w.buildDailyPrompt('2026-12-09',{estado:'normal',dolor:[]});
     t('v95 registro: la revisión del día recibe el comentario escrito detrás de la copia',copia.length>300&&/COMENTARIO-MUÑECA/.test(pd));
   }else t('v95 registro: hay una sesión de martes con series para probar las notas',false);
+}
+
+/* ---------- 37. v97 · la duración dice cómo se ha entendido ------------------------------------ */
+{
+  const w=boot(estadoRevision(),{ahora:AHORA});
+  t('v97: durHint existe',typeof w.durHint==='function'&&typeof w.durTexto==='function');
+  if(typeof w.durHint==='function'){
+    w.openLog('2026-12-09','log');
+    const d=w.document,inp=d.getElementById('l-dur'),hint=()=>(d.getElementById('l-dur-hint')||{}).textContent||'';
+    t('v97: el campo de duración avisa al escribir',/durHint\(\)/.test(inp.getAttribute('oninput')||'')&&!!d.getElementById('l-dur-hint'));
+    const ver=v=>{inp.value=v;w.durHint();return hint();};
+    t('v97: «40,30» se lee como 40 min 30 s',ver('40,30')==='= 40 min 30 s',hint());
+    t('v97: «40» se lee como 40 min',ver('40')==='= 40 min',hint());
+    t('v97: «1,05,30» se lee como 1 h 5 min 30 s',ver('1,05,30')==='= 1 h 5 min 30 s',hint());
+    t('v97: «60» se lee como 1 h',ver('60')==='= 1 h',hint());
+    const uno=ver('40,3');
+    t('v97: «40,3» se lee como 40 min 3 s y avisa de la cifra que falta',/^= 40 min 3 s/.test(uno)&&/¿querías 40 min 30 s\? Escribe 40,30/.test(uno),uno);
+    t('v97: algo sin sentido dice que no se entiende',/No se entiende/.test(ver('40,75')));
+    t('v97: vacío no dice nada',ver('')==='');
+    t('v97: el ejemplo del campo usa la coma',inp.getAttribute('placeholder')==='40 ó 40,30');
+    t('v97: «Muñeca/codo» puede partirse (no ensancha el panel con letra grande)',/Muñeca\/<wbr>codo/.test(d.getElementById('log-body').innerHTML));
+  }
 }
 
 /* ============================================================================================ */

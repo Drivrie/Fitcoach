@@ -1,4 +1,4 @@
-const CACHE = 'fitcoach-v96';
+const CACHE = 'fitcoach-v97';
 const ASSETS = [
   './',
   './index.html',

@@ -8,6 +8,36 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v97: la duración dice cómo se ha entendido
+
+### De dónde sale
+Pregunta del usuario tras la v96: desde la v95 la duración abre el teclado numérico, que no tiene
+«:», y no estaba claro cómo se lee «40,30». Se lee como 40:30, pero la coma **no es decimal**: «40,3»
+se guardaba en silencio como 40 min 3 s y «40,5» como 40 min 5 s.
+
+### Qué cambia
+- Debajo de la duración aparece, mientras se escribe, cómo se ha entendido: «= 40 min 30 s»,
+  «= 1 h 5 min 30 s».
+- Si los segundos llevan una sola cifra, se avisa en ámbar: «= 40 min 3 s · ¿querías 40 min 30 s?
+  Escribe 40,30».
+- Si no se entiende, lo dice antes de guardar.
+- La etiqueta y el ejemplo del campo usan la coma («min o min,seg», «40 ó 40,30»).
+- De paso: con letra al 130 % y 145 % el chip «Muñeca/codo» no se partía y ensanchaba el panel de
+  registro 25 px (ya pasaba en la v96). Ahora puede partirse tras la barra.
+
+La forma de guardar no cambia: misma función `normDuracion` de la v95.
+
+### Validación
+- **789 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v97.js`), sin la copia
+  real (778 de la v96 + 11 nuevas, sección 37).
+- Contra la v96: 3 fallos (versión, caché y la función nueva; las demás de la sección dependen de
+  ella).
+- Playwright a 375×812 y 390×844, letra al 100/130/145 %: el aviso cabe en su columna, sin
+  desbordes laterales (antes 21-25 px con letra grande) y sin errores; regresión de la v95 sin cambios.
+
+### Pendiente en el iPhone
+- Escribir «40,3» y «40,30» en la duración y comprobar el texto de debajo.
+
 ## v96: el cuadro de notas ya no se esconde bajo el teclado mientras se escribe
 
 ### De dónde sale
