@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v98** · Última revisión: diciembre 2026
+**Versión actual: v99** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -201,6 +201,11 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
    ayudaría, se pregunta (`preguntas`), no se supone. El JSON trae `semana_lunes` y se avisa si no
    coincide con la semana elegida.
 
+49. **El mensaje de la app es la fuente de verdad (v99).** Lo dice al principio del mensaje semanal.
+   El proyecto de claude.ai no lleva perfil, material ni días escritos a mano (texto recomendado en
+   `INSTR_PROYECTO`, sin datos personales). Las respuestas a las preguntas del entrenador se mandan
+   una a una; lo no contestado no se da por hecho. El material «posible» nunca entra en el plan.
+
 ## Estado de los datos
 
 Todo cuelga de `S`, persistido en `localStorage` bajo la clave `'fitcoach'`.
@@ -222,7 +227,9 @@ revisiones a mitad de semana, últimas 20, con `dias` y `rechazados`; `deshecha`
 sesión del día, v95 añade `revision` (`{id,fecha,fuente,motivo,cambio}`), `_preRevision` (copia de la
 sesión antes de revisarla) y `skippedBy:'revision'` cuando la revisión la deja sin sesión. `coachPreguntas` (v98:
 `{semana,fecha,preguntas,sugerencias}` del último plan; se mandan en el mensaje de la semana siguiente).
-En `profile.equipos`, v98 añade `muebles`.
+En `profile.equipos`, v98 añade `muebles`. v99 añade `profile.metas` (`{peso,cintura,fecha,nota}`), `profile.equiposPosibles`
+y `profile.equiposPosiblesNota` (material que podría conseguir), `coachPreguntas.respuestas`
+(`[{r:'si'|'no'|'luego'|'',nota}]`) y `claudeProyecto` (enlace `https://claude.ai/…` del proyecto).
 
 Dentro de `schedule[fecha][i].sets[].series[]` cada serie lleva `kg` o `banda`, `reps` y, desde la
 v80, `esf` (`facil`|`justo`|`limite`): el esfuerzo que marcó el usuario al cerrarla. Es opcional; sin

@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v98
-   Uso: node test-v98.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v99
+   Uso: node test-v99.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -47,7 +47,7 @@ function boot(estadoInicial,op){
   const code=HTML.replace(/[\s\S]*?<script>/,'').replace(/<\/script>[\s\S]*$/,'');
   // `let S` y las const de módulo no cuelgan de window: se exponen para poder inspeccionarlas
   w.eval(code+"\n;Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v;},configurable:true});"
-    +"\n;window.__k={};try{window.__k.ESF_OPTS=()=>ESF_OPTS;}catch(e){}window.__k.RIR_OPTS=()=>{try{return RIR_OPTS;}catch(e){return [];}};window.__k.MOD=()=>{try{return MOD;}catch(e){return null;}};window.__k.FIGS=()=>{try{return FIGS;}catch(e){return null;}};window.__k.GEN=()=>{try{return GEN;}catch(e){return null;}};window.__k.EQUIP_LIST=()=>EQUIP_LIST;window.__k.EXDB=()=>EXDB;"
+    +"\n;window.__k={};try{window.__k.ESF_OPTS=()=>ESF_OPTS;}catch(e){}window.__k.RIR_OPTS=()=>{try{return RIR_OPTS;}catch(e){return [];}};window.__k.MOD=()=>{try{return MOD;}catch(e){return null;}};window.__k.FIGS=()=>{try{return FIGS;}catch(e){return null;}};window.__k.GEN=()=>{try{return GEN;}catch(e){return null;}};window.__k.EQUIP_LIST=()=>EQUIP_LIST;window.__k.INSTR=()=>INSTR_PROYECTO;window.__k.EXDB=()=>EXDB;"
     +"\n;Object.defineProperty(window,'P',{get:()=>P,set:v=>{P=v;},configurable:true});"
     +"\n;Object.defineProperty(window,'PRE',{get:()=>{try{return PRE;}catch(e){return undefined;}},configurable:true});"
     +"\n;Object.defineProperty(window,'REV',{get:()=>{try{return REV;}catch(e){return undefined;}},configurable:true});");
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v98 M: versión en el pie',/FitCoach IA · versión 98</.test(HTML));
+    t('v88→v99 M: versión en el pie',/FitCoach IA · versión 99</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v98 M: la caché del service worker cambia de nombre',/fitcoach-v98/.test(fs.readFileSync(sw,'utf8')));
+      t('v99 M: la caché del service worker cambia de nombre',/fitcoach-v99/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2427,6 +2427,62 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
   // con días libres, el cardio vuelve a ir a esos días
   const e2=estadoRevision();const w2=boot(e2,{ahora:AHORA});const p3=w2.buildPrompt('weekly');
   t('v98: con días de cardio, el cardio va SOLO a esos días',/SOLO para mis días de cardio/.test(p3)&&/PLAN DE CARRERA/.test(p3));
+}
+
+/* ---------- 39. v99 · respuestas de un toque, material posible, metas y proyecto de Claude ------ */
+{
+  const e=estadoRevision();
+  e.profile.equipos=['kettlebell','ninguno'];e.kettlebells={list:'8'};e.aiDays=['L','M','X','J'];e.freeDays=[];e.briefDays=[];
+  e.coachPreguntas={semana:'2026-12-07',fecha:'2026-12-06',preguntas:['¿Puedes conseguir una kettlebell de 16 kg?','¿Tienes una silla estable?'],sugerencias:['Camina a diario.']};
+  e.weightLog=[{date:'2026-12-01',kg:65.2}];
+  const w=boot(e,{ahora:AHORA});
+  t('v99: migración aditiva de metas, material posible y proyecto',w.S.profile.metas&&Array.isArray(w.S.profile.equiposPosibles)&&w.S.claudeProyecto==='');
+  // preguntas en Planificar la semana (semana próxima)
+  w.S.currentWeek=1;w.__k.EXC?0:0;
+  w.tab('prog');w.excSemana&&w.excSemana(1);w.renderExc();
+  const cpBox=w.document.getElementById('coach-preg');
+  t('v99: las preguntas del entrenador salen en Planificar la semana',!!cpBox&&/kettlebell de 16 kg/.test(cpBox.textContent)&&/Sugerencias que te dejó/.test(cpBox.textContent),cpBox&&cpBox.textContent.slice(0,200));
+  w.responderPregunta(0,'si');w.responderPregunta(0,null,'la compro el martes');
+  t('v99: la respuesta se guarda',w.S.coachPreguntas.respuestas[0].r==='si'&&w.S.coachPreguntas.respuestas[0].nota==='la compro el martes');
+  w.responderPregunta(0,'si');
+  t('v99: tocar otra vez la misma respuesta la quita',w.S.coachPreguntas.respuestas[0].r==='');
+  w.responderPregunta(0,'si');w.responderPregunta(1,'no');
+  const p=w.buildPrompt('weekly');
+  t('v99: el mensaje lleva cada pregunta con su respuesta',/Y MIS RESPUESTAS/.test(p)&&/kettlebell de 16 kg\?\n  → SÍ: la compro el martes/.test(p)&&/silla estable\?\n  → NO/.test(p),(p.match(/PREGUNTAS QUE ME HICISTE[\s\S]{0,300}/)||[''])[0]);
+  w.S.coachPreguntas.respuestas=[];
+  t('v99: sin respuesta lo dice y no se da por hecho',/→ sin respuesta/.test(w.buildPrompt('weekly'))&&/NO supongas que sí/.test(w.buildPrompt('weekly')));
+  t('v99: en la semana del propio plan no se piden respuestas',(w.S.currentWeek=0,w.buildPrompt('weekly').indexOf('PREGUNTAS QUE ME HICISTE')<0));
+  w.S.currentWeek=1;
+  // fuente de verdad
+  t('v99: el mensaje manda sobre las instrucciones del proyecto',/FUENTE DE VERDAD: este mensaje/.test(p));
+  // material que podría conseguir
+  t('v99: sin material posible, puede preguntar una vez',/No he indicado material que pueda conseguir/.test(p));
+  w.S.profile.equiposPosibles=['mancuernas','muebles'];w.S.profile.equiposPosiblesNota='kettlebell de 16 kg';
+  const p2=w.buildPrompt('weekly');
+  t('v99: el material posible va al mensaje y no se usa en el plan',/PODRÍA CONSEGUIR: [^\n]*mancuernas[^\n]*kettlebell de 16 kg[^\n]*No lo uses en el plan/i.test(p2),(p2.match(/PODRÍA CONSEGUIR[^\n]*/)||[''])[0]);
+  w.loadProfile();
+  const ep=w.document.getElementById('equip-posible');
+  t('v99: en Perfil no se ofrece como «posible» lo que ya tienes',!!ep&&!/^Kettlebell$/m.test([...ep.children].map(c=>c.textContent).join('\n'))&&/Mancuernas/.test(ep.textContent));
+  // metas
+  w.document.getElementById('meta-peso').value='67,5';w.document.getElementById('meta-cintura').value='80';
+  w.document.getElementById('meta-fecha').value='2027-03-01';w.document.getElementById('meta-nota').value='10 dominadas';w.guardarMetas();
+  t('v99: las metas se guardan normalizadas',w.S.profile.metas.peso==='67.5'&&w.S.profile.metas.fecha==='2027-03-01',JSON.stringify(w.S.profile.metas));
+  const p3=w.buildPrompt('weekly');
+  t('v99: las metas van al mensaje con el valor actual y las semanas que quedan',/MIS METAS: peso 67\.5 kg \(ahora 65\.2 kg\); cintura 80 cm \(sin medición registrada\); «10 dominadas», para el 2027-03-01 \(quedan unas 12 semanas\)/.test(p3),(p3.match(/MIS METAS[^\n]*/)||[''])[0]);
+  w.S.profile.metas={peso:'',cintura:'',fecha:'',nota:''};
+  t('v99: sin metas no se manda el bloque',!/MIS METAS/.test(w.buildPrompt('weekly')));
+  // proyecto de Claude
+  t('v99: solo se aceptan enlaces de claude.ai',w._proyectoOk('https://claude.ai/project/0199-abc')&&!w._proyectoOk('https://evil.example/claude.ai')&&!w._proyectoOk('javascript:alert(1)'));
+  w.guardarProyecto('https://evil.example/x');
+  t('v99: un enlace ajeno no se guarda',w.S.claudeProyecto==='');
+  w.guardarProyecto('https://claude.ai/project/0199-abc');
+  w.openBridge('weekly');
+  const bb=w.document.getElementById('bridge-body').innerHTML;
+  t('v99: con proyecto guardado, el puente ofrece copiar y abrirlo',/Copiar y abrir mi proyecto/.test(bb)&&/href="https:\/\/claude\.ai\/project\/0199-abc"/.test(bb));
+  let abierto=null;w.open=(u)=>{abierto=u;};w.copiarYAbrirProyecto();
+  t('v99: el botón abre el proyecto',abierto==='https://claude.ai/project/0199-abc');
+  const ins=w.__k.INSTR?w.__k.INSTR():'';
+  t('v99: las instrucciones recomendadas no llevan datos personales y remiten al mensaje',/FUENTE DE VERDAD/.test(ins)&&!/\d+ años|kg,|1,7\d m/.test(ins),ins.slice(0,80));
 }
 
 /* ============================================================================================ */
