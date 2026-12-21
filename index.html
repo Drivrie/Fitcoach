@@ -350,6 +350,7 @@ body{font-size:calc(15px*var(--fs))}
       <div class="fw6 mb-6" style="font-size:calc(13px*var(--fs))" id="exc-card">2 · Cambios en días concretos</div>
       <p class="note mb-9">Si un día tendrás menos tiempo, otro material o no podrás entrenar, cámbialo aquí. Solo afecta a esa fecha; tu semana tipo se define en Perfil.</p>
       <div id="exc-body"></div>
+      <div id="coach-preg"></div>
       <div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">3 · Instrucciones para tu entrenador (opcional)</div>
       <p class="note mb-9">Lo que no encaje en lo anterior, con tus palabras. Ej: "esta semana evita saltos", "quiero centrarme en espalda", "añade un día de carrera suave".</p>
       <textarea id="week-note" placeholder="Escribe aquí lo que quieras pedirle a tu entrenador para esta semana…" style="min-height:70px"></textarea>
@@ -442,6 +443,14 @@ body{font-size:calc(15px*var(--fs))}
       <div class="card-t">Objetivo (puedes elegir varios)</div>
       <div id="obj-chips" style="margin-bottom:4px"></div>
       <div id="obj-note" style="font-size:calc(12px*var(--fs));color:var(--text2);margin-top:6px"></div>
+      <div class="fw6 mt-12 mb-6" style="font-size:calc(13px*var(--fs))">🎯 Metas con cifra (opcional)</div>
+      <p class="note mb-9">Tu entrenador mide cada semana si vas al ritmo necesario para llegar.</p>
+      <div style="display:flex;gap:8px">
+        <div class="field flex1"><label>Peso meta (kg)</label><input type="text" id="meta-peso" inputmode="decimal" placeholder="Ej: 67"></div>
+        <div class="field flex1"><label>Cintura meta (cm)</label><input type="text" id="meta-cintura" inputmode="decimal" placeholder="Ej: 80"></div>
+      </div>
+      <div class="field"><label>Fecha meta</label><input type="date" id="meta-fecha"></div>
+      <div class="field"><label>Otra meta (opcional)</label><input type="text" id="meta-nota" maxlength="200" placeholder="Ej: 10 dominadas seguidas, correr 10 km"></div>
     </div>
     <div class="card">
       <div class="card-t">🩹 Limitaciones y lesiones</div>
@@ -471,6 +480,11 @@ body{font-size:calc(15px*var(--fs))}
       <div class="field"><label>Equipo disponible (puedes elegir varios)</label>
         <div id="equip-chips"></div>
         <div id="equip-detail" style="margin-top:10px"></div>
+      </div>
+      <div class="field"><label>Material que no tengo pero podría conseguir</label>
+        <p class="note mb-6">No se usa en el plan: tu entrenador te dirá si alguno merece la pena.</p>
+        <div id="equip-posible"></div>
+        <input type="text" id="equip-posible-nota" class="mt-6" maxlength="200" placeholder="Ej: una kettlebell de 16 kg, acceso a un parque con barras">
       </div>
     </div>
     <div class="card">
@@ -661,7 +675,7 @@ body{font-size:calc(15px*var(--fs))}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 98</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 99</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -1185,6 +1199,11 @@ function initState(){
      entraba una versión nueva del service worker, la instrucción del usuario desaparecía sin
      avisar y el mensaje para Claude salía sin ella. Ahora se persiste. */
   if(S.weekNote==null)S.weekNote='';
+  // v99: metas con cifra, material que podría conseguir y enlace al proyecto de Claude (aditivo)
+  if(!S.profile.metas||typeof S.profile.metas!=='object')S.profile.metas={peso:'',cintura:'',fecha:'',nota:''};
+  if(!Array.isArray(S.profile.equiposPosibles))S.profile.equiposPosibles=[];
+  if(S.profile.equiposPosiblesNota==null)S.profile.equiposPosiblesNota='';
+  if(S.claudeProyecto==null)S.claudeProyecto='';
   // v83: nada que inicializar para el orden fuerza/cardio: vive dentro de cada log (log.orden)
   // v80: restricciones y preferencias de alimentación (el menú se generaba a ciegas)
   if(S.profile.dietaNota==null)S.profile.dietaNota='';
@@ -3906,7 +3925,23 @@ function buildPrompt(mode){
     excBloque=`\n- CAMBIOS EN DÍAS CONCRETOS DE ESTA SEMANA (mandan sobre lo general SOLO ese día; mi semana tipo no cambia):${excLista.map(x=>`\n  · ${DAY_NAMES[x.i]} ${_wdArr[x.i].getDate()}/${_wdArr[x.i].getMonth()+1}: ${excTxt(x.o)}`).join('')}${quitados.length?`\n  · Sin sesión esta semana: ${conFecha(quitados).replace(/; ESTE DÍA: [^)]*/g,'')}. No me pongas nada esos días.`:''}${extra?'\n  Material de esos días que no está en mi lista general:'+extra.replace(/\n/g,'\n    '):''}
   Cómo tratarlos: (1) la sesión de ese día tiene que CABER en sus minutos (la app lo comprueba con el mismo cálculo de tiempo); (2) usa SOLO el material de ese día; (3) si un ejercicio principal del bloque no se puede hacer con ese material, pon la variante más parecida del mismo patrón y di en "nota_progresion" que ese día no cuenta para su progresión de carga; el resto de la semana mantiene los ejercicios del bloque con su nombre exacto; (4) no compenses cargando más series en los otros días por encima de su tiempo; si un grupo muscular se queda corto, redistribúyelo dentro de los minutos disponibles y dilo en "analisis_progreso"; (5) con 30 min o menos, prioriza los básicos del día y, si hace falta para caber, combina en superserie ejercicios que no compitan por el mismo grupo (convención de práctica); (6) en un día solo con peso corporal o bandas, progresa por repeticiones, tempo o variante, no por kilos.`;
   }
-  const cfg=`Objetivos (combinar de forma coherente): ${objLabels}. Nivel: ${p.nivel}. Equipo disponible: ${eqLabels}.${eqDetail}${coachExtrasFor(p.equipos,fmt(weekDates(S.currentWeek)[0]))}${limitTxt}${noteForPrompt(userNoteFrom('week-note'))}
+  // v99: material que podría conseguir y metas con cifra
+  let posTxt='';
+  {const pos=(p.equiposPosibles||[]).filter(k=>!(p.equipos||[]).includes(k)),nota=(p.equiposPosiblesNota||'').trim();
+   posTxt=(pos.length||nota)
+     ?`\nMaterial que NO tengo pero PODRÍA CONSEGUIR: ${[pos.length?equipLabels(pos):'',nota?'«'+nota+'»':''].filter(Boolean).join('; ')}. No lo uses en el plan. Si alguno mejoraría claramente mis resultados, dímelo en "sugerencias" (qué, para qué y qué cambiaría) o pregúntamelo en "preguntas".`
+     :`\nNo he indicado material que pueda conseguir. Si algún material barato mejoraría claramente mis resultados, puedes preguntármelo en "preguntas", una sola vez.`;}
+  let metaTxt='';
+  {const m=p.metas||{},lst=a=>Array.isArray(a)&&a.length?a[a.length-1]:null;
+   const pz=lst(S.weightLog),cz=lst(S.waistLog),hoy=todayKey();
+   const partes=[];
+   if(m.peso)partes.push(`peso ${m.peso} kg (ahora ${pz?pz.kg:p.peso} kg)`);
+   if(m.cintura)partes.push(`cintura ${m.cintura} cm${cz?` (ahora ${cz.cm} cm)`:' (sin medición registrada)'}`);
+   if(m.nota)partes.push(`«${m.nota}»`);
+   if(partes.length){
+     const sem=m.fecha&&m.fecha>hoy?Math.round((new Date(m.fecha+'T12:00:00')-new Date(hoy+'T12:00:00'))/(7*864e5)):null;
+     metaTxt=`\nMIS METAS: ${partes.join('; ')}${m.fecha?`, para el ${m.fecha}${sem!=null?` (quedan unas ${sem} semanas)`:' (fecha ya pasada: dime si la cambio)'}`:', sin fecha'}. En "analisis_progreso" dime si voy al ritmo necesario y qué ajustas para llegar; si la meta no es realista en ese plazo, dímelo con una cifra alternativa.`;}}
+  const cfg=`Objetivos (combinar de forma coherente): ${objLabels}. Nivel: ${p.nivel}. Equipo disponible: ${eqLabels}.${eqDetail}${coachExtrasFor(p.equipos,fmt(weekDates(S.currentWeek)[0]))}${posTxt}${metaTxt}${limitTxt}${noteForPrompt(userNoteFrom('week-note'))}
 Días de fuerza COMPLETA (~${p.minutos} min): ${conFecha(fullDays)||'ninguno'}.
 Días de fuerza BREVE (15-20 min, complementaria porque ese día también hago carrera): ${conFecha(briefDays)||'ninguno'}.
 Días de entrenamiento libre (cardio/paseo): ${conFecha(freeOrd)||'ninguno'}.
@@ -3937,7 +3972,10 @@ ${coherenciaObjetivosTxt()}`;
   // v98: lo que el entrenador me preguntó la última vez, para que no lo dé por respondido
   {const cp=S.coachPreguntas;
    if(cp&&Array.isArray(cp.preguntas)&&cp.preguntas.length&&cp.semana&&cp.semana<fmt(weekDates(S.currentWeek)[0]))
-     histTxt+=`\n\nPREGUNTAS QUE ME HICISTE EN EL PLAN DEL ${cp.semana}:\n- ${cp.preguntas.join('\n- ')}\nMis respuestas, si las hay, están en mis INSTRUCCIONES ADICIONALES. Si no he respondido algo, NO supongas que sí: programa sin ello y, si sigue siendo importante, vuelve a preguntármelo.`;}
+     {const R={si:'SÍ',no:'NO',luego:'AHORA NO'};const rs=Array.isArray(cp.respuestas)?cp.respuestas:[]; // v99: respuestas de un toque
+      const lin=cp.preguntas.map((q,i)=>{const a=rs[i]||{};const t=a.r?R[a.r]:'';
+        return `- ${q}\n  → ${t?t+(a.nota?': '+a.nota:''):(a.nota?a.nota:'sin respuesta')}`;}).join('\n');
+      histTxt+=`\n\nPREGUNTAS QUE ME HICISTE EN EL PLAN DEL ${cp.semana} Y MIS RESPUESTAS:\n${lin}\nUsa mis respuestas: un SÍ con material quiere decir que ya lo puedes usar si lo he marcado como disponible; si no está marcado, pregúntame si lo tengo. «Sin respuesta» o «AHORA NO»: NO supongas que sí; programa sin ello y no lo repitas cada semana salvo que cambie algo importante. Puede haber más detalle en mis INSTRUCCIONES ADICIONALES.`;}}
   if(mode==='adapt'){
     if(S.baseline&&S.baseline.trim()){
       histTxt+='\n\nPUNTO DE PARTIDA (entrenamiento previo que ya venía haciendo):\n'+S.baseline.trim();
@@ -4147,6 +4185,7 @@ ${dietaTxt}- AJUSTE CALÓRICO CON MI PESO REAL (ciclo cerrado): usa la serie de 
 - PRECISIÓN DEL MENÚ: la app NO registra lo que como, así que el menú es una propuesta orientativa para dar ideas y llegar a la proteína, no un objetivo a cumplir al gramo. Dilo con esas palabras en "nutricion.nota", junto con tu razonamiento calórico; en cada "plato" escribe SOLO el plato (ingredientes y cantidades), nunca explicaciones: la app muestra cada plato bajo su momento del día.`;
 
   return `Actúa como mi entrenador personal profesional y nutricionista, siguiendo evidencia científica actual. ${mode==='adapt'?'Genera la SIGUIENTE semana de entrenamiento adaptada a mi progreso real.':'Genera mi plan de entrenamiento semanal.'}
+FUENTE DE VERDAD: este mensaje lo genera mi app con mis datos de HOY. Si algo de las instrucciones de tu proyecto, de tu memoria o de conversaciones anteriores (perfil, peso, material, días de entrenamiento, cardio) no coincide con este mensaje, manda este mensaje.
 
 PERFIL: ${bioTxt}
 ${cfg}${espTxt}${mesoTxt}${healthTxt}${coachTxt}${histTxt}
@@ -4242,7 +4281,15 @@ function openBridge(mode){
     </div>
     <button class="btn btn-primary btn-block" onclick="copyPrompt()" id="copy-btn">📋 Copiar mensaje para Claude</button>
     <button class="btn btn-block mt-8" onclick="sharePrompt()" id="share-btn">📤 Compartir con Claude (recomendado en iPhone)</button>
-    <a class="btn btn-block mt-8 nodec" href="https://claude.ai/new" target="_blank" rel="noopener">↗ Abrir claude.ai</a>
+    ${_proyectoOk(S.claudeProyecto)?`<button class="btn btn-block mt-8" onclick="copiarYAbrirProyecto()">📋↗ Copiar y abrir mi proyecto</button>`:''}
+    <a class="btn btn-block mt-8 nodec" href="${_proyectoOk(S.claudeProyecto)?esc(S.claudeProyecto):'https://claude.ai/new'}" target="_blank" rel="noopener">↗ Abrir ${_proyectoOk(S.claudeProyecto)?'mi proyecto en claude.ai':'claude.ai'}</a>
+    <details class="mt-8"><summary class="note">⚙︎ Mi proyecto de Claude</summary>
+      <div class="field mt-6"><label>Enlace de tu proyecto (cópialo de la barra de Safari con el proyecto abierto)</label>
+        <input type="url" id="claude-proyecto" placeholder="https://claude.ai/project/…" value="${esc(S.claudeProyecto||'')}" onchange="guardarProyecto(this.value)"></div>
+      <div id="claude-proyecto-msg" class="note"></div>
+      <button class="btn btn-block btn-sm mt-6" onclick="copiarInstrProyecto()" id="instr-btn">📋 Copiar instrucciones recomendadas para el proyecto</button>
+      <p class="note mt-6">Pégalas en las instrucciones del proyecto en lugar de un perfil escrito a mano: el perfil, el material y los días ya los manda la app cada semana. Si tienes instrucciones propias (por ejemplo, guardar el plan en otra app), añádelas debajo.</p>
+    </details>
     <p class="note" style="margin-top:7px;font-size:calc(11px*var(--fs))">En iPhone, si al pegar se adjunta como archivo .txt, usa "Compartir con Claude": envía el texto directamente. Funciona igual; Claude lo lee y responde el JSON.</p>
     <div class="divider"></div>
     <button class="btn btn-primary btn-block" onclick="pasteInto('bridge-in',previewBridge)">📋 Pegar respuesta y revisar</button>
@@ -4307,6 +4354,34 @@ function sharePrompt(){
     alert('Tu navegador no permite compartir directamente. Lo he copiado: pégalo en Claude.');
   }
 }
+/* v99 · No hay forma oficial de lanzar un chat de claude.ai desde otra app: lo más cerca es copiar el
+   mensaje y abrir el proyecto en el mismo toque (en el iPhone abre la app de Claude si está instalada). */
+function _proyectoOk(u){return /^https:\/\/claude\.ai\/[\w\-\/?=&.%]+$/.test(String(u||'').trim());}
+function guardarProyecto(v){v=String(v||'').trim();const msg=document.getElementById('claude-proyecto-msg');
+  if(v&&!_proyectoOk(v)){if(msg)msg.textContent='El enlace tiene que empezar por https://claude.ai/';return;}
+  S.claudeProyecto=v;save();if(msg)msg.textContent=v?'✓ Guardado. Vuelve a abrir esta hoja para ver el botón.':'Enlace borrado.';}
+function copiarYAbrirProyecto(){
+  const u=S.claudeProyecto;if(!_proyectoOk(u))return;
+  try{navigator.clipboard.writeText(window._prompt||'').catch(()=>{});}catch(e){}
+  window.open(u,'_blank','noopener'); // en el mismo gesto: Safari no lo bloquea
+}
+const INSTR_PROYECTO=`Actúa como mi entrenador personal profesional.
+
+Cada semana (normalmente el domingo) recibirás un mensaje generado por mi app FitCoach con mi perfil, objetivos, metas, material, días y minutos disponibles, historial serie a serie, marcadores de salud y las reglas de programación. Ese mensaje es la FUENTE DE VERDAD: si algo de estas instrucciones, de tu memoria o de semanas anteriores no coincide con él, manda el mensaje.
+
+Devuelve EXCLUSIVAMENTE el JSON con la estructura que pida el mensaje, sin texto fuera del JSON.
+
+Principios:
+- Base científica demostrada; cita solo fuentes que existan.
+- Sobrecarga progresiva semana a semana, con retos exigentes pero alcanzables.
+- Usa solo el material y los días que indique el mensaje. No des por hecho ningún objeto (silla, banco, sofá…) ni actividad que no esté indicada. Los días de descanso son de descanso.
+- Si algo mejoraría claramente mis resultados (material, un día más, un hábito), propónlo en "sugerencias" o pregúntalo en "preguntas"; no lo programes hasta que lo confirme.
+- Peso propuesto siempre inequívoco (kg por mancuerna / una sola mancuerna o kettlebell / barra incluida / peso corporal).
+- Decide tú la fase del bloque según mi objetivo y mi progreso, sin preguntármela.
+- Prescribe el cardio de forma concreta (actividad, duración, zona o FC), solo en los días de cardio que indique el mensaje.`;
+function copiarInstrProyecto(){const b=document.getElementById('instr-btn');
+  const ok=()=>{if(b){b.textContent='✓ Copiadas';setTimeout(()=>b.textContent='📋 Copiar instrucciones recomendadas para el proyecto',1800);}};
+  try{navigator.clipboard.writeText(INSTR_PROYECTO).then(ok).catch(()=>{const t=document.createElement('textarea');t.value=INSTR_PROYECTO;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();ok();});}catch(e){}}
 function copyPrompt(){
   navigator.clipboard.writeText(window._prompt).then(()=>{
     const b=document.getElementById('copy-btn');b.textContent='✓ Copiado';setTimeout(()=>b.textContent='📋 Copiar mensaje para Claude',1800);
@@ -7226,11 +7301,37 @@ marcarPulsables();
 let EXC={off:null,abierto:null};
 function _excOffs(){const s=new Set([0,1]);if(S.currentWeek>1)s.add(S.currentWeek);return [...s].sort((a,b)=>a-b);}
 function _rangoSemana(off){const d=weekDates(off);return d[0].getDate()+'/'+(d[0].getMonth()+1)+' – '+d[6].getDate()+'/'+(d[6].getMonth()+1);}
+/* v99 · Las preguntas del entrenador se contestan con un toque (y una nota si hace falta) */
+function _pregPendientes(off){const cp=S.coachPreguntas;
+  if(!cp||!Array.isArray(cp.preguntas)||!cp.preguntas.length||!cp.semana)return null;
+  return cp.semana<fmt(weekDates(off)[0])?cp:null;}
+function renderCoachPreg(){
+  const c=document.getElementById('coach-preg');if(!c)return;
+  const cp=_pregPendientes(EXC.off!=null?EXC.off:S.currentWeek);
+  if(!cp){c.innerHTML='';return;}
+  if(!Array.isArray(cp.respuestas))cp.respuestas=[];
+  const ops=[['si','Sí'],['no','No'],['luego','Ahora no']];
+  c.innerHTML=`<div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">❓ Lo que te preguntó tu entrenador</div>
+    <p class="note mb-9">Contesta con un toque; la respuesta va en el próximo mensaje. Lo que no contestes, no lo dará por hecho.</p>
+    ${cp.preguntas.map((q,i)=>{const r=cp.respuestas[i]||{};return `<div class="mb-9" style="border:1px solid var(--border);border-radius:12px;padding:9px 10px">
+      <div style="font-size:calc(13px*var(--fs));margin-bottom:6px">${esc(q)}</div>
+      <div>${ops.map(([k,l])=>`<span class="chip${r.r===k?' sel':''}" onclick="responderPregunta(${i},'${k}')">${l}</span>`).join('')}</div>
+      <div class="field mt-6" style="margin-bottom:0"><input type="text" maxlength="200" placeholder="Detalle (opcional): qué peso, cuándo…" value="${esc(r.nota||'')}" onchange="responderPregunta(${i},null,this.value)"></div>
+    </div>`;}).join('')}
+    ${Array.isArray(cp.sugerencias)&&cp.sugerencias.length?`<div class="note mb-9"><b>💡 Sugerencias que te dejó:</b><ul class="ul-tight">${cp.sugerencias.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
+}
+function responderPregunta(i,r,nota){const cp=S.coachPreguntas;if(!cp)return;
+  if(!Array.isArray(cp.respuestas))cp.respuestas=[];
+  const a=cp.respuestas[i]||{r:'',nota:''};
+  if(r!=null)a.r=(a.r===r?'':r);
+  if(nota!=null)a.nota=String(nota).trim().slice(0,200);
+  cp.respuestas[i]=a;save();if(r!=null)renderCoachPreg();}
 function renderExc(){
   const wk=document.getElementById('exc-weeks'),b=document.getElementById('exc-body');if(!wk||!b)return;
   if(EXC.off==null)EXC.off=S.currentWeek>0?S.currentWeek:1;
   wk.innerHTML=_excOffs().map(o=>`<span class="chip${o===EXC.off?' sel':''}" onclick="excSemana(${o})">${o===0?'Esta semana':o===1?'Próxima':'Semana mostrada'} · ${_rangoSemana(o)}</span>`).join('');
   avisoSemanaPlan(); // v90
+  renderCoachPreg(); // v99
   const plan=planForWeek(EXC.off)||{ai:S.aiDays,brief:S.briefDays,free:S.freeDays};
   const fechas=weekDates(EXC.off);
   const gen=S.profile.equipos||['ninguno'];
@@ -7340,12 +7441,33 @@ function updateObjNote(){
   let nutr=estrategiaCalorica(objs).mode; // v88
   note.textContent=`Entrenamiento orientado a ${schemeLbl}; nutrición en ${nutr}.`;
 }
+/* v99 · Metas con cifra y fecha */
+function renderMetas(){const m=S.profile.metas||{};
+  [['meta-peso','peso'],['meta-cintura','cintura'],['meta-fecha','fecha'],['meta-nota','nota']].forEach(([id,k])=>{
+    const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=m[k]||'';});}
+function guardarMetas(){const g=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():'';};
+  const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?String(n):'';};
+  S.profile.metas={peso:num(g('meta-peso')),cintura:num(g('meta-cintura')),fecha:/^\d{4}-\d{2}-\d{2}$/.test(g('meta-fecha'))?g('meta-fecha'):'',nota:g('meta-nota').slice(0,200)};
+  save();}
+['meta-peso','meta-cintura','meta-fecha','meta-nota'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',guardarMetas);});
+/* v99 · Material que no tengo pero podría conseguir: no entra en el plan, sirve para que el
+   entrenador sepa qué tiene sentido sugerir */
+function renderEquipPosible(){
+  const c=document.getElementById('equip-posible');if(!c)return;c.innerHTML='';
+  const tengo=new Set(S.profile.equipos||[]);
+  S.profile.equiposPosibles=(S.profile.equiposPosibles||[]).filter(k=>!tengo.has(k));
+  EQUIP_LIST.filter(([k])=>k!=='ninguno'&&!tengo.has(k)).forEach(([k,lab])=>{
+    const el=document.createElement('span');el.className='chip'+(S.profile.equiposPosibles.includes(k)?' sel':'');el.textContent=lab;
+    el.onclick=()=>{toggleArr(S.profile.equiposPosibles,k);save();renderEquipPosible();};c.appendChild(el);});
+  const n=document.getElementById('equip-posible-nota');if(n&&document.activeElement!==n)n.value=S.profile.equiposPosiblesNota||'';
+}
+{const n=document.getElementById('equip-posible-nota');if(n)n.addEventListener('change',()=>{S.profile.equiposPosiblesNota=String(n.value||'').trim().slice(0,200);save();});}
 function renderEquipChips(){
   const c=document.getElementById('equip-chips');c.innerHTML='';
   EQUIP_LIST.forEach(([k,lab])=>{
     const sel=S.profile.equipos.includes(k);
     const el=document.createElement('span');el.className='chip'+(sel?' sel':'');el.textContent=lab;
-    el.onclick=()=>{toggleArr(S.profile.equipos,k);if(S.profile.equipos.length===0)S.profile.equipos=['ninguno'];save();renderEquipChips();};
+    el.onclick=()=>{toggleArr(S.profile.equipos,k);if(S.profile.equipos.length===0)S.profile.equipos=['ninguno'];save();renderEquipChips();renderEquipPosible();};
     c.appendChild(el);
   });
   renderEquipDetail();
@@ -7620,7 +7742,7 @@ function loadProfile(){
   if(dn&&document.activeElement!==dn)dn.value=p.dietaNota||'';
   const wn=document.getElementById('week-note');
   if(wn&&document.activeElement!==wn&&!wn.value)wn.value=S.weekNote||''; // v80
-  renderObjChips();renderEquipChips();renderLimitChips();prefillManualHealth();
+  renderObjChips();renderEquipChips();renderLimitChips();prefillManualHealth();renderMetas();renderEquipPosible(); // v99
   if(p.peso&&p.altura&&p.edad)calcBio();
 }
 document.getElementById('limit-nota').addEventListener('change',e=>{S.profile.limitacionesNota=e.target.value.trim();save();});

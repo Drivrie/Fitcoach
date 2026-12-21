@@ -8,6 +8,53 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v99: el entrenador pregunta y tú contestas con un toque
+
+### De dónde sale
+Revisión de la app como entrenador profesional tras la v98, y de las instrucciones del proyecto de
+claude.ai del usuario. Esas instrucciones llevaban un perfil escrito a mano (peso, material
+«mancuernas, bandas, barra de dominadas» y «carreras martes/jueves, paseos sábado/domingo») que ya no
+coincidía con la app. Es una causa probable más de la carrera en días de descanso de la v98: el
+proyecto la pedía (inferencia; no hay forma de comprobar qué pesó más en la respuesta).
+
+### Qué cambia
+- **Fuente de verdad:** el mensaje semanal empieza diciendo que sus datos son los de hoy y mandan sobre
+  las instrucciones del proyecto, la memoria de Claude y las semanas anteriores.
+- **Instrucciones recomendadas para el proyecto** (Puente → «⚙︎ Mi proyecto de Claude»): texto sin
+  datos personales que remite al mensaje de la app. El usuario lo pega en su proyecto y añade debajo
+  sus instrucciones propias.
+- **Copiar y abrir mi proyecto:** se guarda el enlace del proyecto (solo `https://claude.ai/…`) y un
+  botón copia el mensaje y lo abre en el mismo toque. Lanzar la generación sin pegar no es posible:
+  claude.ai no ofrece una forma oficial de abrir un chat con un mensaje desde otra app, y la API está
+  prohibida (regla del proyecto).
+- **Respuestas de un toque:** en Planificar la semana salen las preguntas del último plan con «Sí»,
+  «No» y «Ahora no», y un detalle opcional. Van al mensaje, pregunta a pregunta, en
+  `S.coachPreguntas.respuestas`. Lo no contestado se manda como «sin respuesta» y no se da por hecho.
+- **Material que podría conseguir** (Perfil): chips con el material que no tienes y una nota. Va al
+  mensaje con la orden de no usarlo y de sugerirlo solo si mejora claramente los resultados.
+- **Metas con cifra y fecha** (Perfil → Objetivo): peso, cintura y otra meta libre. El mensaje las
+  manda con el valor actual y las semanas que quedan, y pide en el análisis si vas al ritmo y qué
+  ajusta, o una cifra alternativa si no es realista.
+
+### Qué no hace
+- No genera la semana sin copiar y pegar (ver arriba). La alternativa estudiada, una tarea programada
+  de Claude Code que lea y escriba los datos en un repositorio privado, queda pendiente de decisión del
+  usuario: necesita su repositorio, un token y gasta uso de su suscripción.
+- No revisa con Claude cada sesión: de una sesión a la siguiente ajusta el motor de progresión.
+
+### Validación
+- **834 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v99.js`), sin la copia
+  real (815 de la v98 + 19 nuevas, sección 39). Con la copia real, 860.
+- Contra la v98: falla en la versión y en las comprobaciones nuevas.
+- Playwright a 375×812 y 390×844, letra al 100/130/145 %: Perfil, Planificar la semana con preguntas
+  y el puente con el proyecto, sin desbordes ni errores; regresión de la v95 sin cambios.
+
+### Pendiente en el iPhone
+- Guardar el enlace del proyecto y comprobar que «Copiar y abrir mi proyecto» abre la app de Claude
+  (o Safari) en el proyecto y que el mensaje se pega.
+- Pegar las instrucciones recomendadas en el proyecto.
+- Contestar las preguntas con un toque y escribir un detalle con el teclado abierto.
+
 ## v98: el entrenador no da por hecho material ni cardio
 
 ### De dónde sale
