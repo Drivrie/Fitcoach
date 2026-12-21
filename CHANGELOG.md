@@ -8,6 +8,72 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v98: el entrenador no da por hecho material ni cardio
+
+### De dónde sale
+Auditoría de la generación del 21/12/2026 con la copia de datos del usuario. Perfil de esa semana:
+solo kettlebell de 8 kg y peso corporal, fuerza lunes a jueves, sin días de cardio, y una nota que lo
+repetía. El plan de Claude:
+- usaba una **silla** en casi todos los días (subida a silla, puente con talón en silla, remo apoyado,
+  flexiones con pies elevados) y un **sofá** en otro, y el resumen decía «tienes … y una silla»;
+- llamaba «con mancuerna» a ejercicios hechos con la kettlebell, para no cambiar el nombre;
+- pautaba **carrera el viernes, el sábado y el domingo**, que eran días de descanso;
+- además, el mismo plan se aplicó a dos semanas (21/12 y 28/12): la del 28 dice «Es Nochebuena» el día 31.
+
+### Por qué pasaba (causas en el mensaje, no en Claude)
+- El mensaje nunca decía que el mobiliario cuenta como material, y el historial tenía ejercicios con
+  silla y sofá de semanas anteriores.
+- La regla de cardio decía «para los días libres **y el fin de semana**», y el plan de carrera se
+  mandaba siempre. Los días de descanso no se listaban.
+- La regla de nombres estables («el mismo nombre letra por letra») empujaba a conservar «mancuerna».
+- La pista de remo citaba «mancuernas/kettlebell/bandas» aunque no hubiera mancuernas.
+- Nada comprobaba para qué semana se había hecho el plan pegado.
+
+### Qué cambia
+- **Material «Silla, banco o escalón»** en Perfil (y en los cambios de un día). Sin marcarlo, el mensaje
+  prohíbe dar por hecho silla, sofá, banco, cama, mesa, escalón u otro objeto, y el motor sin conexión
+  no propone ejercicios que lo necesitan (sentadilla búlgara, hip thrust, subida al cajón, flexiones
+  declinadas, fondos en banco, sentadilla a caja).
+- **Material estricto y nombres verdaderos**: solo el material marcado; si un ejercicio cambia de
+  material, cambia el nombre. Si otro material ayudaría al objetivo, Claude **lo pregunta**.
+- **Días de descanso explícitos**: el mensaje los lista («no me pongas nada, ni fuerza ni cardio»). El
+  cardio solo va a los días de cardio; sin ellos no se manda el plan de carrera y cualquier cardio sale
+  como «Opcional:».
+- **Material ligero** (sin mancuernas, barra ni gimnasio y kettlebell de 16 kg o menos): regla para
+  sacar estímulo de poca carga (variantes más difíciles, rangos hasta 25/30, RIR 0-2) con la cita
+  verificada de Schoenfeld et al. 2017 (J Strength Cond Res 31(12):3508-3523, DOI
+  10.1519/JSC.0000000000002200). El tope de repeticiones de la progresión sube a 25/30 solo en
+  ejercicios sin mancuernas, barra ni máquinas.
+- **Preguntas y sugerencias**: el JSON trae `preguntas` y `sugerencias`. Se ven en la vista previa y en
+  el resumen de la semana, se guardan en `S.coachPreguntas` y la semana siguiente Claude las recibe
+  («si no las contesté, no des por hecho que sí»). Se contestan en las instrucciones de la semana.
+- **`semana_lunes`**: el JSON dice para qué semana es. Si no coincide con la elegida, aviso antes de
+  aplicar.
+- **Avisos nuevos al revisar el plan**: mobiliario sin marcar (también en calentamiento y vuelta a la
+  calma), nombre con mancuerna o banda que no tienes, y cardio pautado sin días de cardio.
+- Sin conexión, en el resumen el cardio se rotula «opcional» si la semana no tiene días de cardio.
+
+### Qué no resuelve
+- Claude puede seguir equivocándose; ahora la app lo avisa antes de aplicar, pero aplicar con avisos
+  sigue siendo posible.
+- La semana del 28/12 ya aplicada sigue siendo la copia de la del 21: hay que regenerarla.
+- El aviso de carga «ambigua» con kettlebell (anterior a esta versión) sigue saliendo si el peso no
+  dice «una kettlebell».
+
+### Validación
+- **815 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v98.js`), sin la copia
+  real (789 de la v97 + 26 nuevas, sección 38). Con la copia real, 841 en verde.
+- Contra la v97: falla en la versión, la caché y las comprobaciones nuevas.
+- El plan real del 21/12, pasado por la validación nueva: avisa de cada silla y sofá, de los nombres
+  con mancuerna y del calentamiento con silla.
+- Playwright a 375×812 y 390×844, letra al 100/130/145 %: vista previa con preguntas y avisos, y el
+  material nuevo en Perfil, sin desbordes ni errores.
+
+### Pendiente en el iPhone
+- Marcar o no «Silla, banco o escalón» en Perfil y generar una semana: comprobar que no aparecen
+  muebles sin marcarlo.
+- Ver las preguntas del entrenador en la vista previa y en el resumen de la semana.
+
 ## v97: la duración dice cómo se ha entendido
 
 ### De dónde sale
