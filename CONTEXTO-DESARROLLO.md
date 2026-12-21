@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v99** · Última revisión: diciembre 2026
+**Versión actual: v100** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -206,6 +206,10 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
    `INSTR_PROYECTO`, sin datos personales). Las respuestas a las preguntas del entrenador se mandan
    una a una; lo no contestado no se da por hecho. El material «posible» nunca entra en el plan.
 
+50. **Las metas del usuario mandan (v100).** Claude propone metas en `metas_propuestas` cuando no hay,
+   o cuando las suyas se desvían; nunca se aplican sin aceptarlas. Una meta escrita o retocada por el
+   usuario lleva `origen:'usuario'` y Claude no la sustituye. Las cifras se sanean antes de guardarse.
+
 ## Estado de los datos
 
 Todo cuelga de `S`, persistido en `localStorage` bajo la clave `'fitcoach'`.
@@ -229,7 +233,9 @@ sesión antes de revisarla) y `skippedBy:'revision'` cuando la revisión la deja
 `{semana,fecha,preguntas,sugerencias}` del último plan; se mandan en el mensaje de la semana siguiente).
 En `profile.equipos`, v98 añade `muebles`. v99 añade `profile.metas` (`{peso,cintura,fecha,nota}`), `profile.equiposPosibles`
 y `profile.equiposPosiblesNota` (material que podría conseguir), `coachPreguntas.respuestas`
-(`[{r:'si'|'no'|'luego'|'',nota}]`) y `claudeProyecto` (enlace `https://claude.ai/…` del proyecto).
+(`[{r:'si'|'no'|'luego'|'',nota}]`) y `claudeProyecto` (enlace `https://claude.ai/…` del proyecto). v100 añade a `profile.metas` `grasa`, `origen`
+(`'usuario'|'entrenador'`), `razon` y `aceptadas`, y `metasPropuestas` (última propuesta, con
+`aceptada` o `descartada`).
 
 Dentro de `schedule[fecha][i].sets[].series[]` cada serie lleva `kg` o `banda`, `reps` y, desde la
 v80, `esf` (`facil`|`justo`|`limite`): el esfuerzo que marcó el usuario al cerrarla. Es opcional; sin

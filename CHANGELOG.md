@@ -8,6 +8,46 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v100: el entrenador propone las metas
+
+### De dónde sale
+Petición del usuario tras la v99: no es entrenador y no sabe qué cifras ni fechas son razonables. Que
+las proponga Claude con los datos que ya le llegan: perfil, historial de peso y cintura, % de grasa y
+otros marcadores importados de Apple Salud, y fuerza estimada.
+
+### Qué cambia
+- **Sin metas**, el mensaje semanal pide a Claude que proponga en `metas_propuestas` una meta de
+  composición (peso, cintura o % de grasa) y una de rendimiento medible con el material, con fecha y
+  con la explicación del cálculo y de la incertidumbre. Se le pide no presentar como evidencia cifras
+  sin una fuente real.
+- **Vista previa:** las metas propuestas salen con la casilla «Aceptar estas metas al aplicar»
+  (marcada si no tienes metas; desmarcada si son tuyas).
+- **Perfil:** la propuesta queda guardada (`S.metasPropuestas`) con «Aceptar» y «Descartar», y se
+  indica el origen de las metas vigentes.
+- **Tus metas mandan:** si cambias una cifra, la meta pasa a ser tuya (`origen:'usuario'`). Claude ya
+  no la sustituye; solo propone otra si no la ve realista, y nunca se aplica sin aceptarla.
+- **Metas del entrenador:** cada semana el mensaje le recuerda que las propuso él y le pide un ajuste
+  si se desvían.
+- Nueva meta de **% de grasa**, con el valor actual de Apple Salud en el mensaje.
+- Las cifras propuestas se sanean (peso 30-250 kg, cintura 40-200 cm, grasa 3-60 %, fecha entre
+  mañana y dos años) y hay aviso si no son válidas.
+- El texto sobre las preguntas del entrenador ya dice que se contestan con un toque (v99).
+
+### Qué no hace
+- No añade citas nuevas sobre ritmos de pérdida de grasa o ganancia de músculo: no se han verificado.
+  Las cifras de Claude son estimaciones y así se presentan.
+
+### Validación
+- **851 comprobaciones en verde, 0 fallos**, en cinco zonas horarias (`test-v100.js`), sin la copia
+  real (834 de la v99 + 17 nuevas, sección 40). Con la copia real, 877.
+- Contra la v99: falla en la versión y en las comprobaciones de metas nuevas.
+- Playwright a 375×812 y 390×844, letra al 100/130/145 %: Perfil con la propuesta y vista previa con
+  la casilla, sin desbordes ni errores; regresión de la v95 sin cambios.
+
+### Pendiente en el iPhone
+- Generar la próxima semana sin metas y comprobar que llegan propuestas, que se aceptan en la vista
+  previa y que aparecen en Perfil.
+
 ## v99: el entrenador pregunta y tú contestas con un toque
 
 ### De dónde sale
