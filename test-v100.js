@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v99
-   Uso: node test-v99.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v100
+   Uso: node test-v100.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v99 M: versión en el pie',/FitCoach IA · versión 99</.test(HTML));
+    t('v88→v100 M: versión en el pie',/FitCoach IA · versión 100</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v99 M: la caché del service worker cambia de nombre',/fitcoach-v99/.test(fs.readFileSync(sw,'utf8')));
+      t('v100 M: la caché del service worker cambia de nombre',/fitcoach-v100/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2468,7 +2468,7 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
   w.document.getElementById('meta-fecha').value='2027-03-01';w.document.getElementById('meta-nota').value='10 dominadas';w.guardarMetas();
   t('v99: las metas se guardan normalizadas',w.S.profile.metas.peso==='67.5'&&w.S.profile.metas.fecha==='2027-03-01',JSON.stringify(w.S.profile.metas));
   const p3=w.buildPrompt('weekly');
-  t('v99: las metas van al mensaje con el valor actual y las semanas que quedan',/MIS METAS: peso 67\.5 kg \(ahora 65\.2 kg\); cintura 80 cm \(sin medición registrada\); «10 dominadas», para el 2027-03-01 \(quedan unas 12 semanas\)/.test(p3),(p3.match(/MIS METAS[^\n]*/)||[''])[0]);
+  t('v99: las metas van al mensaje con el valor actual y las semanas que quedan',/MIS METAS \(las he puesto yo[^)]*\): peso 67\.5 kg \(ahora 65\.2 kg\); cintura 80 cm \(sin medición registrada\); «10 dominadas», para el 2027-03-01 \(quedan unas 12 semanas\)/.test(p3),(p3.match(/MIS METAS[^\n]*/)||[''])[0]);
   w.S.profile.metas={peso:'',cintura:'',fecha:'',nota:''};
   t('v99: sin metas no se manda el bloque',!/MIS METAS/.test(w.buildPrompt('weekly')));
   // proyecto de Claude
@@ -2483,6 +2483,49 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
   t('v99: el botón abre el proyecto',abierto==='https://claude.ai/project/0199-abc');
   const ins=w.__k.INSTR?w.__k.INSTR():'';
   t('v99: las instrucciones recomendadas no llevan datos personales y remiten al mensaje',/FUENTE DE VERDAD/.test(ins)&&!/\d+ años|kg,|1,7\d m/.test(ins),ins.slice(0,80));
+}
+
+/* ---------- 40. v100 · el entrenador propone las metas --------------------------------------- */
+{
+  const e=estadoRevision();e.weightLog=[{date:'2026-12-01',kg:64.9}];e.health={bodyFat:19};
+  const w=boot(e,{ahora:AHORA});
+  w.S.currentWeek=1;
+  const p=w.buildPrompt('weekly');
+  t('v100: sin metas, el mensaje pide proponerlas con los datos',/no tengo metas con cifra\. PROPÓN unas en "metas_propuestas"/.test(p)&&/"metas_propuestas":\{"peso"/.test(p));
+  t('v100: pide no presentar como evidencia cifras sin fuente',/no presentes como evidencia cifras que no puedas respaldar/.test(p));
+  // saneado
+  t('v100: saneado de metas válidas',JSON.stringify(w.sanearMetasPropuestas({peso:'66,04',cintura:80,grasa:15,rendimiento:'15 flexiones',fecha:'2027-04-01',razon:'r'}))===JSON.stringify({peso:'66',cintura:'80',grasa:'15',nota:'15 flexiones',fecha:'2027-04-01',razon:'r'}));
+  t('v100: descarta cifras imposibles y fechas pasadas o lejanas',w.sanearMetasPropuestas({peso:900,grasa:90})===null&&w.sanearMetasPropuestas({peso:66,fecha:'2026-01-01'}).fecha===''&&w.sanearMetasPropuestas({peso:66,fecha:'2031-01-01'}).fecha==='');
+  // aplicar sin aceptar: se guarda la propuesta, no las metas
+  const ej=(n)=>({nombre:n,series:3,reps:'8-12',descanso_seg:60,rir:'1-2',peso:'14 kg por mancuerna',descripcion:'d',errores:['a','b'],patron:'rodilla'});
+  const iss=w.validatePlan({semana_lunes:'2026-12-14',sesiones_ia:[{dia_codigo:'L',titulo:'A',meta:'m',ejercicios:[ej('Sentadilla goblet')]}],metas_propuestas:{peso:900}});
+  t('v100: avisa de metas sin cifras válidas',iss.warns.some(x=>/metas propuestas no tienen cifras válidas/.test(x)),JSON.stringify(iss));
+  const plan={semana_lunes:'2026-12-14',sesiones_ia:[{dia_codigo:'L',titulo:'A',meta:'m',ejercicios:[ej('Sentadilla goblet')]}],
+    metas_propuestas:{peso:66,cintura:80,rendimiento:'15 flexiones seguidas',fecha:'2027-04-01',razon:'~0,1 kg/semana'}};
+  w.applyBridgePlan(plan);
+  t('v100: la propuesta se guarda sin tocar las metas',w.S.metasPropuestas&&w.S.metasPropuestas.peso==='66'&&!w._hayMetas(w.S.profile.metas));
+  t('v100: el resumen de la semana enseña la propuesta',/Metas que propone tu entrenador: 66 kg · cintura 80 cm · 15 flexiones seguidas para el 2027-04-01/.test(w.S.insight||''));
+  w.tab('prof');w.loadProfile();
+  t('v100: Perfil ofrece aceptarla',/Tu entrenador propone/.test(w.document.getElementById('metas-propuesta').textContent));
+  w.aceptarMetasPropuestas();
+  t('v100: aceptar la convierte en metas del entrenador',w.S.profile.metas.peso==='66'&&w.S.profile.metas.origen==='entrenador'&&w.S.profile.metas.aceptadas==='2026-12-09');
+  t('v100: Perfil dice que son del entrenador y ya no ofrece la propuesta',/Propuestas por tu entrenador/.test(w.document.getElementById('metas-origen').textContent)&&w.document.getElementById('metas-propuesta').textContent.trim()==='');
+  const p2=w.buildPrompt('weekly');
+  t('v100: el mensaje dice que las propuso él y que las ajuste si se desvían',/MIS METAS \(las propusiste tú y las acepté el 2026-12-09; [^)]*\): peso 66 kg \(ahora 64\.9 kg\)/.test(p2),(p2.match(/MIS METAS[^\n]{0,200}/)||[''])[0]);
+  // tocar una cifra la hace del usuario
+  w.document.getElementById('meta-peso').value='67';w.guardarMetas();
+  t('v100: cambiar una cifra hace la meta tuya',w.S.profile.metas.origen==='usuario'&&w.S.profile.metas.peso==='67'&&w.S.profile.metas.cintura==='80');
+  t('v100: con metas tuyas, no se piden propuestas salvo que no sean realistas',/las he puesto yo: no las sustituyas/.test(w.buildPrompt('weekly'))&&/"metas_propuestas":null/.test(w.buildPrompt('weekly')));
+  t('v100: % de grasa con su valor actual',(w.document.getElementById('meta-grasa').value='16',w.guardarMetas(),/grasa 16% \(ahora 19%\)/.test(w.buildPrompt('weekly'))));
+  // aplicar con la casilla marcada acepta; con metas tuyas la casilla sale desmarcada
+  w.S.profile.metas={peso:'',cintura:'',grasa:'',fecha:'',nota:''};w.S.metasPropuestas=null;
+  w.document.getElementById('bridge-in')||w.openBridge('weekly');
+  w.document.getElementById('bridge-in').value=JSON.stringify(plan);w.previewBridge();
+  const cb=w.document.getElementById('acc-metas');
+  t('v100: la vista previa ofrece aceptar, marcado si no tienes metas',!!cb&&cb.checked);
+  w.confirmBridge();
+  t('v100: aplicar con la casilla marcada acepta las metas',w.S.profile.metas.origen==='entrenador'&&w.S.profile.metas.peso==='66');
+  t('v100: migración aditiva (sin metas previas no rompe)',(()=>{const w2=boot(estadoVeterano());return w2.S.metasPropuestas==null&&w2._hayMetas(w2.S.profile.metas)===false;})());
 }
 
 /* ============================================================================================ */

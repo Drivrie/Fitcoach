@@ -444,12 +444,17 @@ body{font-size:calc(15px*var(--fs))}
       <div id="obj-chips" style="margin-bottom:4px"></div>
       <div id="obj-note" style="font-size:calc(12px*var(--fs));color:var(--text2);margin-top:6px"></div>
       <div class="fw6 mt-12 mb-6" style="font-size:calc(13px*var(--fs))">🎯 Metas con cifra (opcional)</div>
-      <p class="note mb-9">Tu entrenador mide cada semana si vas al ritmo necesario para llegar.</p>
+      <p class="note mb-9">Si las dejas vacías, tu entrenador te propone unas con tus datos y las aceptas con un toque. Cada semana mide si vas al ritmo necesario.</p>
+      <div id="metas-origen" class="note mb-9"></div>
+      <div id="metas-propuesta"></div>
       <div style="display:flex;gap:8px">
         <div class="field flex1"><label>Peso meta (kg)</label><input type="text" id="meta-peso" inputmode="decimal" placeholder="Ej: 67"></div>
         <div class="field flex1"><label>Cintura meta (cm)</label><input type="text" id="meta-cintura" inputmode="decimal" placeholder="Ej: 80"></div>
       </div>
-      <div class="field"><label>Fecha meta</label><input type="date" id="meta-fecha"></div>
+      <div style="display:flex;gap:8px">
+        <div class="field flex1"><label>% grasa meta</label><input type="text" id="meta-grasa" inputmode="decimal" placeholder="Ej: 15"></div>
+        <div class="field flex1"><label>Fecha meta</label><input type="date" id="meta-fecha"></div>
+      </div>
       <div class="field"><label>Otra meta (opcional)</label><input type="text" id="meta-nota" maxlength="200" placeholder="Ej: 10 dominadas seguidas, correr 10 km"></div>
     </div>
     <div class="card">
@@ -675,7 +680,7 @@ body{font-size:calc(15px*var(--fs))}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 99</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 100</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -3937,10 +3942,12 @@ function buildPrompt(mode){
    const partes=[];
    if(m.peso)partes.push(`peso ${m.peso} kg (ahora ${pz?pz.kg:p.peso} kg)`);
    if(m.cintura)partes.push(`cintura ${m.cintura} cm${cz?` (ahora ${cz.cm} cm)`:' (sin medición registrada)'}`);
+   if(m.grasa)partes.push(`grasa ${m.grasa}%${S.health&&S.health.bodyFat?` (ahora ${S.health.bodyFat}%)`:' (sin medición)'}`);
    if(m.nota)partes.push(`«${m.nota}»`);
    if(partes.length){
      const sem=m.fecha&&m.fecha>hoy?Math.round((new Date(m.fecha+'T12:00:00')-new Date(hoy+'T12:00:00'))/(7*864e5)):null;
-     metaTxt=`\nMIS METAS: ${partes.join('; ')}${m.fecha?`, para el ${m.fecha}${sem!=null?` (quedan unas ${sem} semanas)`:' (fecha ya pasada: dime si la cambio)'}`:', sin fecha'}. En "analisis_progreso" dime si voy al ritmo necesario y qué ajustas para llegar; si la meta no es realista en ese plazo, dímelo con una cifra alternativa.`;}}
+     metaTxt=`\n${m.origen==='entrenador'?`MIS METAS (las propusiste tú y las acepté${m.aceptadas?' el '+m.aceptadas:''}; si con los datos de estas semanas van claramente desviadas, propón un ajuste en "metas_propuestas")`:'MIS METAS (las he puesto yo: no las sustituyas; si no las ves realistas, dímelo y propón otras en "metas_propuestas")'}: ${partes.join('; ')}${m.fecha?`, para el ${m.fecha}${sem!=null?` (quedan unas ${sem} semanas)`:' (fecha ya pasada: dime si la cambio)'}`:', sin fecha'}. En "analisis_progreso" dime si voy al ritmo necesario y qué ajustas para llegar; si la meta no es realista en ese plazo, dímelo con una cifra alternativa.`;}
+   else metaTxt=`\nMETAS: no tengo metas con cifra. PROPÓN unas en "metas_propuestas" a partir de mis datos (peso, altura, edad, sexo, % de grasa si lo hay, cintura, tendencia de peso y cintura, fuerza estimada) y de mi objetivo: una de composición (peso, cintura o % de grasa) y una de rendimiento medible con mi material, con fecha. Usa ritmos prudentes y explica en "razon" el cálculo y la incertidumbre; no presentes como evidencia cifras que no puedas respaldar con una fuente real.`;}
   const cfg=`Objetivos (combinar de forma coherente): ${objLabels}. Nivel: ${p.nivel}. Equipo disponible: ${eqLabels}.${eqDetail}${coachExtrasFor(p.equipos,fmt(weekDates(S.currentWeek)[0]))}${posTxt}${metaTxt}${limitTxt}${noteForPrompt(userNoteFrom('week-note'))}
 Días de fuerza COMPLETA (~${p.minutos} min): ${conFecha(fullDays)||'ninguno'}.
 Días de fuerza BREVE (15-20 min, complementaria porque ese día también hago carrera): ${conFecha(briefDays)||'ninguno'}.
@@ -4205,6 +4212,7 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, si
   "recomendacion_cardio":"${diasCardio.length?'string SOLO para mis días de cardio':'string que empiece por «Opcional:», o vacío'}",
   "preguntas":["string: lo que necesitas saber de mí para optimizar (material que podría conseguir, un día más, etc.); [] si nada"],
   "sugerencias":["string: mejoras OPCIONALES fuera del plan, si las hay; [] si nada"],
+  "metas_propuestas":${_hayMetas(p.metas)&&p.metas.origen!=='entrenador'?'null (o un objeto como el de abajo SOLO si mis metas no son realistas)':'{"peso":66,"cintura":80,"grasa":15,"rendimiento":"string: meta medible con mi material, p. ej. 15 flexiones estrictas seguidas","fecha":"AAAA-MM-DD","razon":"string: cálculo, ritmo semanal supuesto e incertidumbre"} (cifras de ejemplo: pon las tuyas; omite las que no apliquen; null si mis metas actuales siguen bien)'},
   "nutricion":{"calorias_diarias":2000,"calorias_min":1900,"calorias_max":2100,"proteina_g":130,"agua_litros":2.5,"modo":"string corta: mantenimiento | superávit ligero | déficit ligero…","nota":"string: por qué esas calorías y cómo usar el menú; aquí, NO dentro de un plato",
     "menu_dia":[
       {"momento":"Desayuno","hora":"08:00","plato":"string","kcal":400,"proteina_g":25},
@@ -4518,6 +4526,11 @@ function validatePlan(plan){
   {const lun=fmt(weekDates(S.currentWeek)[0]);
    if(plan.semana_lunes&&/^\d{4}-\d{2}-\d{2}$/.test(String(plan.semana_lunes).trim())&&String(plan.semana_lunes).trim()!==lun)
      issues.warns.push(`Este plan es para la semana del ${String(plan.semana_lunes).trim()} y lo vas a aplicar a la del ${lun}. Si no es lo que querías, vuelve atrás y elige la semana correcta, o genera el plan de esta semana.`);}
+  // v100: metas propuestas que no se pueden usar
+  if(plan.metas_propuestas&&typeof plan.metas_propuestas==='object'&&!sanearMetasPropuestas(plan.metas_propuestas))
+    issues.warns.push('Las metas propuestas no tienen cifras válidas (o la fecha no está entre mañana y dentro de 2 años): no se guardarán.');
+  else if(plan.metas_propuestas&&sanearMetasPropuestas(plan.metas_propuestas)&&!sanearMetasPropuestas(plan.metas_propuestas).fecha)
+    issues.warns.push('Las metas propuestas no traen una fecha válida: pide a tu entrenador que la indique.');
   // v98: cardio en una semana sin días de cardio
   {const dc=(S.freeDays||[]).concat(S.briefDays||[]).filter(c=>{const k=keyDeCodigo(c);return !(k&&sinSesionDia(k));});
    const rc=String(plan.recomendacion_cardio||'').trim();
@@ -4693,7 +4706,11 @@ function previewBridge(){
   }).join('');
   const nutri=plan.nutricion?`<div style="margin-top:6px;font-size:calc(12px*var(--fs));color:var(--text2)">🍎 Nutrición: ${esc(plan.nutricion.calorias_diarias||plan.nutricion.kcal||'?')} kcal · ${esc(plan.nutricion.proteina_g||'?')} g proteína${Array.isArray(plan.nutricion.menu_dia)?' · menú de '+plan.nutricion.menu_dia.length+' comidas':''}</div>`:'';
   const _lst=(t,a)=>Array.isArray(a)&&a.filter(Boolean).length?`<div style="margin-top:8px;font-size:calc(12px*var(--fs));color:var(--text2)"><b>${t}</b><ul class="ul-tight">${a.filter(Boolean).slice(0,8).map(x=>`<li>${esc(cleanStr(x,400))}</li>`).join('')}</ul></div>`:'';
-  const preg=_lst('❓ Tu entrenador pregunta (contesta en las instrucciones de la próxima semana):',plan.preguntas)+_lst('💡 Sugerencias opcionales:',plan.sugerencias); // v98
+  const preg=_lst('❓ Tu entrenador pregunta (contestarás con un toque al planificar la próxima semana):',plan.preguntas)+_lst('💡 Sugerencias opcionales:',plan.sugerencias); // v98
+  const _mp=sanearMetasPropuestas(plan.metas_propuestas); // v100
+  const _mios=_hayMetas(S.profile.metas)&&S.profile.metas.origen!=='entrenador';
+  const metasBox=_mp?`<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px"><b style="font-size:calc(12px*var(--fs))">🎯 Metas que propone:</b>${_metasTxtHtml(_mp)}
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:calc(12px*var(--fs))"><input type="checkbox" id="acc-metas"${_mios?'':' checked'}> Aceptar estas metas al aplicar${_mios?' (sustituyen las tuyas)':''}</label></div>`:'';
   const meso=(plan.mesociclo&&plan.mesociclo.enfoque)?`<div style="margin-top:4px;font-size:calc(12px*var(--fs));color:var(--text2)">🗓️ Fase: ${esc(plan.mesociclo.enfoque)}</div>`:'';
   const errBox=issues.errors.length?`<div style="background:rgba(255,69,58,.12);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:calc(12px*var(--fs))"><b>✕ Corrige antes de aplicar:</b><ul class="ul-tight">${issues.errors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <button class="btn btn-xs mt-8" onclick="copyFixMsg()">📋 Copiar petición de corrección para Claude</button></div>`:'';
@@ -4703,13 +4720,15 @@ function previewBridge(){
     <div style="font-weight:700;margin-bottom:10px">Revisa el plan antes de aplicarlo</div>
     ${errBox}${warnBox}
     <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch">
-      ${rows||'<i>Sin sesiones</i>'}${nutri}${meso}${preg}</div>
+      ${rows||'<i>Sin sesiones</i>'}${nutri}${meso}${preg}${metasBox}</div>
     ${issues.errors.length?'':'<button class="btn btn-primary btn-block" onclick="confirmBridge()">✓ Aplicar plan</button>'}
     <button class="btn btn-block mt-8" onclick="openBridge(S.bridgeMode||'adapt')">‹ Volver</button>`;
 }
 function confirmBridge(){
   if(!window._pendingPlan)return;
+  const acc=document.getElementById('acc-metas');window._aceptarMetas=!!(acc&&acc.checked); // v100
   applyBridgePlan(window._pendingPlan);
+  window._aceptarMetas=false;
   window._pendingPlan=null;window._bridgeRaw='';
 }
 // Aplica un plan ya parseado y validado (antes era el cuerpo de applyBridge)
@@ -4785,9 +4804,15 @@ function applyBridgePlan(plan){
   if(plan.recomendacion_cardio)insightParts.push((_hayCardio?'🏃 Cardio recomendado: ':'🏃 Cardio (opcional; tu semana no tiene días de cardio): ')+cleanMulti(plan.recomendacion_cardio,3000)); // v91: 1200 cortaba
   const _pr=(Array.isArray(plan.preguntas)?plan.preguntas:[]).map(x=>cleanStr(x,400)).filter(Boolean).slice(0,8);
   const _su=(Array.isArray(plan.sugerencias)?plan.sugerencias:[]).map(x=>cleanStr(x,400)).filter(Boolean).slice(0,8);
-  if(_pr.length)insightParts.push('❓ Preguntas de tu entrenador (contéstalas en las instrucciones de la próxima semana):\n- '+_pr.join('\n- '));
+  if(_pr.length)insightParts.push('❓ Preguntas de tu entrenador (contéstalas con un toque al planificar la próxima semana):\n- '+_pr.join('\n- '));
   if(_su.length)insightParts.push('💡 Sugerencias opcionales:\n- '+_su.join('\n- '));
   S.coachPreguntas={semana:fmt(dates[0]),fecha:todayKey(),preguntas:_pr,sugerencias:_su}; // v98
+  // v100: metas propuestas; se guardan para aceptarlas también desde Perfil
+  {const mp=sanearMetasPropuestas(plan.metas_propuestas);
+   if(mp){S.metasPropuestas=Object.assign(mp,{fecha_propuesta:todayKey(),semana:fmt(dates[0])});
+     const l=[mp.peso&&mp.peso+' kg',mp.cintura&&'cintura '+mp.cintura+' cm',mp.grasa&&mp.grasa+'% grasa',mp.nota].filter(Boolean).join(' · ');
+     insightParts.push('🎯 Metas que propone tu entrenador: '+l+(mp.fecha?' para el '+mp.fecha:'')+(mp.razon?'\n'+mp.razon:''));
+     if(window._aceptarMetas)aceptarMetasPropuestas();}}
   if(insightParts.length)S.insight=insightParts.join('\n\n');
   logCoachDecision(plan,weekKeyOf(fmt(dates[0]))); // v75: continuidad de criterio entre semanas
   save();closeSheet('bridge-bg');renderCal();renderNutri();renderProg();tab('cal');
@@ -7442,14 +7467,47 @@ function updateObjNote(){
   note.textContent=`Entrenamiento orientado a ${schemeLbl}; nutrición en ${nutr}.`;
 }
 /* v99 · Metas con cifra y fecha */
+function _hayMetas(m){m=m||{};return !!(m.peso||m.cintura||m.grasa||m.nota);}
 function renderMetas(){const m=S.profile.metas||{};
-  [['meta-peso','peso'],['meta-cintura','cintura'],['meta-fecha','fecha'],['meta-nota','nota']].forEach(([id,k])=>{
-    const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=m[k]||'';});}
+  [['meta-peso','peso'],['meta-cintura','cintura'],['meta-grasa','grasa'],['meta-fecha','fecha'],['meta-nota','nota']].forEach(([id,k])=>{
+    const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=m[k]||'';});
+  const o=document.getElementById('metas-origen');
+  if(o)o.innerHTML=_hayMetas(m)?(m.origen==='entrenador'?`Propuestas por tu entrenador${m.aceptadas?' y aceptadas el '+esc(_fechaCorta(m.aceptadas)):''}. Si cambias una cifra, pasan a ser tuyas.${m.razon?'<br><i>'+esc(m.razon)+'</i>':''}`:'Metas tuyas: tu entrenador no las cambia; solo te dice si las ve realistas.'):'';
+  const pr=document.getElementById('metas-propuesta');
+  if(pr){const mp=S.metasPropuestas;
+    pr.innerHTML=mp&&!mp.aceptada&&!mp.descartada?`<div class="mb-9" style="border:1px solid var(--border);border-radius:12px;padding:9px 10px">
+      <div class="fw6 mb-6">💡 Tu entrenador propone (${esc(_fechaCorta(mp.fecha_propuesta||todayKey()))}):</div>${_metasTxtHtml(mp)}
+      <div class="mt-6"><button class="btn btn-sm" onclick="aceptarMetasPropuestas()">✓ Aceptar</button> <button class="btn btn-sm" onclick="descartarMetasPropuestas()">✕ Descartar</button></div>
+      ${_hayMetas(m)&&m.origen!=='entrenador'?'<div class="note mt-6">Aceptarlas sustituye tus metas actuales.</div>':''}</div>`:'';}
+}
 function guardarMetas(){const g=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():'';};
   const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?String(n):'';};
-  S.profile.metas={peso:num(g('meta-peso')),cintura:num(g('meta-cintura')),fecha:/^\d{4}-\d{2}-\d{2}$/.test(g('meta-fecha'))?g('meta-fecha'):'',nota:g('meta-nota').slice(0,200)};
-  save();}
-['meta-peso','meta-cintura','meta-fecha','meta-nota'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',guardarMetas);});
+  const nuevo={peso:num(g('meta-peso')),cintura:num(g('meta-cintura')),grasa:num(g('meta-grasa')),fecha:/^\d{4}-\d{2}-\d{2}$/.test(g('meta-fecha'))?g('meta-fecha'):'',nota:g('meta-nota').slice(0,200)};
+  const ant=S.profile.metas||{};
+  const igual=['peso','cintura','grasa','fecha','nota'].every(k=>String(ant[k]||'')===String(nuevo[k]||''));
+  // v100: si tocas una cifra, la meta pasa a ser tuya y el entrenador ya no la sustituye
+  S.profile.metas=igual?ant:Object.assign(nuevo,{origen:_hayMetas(nuevo)?'usuario':''});
+  save();renderMetas();}
+['meta-peso','meta-cintura','meta-grasa','meta-fecha','meta-nota'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',guardarMetas);});
+/* v100 · Metas propuestas por el entrenador: llegan en el JSON del plan, se sanean y se aceptan con
+   un toque. Nunca sustituyen sin aceptar, y las metas escritas por el usuario mandan. */
+function sanearMetasPropuestas(mp){
+  if(!mp||typeof mp!=='object')return null;
+  const num=(v,a,b)=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)&&n>=a&&n<=b?String(Math.round(n*10)/10):'';};
+  const hoy=todayKey(),lim=fmt(new Date(new Date(hoy+'T12:00:00').getTime()+730*864e5));
+  const f=String(mp.fecha||'').trim();
+  const r={peso:num(mp.peso,30,250),cintura:num(mp.cintura,40,200),grasa:num(mp.grasa,3,60),
+    nota:cleanStr(mp.rendimiento||mp.nota||'',200),fecha:/^\d{4}-\d{2}-\d{2}$/.test(f)&&f>hoy&&f<=lim?f:'',
+    razon:cleanStr(mp.razon||'',600)};
+  return _hayMetas(r)?r:null;}
+function _metasTxtHtml(m){const l=[];
+  if(m.peso)l.push(`Peso: <b>${esc(m.peso)} kg</b>`);if(m.cintura)l.push(`Cintura: <b>${esc(m.cintura)} cm</b>`);
+  if(m.grasa)l.push(`% grasa: <b>${esc(m.grasa)}%</b>`);if(m.nota)l.push(`Rendimiento: <b>${esc(m.nota)}</b>`);
+  return `<div style="font-size:calc(12px*var(--fs))">${l.join(' · ')}${m.fecha?` · para el <b>${esc(m.fecha.split('-').reverse().map(x=>String(+x)).join('/'))}</b>`:''}${m.razon?`<div class="note mt-6">${esc(m.razon)}</div>`:''}</div>`;}
+function aceptarMetasPropuestas(){const mp=S.metasPropuestas;if(!mp)return;
+  S.profile.metas={peso:mp.peso||'',cintura:mp.cintura||'',grasa:mp.grasa||'',fecha:mp.fecha||'',nota:mp.nota||'',origen:'entrenador',razon:mp.razon||'',aceptadas:todayKey()};
+  mp.aceptada=todayKey();save();renderMetas();}
+function descartarMetasPropuestas(){if(!S.metasPropuestas)return;S.metasPropuestas.descartada=todayKey();save();renderMetas();}
 /* v99 · Material que no tengo pero podría conseguir: no entra en el plan, sirve para que el
    entrenador sepa qué tiene sentido sugerir */
 function renderEquipPosible(){

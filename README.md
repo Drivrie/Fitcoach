@@ -14,7 +14,8 @@ de copiar y pegar con Claude.
   Claude o con el motor sin conexión. La semana tipo (días, minutos, material) se define en Perfil.
   El entrenador usa solo el material marcado (silla o banco incluidos), no pone nada en los días de
   descanso y, si otro material ayudaría, lo pregunta. Sus preguntas se contestan con un toque al
-  planificar la semana siguiente; en Perfil se indican metas con fecha y el material que podrías conseguir.
+  planificar la semana siguiente; en Perfil se indican el material que podrías conseguir y metas con fecha; si no pones metas, el
+  entrenador te las propone y las aceptas con un toque.
   El puente guarda el enlace de tu proyecto de Claude para copiar el mensaje y abrirlo en un toque.
 - **Sesión guiada**: reproductor con figura animada de cada ejercicio, técnica, errores comunes,
   descansos y cronómetros, incluidos bloques AMRAP, EMOM y circuitos.
@@ -119,4 +120,4 @@ Para publicar desde cero: en el repositorio, **Settings → Pages → Deploy fro
 (root)**. GitHub Pages da HTTPS, que la PWA necesita.
 
 ## Changelog
-Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v99**.
+Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v100**.
