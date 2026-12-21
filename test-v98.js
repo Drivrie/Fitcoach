@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v97
-   Uso: node test-v97.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v98
+   Uso: node test-v98.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -47,7 +47,7 @@ function boot(estadoInicial,op){
   const code=HTML.replace(/[\s\S]*?<script>/,'').replace(/<\/script>[\s\S]*$/,'');
   // `let S` y las const de módulo no cuelgan de window: se exponen para poder inspeccionarlas
   w.eval(code+"\n;Object.defineProperty(window,'S',{get:()=>S,set:v=>{S=v;},configurable:true});"
-    +"\n;window.__k={};try{window.__k.ESF_OPTS=()=>ESF_OPTS;}catch(e){}window.__k.RIR_OPTS=()=>{try{return RIR_OPTS;}catch(e){return [];}};window.__k.MOD=()=>{try{return MOD;}catch(e){return null;}};window.__k.FIGS=()=>{try{return FIGS;}catch(e){return null;}};window.__k.GEN=()=>{try{return GEN;}catch(e){return null;}};"
+    +"\n;window.__k={};try{window.__k.ESF_OPTS=()=>ESF_OPTS;}catch(e){}window.__k.RIR_OPTS=()=>{try{return RIR_OPTS;}catch(e){return [];}};window.__k.MOD=()=>{try{return MOD;}catch(e){return null;}};window.__k.FIGS=()=>{try{return FIGS;}catch(e){return null;}};window.__k.GEN=()=>{try{return GEN;}catch(e){return null;}};window.__k.EQUIP_LIST=()=>EQUIP_LIST;window.__k.EXDB=()=>EXDB;"
     +"\n;Object.defineProperty(window,'P',{get:()=>P,set:v=>{P=v;},configurable:true});"
     +"\n;Object.defineProperty(window,'PRE',{get:()=>{try{return PRE;}catch(e){return undefined;}},configurable:true});"
     +"\n;Object.defineProperty(window,'REV',{get:()=>{try{return REV;}catch(e){return undefined;}},configurable:true});");
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v97 M: versión en el pie',/FitCoach IA · versión 97</.test(HTML));
+    t('v88→v98 M: versión en el pie',/FitCoach IA · versión 98</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v97 M: la caché del service worker cambia de nombre',/fitcoach-v97/.test(fs.readFileSync(sw,'utf8')));
+      t('v98 M: la caché del service worker cambia de nombre',/fitcoach-v98/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2368,6 +2368,65 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
     t('v97: el ejemplo del campo usa la coma',inp.getAttribute('placeholder')==='40 ó 40,30');
     t('v97: «Muñeca/codo» puede partirse (no ensancha el panel con letra grande)',/Muñeca\/<wbr>codo/.test(d.getElementById('log-body').innerHTML));
   }
+}
+
+/* ---------- 38. v98 · el entrenador no da por hecho material ni cardio ------------------------ */
+{
+  // Perfil como el de la auditoría: solo kettlebell de 8 kg y peso corporal, fuerza L-M-X-J, sin días libres.
+  const e=estadoRevision();
+  e.profile.equipos=['kettlebell','ninguno'];e.kettlebells={list:'8'};
+  e.aiDays=['L','M','X','J'];e.freeDays=[];e.briefDays=[];
+  const w=boot(e,{ahora:AHORA});
+  const p=w.buildPrompt('weekly');
+  t('v98: el prompt ya no manda el cardio «al fin de semana»',!/días libres y el fin de semana/.test(p));
+  t('v98: el prompt lista los días de descanso',/Días de DESCANSO \(no me pongas nada, ni fuerza ni cardio\): [^\n]*viernes[^\n]*sábado[^\n]*domingo/i.test(p),(p.match(/Días de DESCANSO[^\n]*/)||[''])[0]);
+  t('v98: sin días de cardio, prohíbe pautar carrera y pide «Opcional:»',/NO tengo días de cardio/.test(p)&&/Opcional:/.test(p));
+  t('v98: sin días de cardio no se manda el PLAN DE CARRERA',!/PLAN DE CARRERA/.test(p));
+  t('v98: sin mobiliario marcado, prohíbe dar por hecho silla o sofá',/NO tengo marcado mobiliario/.test(p)&&/silla, sofá/.test(p));
+  t('v98: regla de material estricto y de nombres verdaderos',/MATERIAL ESTRICTO/.test(p)&&/NOMBRES QUE DICEN LA VERDAD/.test(p));
+  t('v98: con material ligero, regla de cargas ligeras con la cita verificada',/MATERIAL LIGERO/.test(p)&&/Schoenfeld 2017/.test(p)&&/Schoenfeld et al\. 2017, J Strength Cond Res 31\(12\):3508-3523, DOI 10\.1519\/JSC\.0000000000002200/.test(p));
+  t('v98: el remo no sugiere mancuernas que no hay',!/remos con el material disponible \(mancuernas\/kettlebell\/bandas\)/.test(p));
+  t('v98: el JSON pide semana_lunes, preguntas y sugerencias',/"semana_lunes":"2026-12-07"/.test(p)&&/"preguntas"/.test(p)&&/"sugerencias"/.test(p));
+  t('v98: cargaLigera con solo kettlebell de 8 kg',w.cargaLigera()===true);
+  t('v98: tope de repeticiones 25/30 con material ligero',w.topeRepsRango({nombre:'Sentadilla goblet'})===25&&w.topeRepsRango({nombre:'Curl de bíceps',peso:'kettlebell de 8 kg'})===30&&w.topeRepsRango({nombre:'Pájaros con mancuernas'})===20);
+  t('v98: «Silla, banco o escalón» se puede marcar como material',w.__k.EQUIP_LIST().some(x=>x[0]==='muebles'));
+  // motor sin conexión: sin mobiliario no salen ejercicios que lo necesitan
+  const sinM=new Set(['kettlebell','ninguno']),conM=new Set(['kettlebell','ninguno','muebles']);
+  const nombres=q=>{const r=[];for(let i=0;i<12;i++){(w.pickExercises(q,'musculo',50,i)||[]).forEach(x=>r.push(x.nombre||x.n));}return r;};
+  const muebles=w.__k.EXDB().filter(x=>x.mueble).map(x=>x.n);
+  t('v98: sin mobiliario el motor sin conexión no propone ejercicios con silla o banco',nombres(sinM).filter(Boolean).length>20&&!nombres(sinM).some(n=>muebles.includes(n)),nombres(sinM).filter(n=>muebles.includes(n)).join(', '));
+  t('v98: con mobiliario sí puede proponerlos',muebles.length>0&&nombres(conM).some(n=>muebles.includes(n))&&w._muebleOk({mueble:1},conM)&&!w._muebleOk({mueble:1},sinM));
+  // validación del JSON de vuelta (casos de la copia real)
+  const ej=(n,peso,desc)=>({nombre:n,series:3,reps:'10-15',descanso_seg:60,rir:'1-2',peso:peso||'solo peso corporal',descripcion:desc||'d',errores:['a','b'],patron:'rodilla'});
+  const plan={semana_lunes:'2026-12-14',recomendacion_cardio:'Carrera suave de 30 min el viernes y rodaje el domingo.',
+    sesiones_ia:[{dia_codigo:'L',titulo:'Cuerpo entero',meta:'m',calentamiento:'Movilidad apoyado en el sofá',ejercicios:[
+      ej('Subida a silla'),ej('Remo con mancuerna','kettlebell de 8 kg'),ej('Sentadilla goblet','kettlebell de 8 kg')]}]};
+  const iss=w.validatePlan(plan);
+  t('v98: avisa si el plan es de otra semana',iss.warns.some(x=>/semana del 2026-12-14/.test(x)),JSON.stringify(iss.warns));
+  t('v98: avisa de la silla sin mobiliario marcado',iss.warns.some(x=>/usa silla/.test(x)));
+  t('v98: avisa del sofá en el calentamiento',iss.warns.some(x=>/sofá/.test(x)));
+  t('v98: avisa del nombre con mancuerna sin tenerla',iss.warns.some(x=>/el nombre dice mancuerna/.test(x)));
+  t('v98: avisa del cardio pautado en días de descanso',iss.warns.some(x=>/no tiene días de cardio/.test(x)));
+  const bien={semana_lunes:'2026-12-07',recomendacion_cardio:'Opcional: si te apetece, paseo de 30 min.',
+    sesiones_ia:[{dia_codigo:'L',titulo:'Cuerpo entero',meta:'m',ejercicios:[ej('Sentadilla goblet con kettlebell','kettlebell de 8 kg'),ej('Flexiones')]}]};
+  const iss2=w.validatePlan(bien);
+  t('v98: un plan correcto no salta con estos avisos',!iss2.warns.some(x=>/semana del|usa |sofá|el nombre dice|no tiene días de cardio/.test(x)),JSON.stringify(iss2.warns));
+  // con mobiliario marcado, la silla no avisa
+  w.S.profile.equipos=['kettlebell','ninguno','muebles'];
+  t('v98: con mobiliario marcado, la silla no avisa',!w.validatePlan(plan).warns.some(x=>/usa silla/.test(x)));
+  w.S.profile.equipos=['kettlebell','ninguno'];
+  // preguntas: se guardan, se muestran en el resumen y vuelven en el prompt de la semana siguiente
+  w.applyBridgePlan(Object.assign({},bien,{preguntas:['¿Puedes conseguir una kettlebell de 12-16 kg?'],sugerencias:['Camina 8.000 pasos al día.']}));
+  t('v98: las preguntas se guardan',w.S.coachPreguntas&&w.S.coachPreguntas.semana==='2026-12-07'&&w.S.coachPreguntas.preguntas.length===1,JSON.stringify(w.S.coachPreguntas));
+  const ins=JSON.stringify(w.S.insights||w.S.insight||'')+JSON.stringify(w.S);
+  t('v98: el resumen de la semana enseña preguntas y sugerencias',/Preguntas de tu entrenador/.test(ins)&&/Sugerencias opcionales/.test(ins));
+  t('v98: sin días de cardio, el cardio se rotula como opcional',/Cardio \(opcional; tu semana no tiene días de cardio\)/.test(ins));
+  w.S.currentWeek=1;
+  const p2=w.buildPrompt('weekly');
+  t('v98: la semana siguiente recibe las preguntas de la anterior',/PREGUNTAS QUE ME HICISTE/.test(p2)&&/kettlebell de 12-16 kg/.test(p2));
+  // con días libres, el cardio vuelve a ir a esos días
+  const e2=estadoRevision();const w2=boot(e2,{ahora:AHORA});const p3=w2.buildPrompt('weekly');
+  t('v98: con días de cardio, el cardio va SOLO a esos días',/SOLO para mis días de cardio/.test(p3)&&/PLAN DE CARRERA/.test(p3));
 }
 
 /* ============================================================================================ */

@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v97** · Última revisión: diciembre 2026
+**Versión actual: v98** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -194,6 +194,13 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
    nutrición, análisis, historial ni `coachLog`. Sin conexión no sustituye por molestia articular
    (reduce y avisa): la lista de riesgo por nombre no basta para elegir sustituto.
 
+48. **El entrenador no da por hecho nada que no esté marcado (v98).** El material es estricto: el
+   mobiliario (`muebles`: silla, banco, escalón) es material y sin marcarlo no se usa; los nombres
+   dicen el material real. Los días que no son de fuerza ni de cardio son de descanso y se listan en
+   el mensaje: el cardio solo va a días de cardio, y sin ellos solo como «Opcional:». Si otro material
+   ayudaría, se pregunta (`preguntas`), no se supone. El JSON trae `semana_lunes` y se avisa si no
+   coincide con la semana elegida.
+
 ## Estado de los datos
 
 Todo cuelga de `S`, persistido en `localStorage` bajo la clave `'fitcoach'`.
@@ -213,7 +220,9 @@ el mensaje lo usa para avisar de cómo leer los registros anteriores), `dbSuelta
 origen,anotada}]`, últimas 30; cuentan como molestia reciente al menos 7 días) y `revisiones` (v95:
 revisiones a mitad de semana, últimas 20, con `dias` y `rechazados`; `deshecha` si se deshizo). En la
 sesión del día, v95 añade `revision` (`{id,fecha,fuente,motivo,cambio}`), `_preRevision` (copia de la
-sesión antes de revisarla) y `skippedBy:'revision'` cuando la revisión la deja sin sesión.
+sesión antes de revisarla) y `skippedBy:'revision'` cuando la revisión la deja sin sesión. `coachPreguntas` (v98:
+`{semana,fecha,preguntas,sugerencias}` del último plan; se mandan en el mensaje de la semana siguiente).
+En `profile.equipos`, v98 añade `muebles`.
 
 Dentro de `schedule[fecha][i].sets[].series[]` cada serie lleva `kg` o `banda`, `reps` y, desde la
 v80, `esf` (`facil`|`justo`|`limite`): el esfuerzo que marcó el usuario al cerrarla. Es opcional; sin

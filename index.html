@@ -539,6 +539,10 @@ body{font-size:calc(15px*var(--fs))}
           <li><b>Iraki et al. 2019</b>, Sports 7(7):154 (revisión narrativa; DOI sin comprobar).</li>
           <li><b>Kreider et al. 2017</b>, J Int Soc Sports Nutr 14:18. DOI 10.1186/s12970-017-0173-z.</li>
         </ul>
+        Añadida en la versión 98 (diciembre de 2026):
+        <ul style="padding-left:16px;margin:7px 0">
+          <li><b>Schoenfeld et al. 2017</b>, J Strength Cond Res 31(12):3508-3523. DOI 10.1519/JSC.0000000000002200. Metaanálisis: con cargas de un 60% del 1RM o menos, hipertrofia parecida a la de cargas altas y menos ganancia de fuerza máxima. Base de la regla de material ligero.</li>
+        </ul>
         Añadidas en la versión 93 (noviembre de 2026):
         <ul style="padding-left:16px;margin:7px 0">
           <li><b>Refalo et al. 2024</b>, J Sports Sci 42(1):85-101. DOI 10.1080/02640414.2024.2321021. A 1-2 RIR, la misma hipertrofia que al fallo en entrenados.</li>
@@ -657,7 +661,7 @@ body{font-size:calc(15px*var(--fs))}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 97</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 98</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -822,12 +826,12 @@ const EXDB=[
   {n:'Sentadilla con barra',p:'pierna',eq:['barra','gimnasio'],yt:'gcNh17Ckjgg',m:'Cuádriceps, glúteos',comp:1,d:'Barra sobre trapecios, pecho alto; baja hasta romper paralela y empuja el suelo con todo el pie.'},
   {n:'Sentadilla goblet',p:'pierna',eq:['mancuernas','kettlebell','gimnasio'],yt:'MeIiIdhvXT4',m:'Cuádriceps, glúteos',comp:1,d:'Mancuerna pegada al pecho a modo de copa; baja entre las rodillas con el torso erguido y sube empujando el suelo.'},
   {n:'Sentadilla libre',p:'pierna',eq:['ninguno'],yt:'YaXPRqUwItQ',m:'Cuádriceps, glúteos',comp:1,d:'Pies al ancho de hombros, baja controlando 2-3 segundos y sube explosivo; si se hace fácil, ralentiza la bajada o añade pausa abajo.'},
-  {n:'Sentadilla búlgara',p:'pierna',eq:['ninguno','mancuernas'],m:'Cuádriceps, glúteos',comp:1,d:'Pie trasero elevado en banco o silla; baja vertical con el peso en la pierna adelantada. Trabaja fuerza y equilibrio unilateral.'},
+  {n:'Sentadilla búlgara',p:'pierna',eq:['ninguno','mancuernas'],mueble:1,m:'Cuádriceps, glúteos',comp:1,d:'Pie trasero elevado en banco o silla; baja vertical con el peso en la pierna adelantada. Trabaja fuerza y equilibrio unilateral.'},
   {n:'Zancadas',p:'pierna',eq:['ninguno','mancuernas','barra','gimnasio'],yt:'QOVaHwm-Q6U',m:'Cuádriceps, glúteos',comp:1,d:'Paso amplio, rodilla trasera hacia el suelo sin tocarlo; el torso vertical y el impulso desde el talón delantero.'},
   {n:'Zancada inversa',p:'pierna',eq:['ninguno','mancuernas'],m:'Cuádriceps, glúteos',comp:1,d:'El paso es hacia atrás: más estable y amable con la rodilla que la zancada frontal. Empuja con la pierna adelantada para volver.'},
   {n:'Peso muerto rumano',p:'pierna',eq:['barra','mancuernas','gimnasio'],yt:'JCXUYuzwNrM',m:'Isquios, glúteos',comp:1,d:'Rodillas semiflexionadas fijas; lleva la cadera atrás y baja el peso pegado a las piernas hasta notar tensión en isquios.'},
   {n:'Peso muerto rumano con banda',p:'pierna',eq:['bandas'],m:'Isquios, glúteos',comp:1,d:'Pisa la banda con ambos pies y sujeta el otro extremo; bisagra de cadera con espalda neutra. La banda aprieta más arriba, justo donde el glúteo remata.'},
-  {n:'Hip thrust',p:'pierna',eq:['barra','mancuernas','gimnasio'],yt:'LM8XHLYJoYs',m:'Glúteos',comp:1,d:'Espalda alta apoyada en banco, peso sobre la cadera; sube hasta alinear rodilla-cadera-hombro y aprieta glúteo 1s arriba.'},
+  {n:'Hip thrust',p:'pierna',eq:['barra','mancuernas','gimnasio'],mueble:1,yt:'LM8XHLYJoYs',m:'Glúteos',comp:1,d:'Espalda alta apoyada en banco, peso sobre la cadera; sube hasta alinear rodilla-cadera-hombro y aprieta glúteo 1s arriba.'},
   {n:'Empuje de cadera con banda',p:'pierna',eq:['bandas'],m:'Glúteos',comp:1,d:'Banda anclada baja o pisada bajo los pies y pasada por la cadera; extiende la cadera contra la resistencia y aprieta arriba 1s. Máxima tensión donde el glúteo más trabaja.'},
   {n:'Puente de glúteo',p:'pierna',eq:['ninguno'],m:'Glúteos, isquios',comp:0,d:'Tumbado, talones cerca del glúteo; eleva la cadera apretando glúteos sin arquear la lumbar. Versión a una pierna para progresar.'},
   {n:'Puente de glúteo a una pierna',p:'pierna',eq:['ninguno'],m:'Glúteos, isquios',comp:0,d:'Como el puente pero con una pierna extendida: duplica la carga sobre el glúteo de apoyo y corrige asimetrías.'},
@@ -837,19 +841,19 @@ const EXDB=[
   {n:'Elevación de talones',p:'pierna',eq:['ninguno','mancuernas'],m:'Gemelos',comp:0,d:'De pie, sube a la punta de los pies con pausa de 1s arriba y bajada lenta de 3s; en un escalón el rango es mayor.'},
   {n:'Sentadilla sumo con mancuerna',p:'pierna',eq:['mancuernas','kettlebell'],m:'Aductores, glúteos',comp:1,d:'Postura ancha con puntas hacia fuera, mancuerna colgando entre las piernas; enfatiza aductor y glúteo respecto a la sentadilla normal.'},
   {n:'Prensa de piernas',p:'pierna',eq:['gimnasio'],yt:'IZxyjW7MPJQ',m:'Cuádriceps, glúteos',comp:1,d:'Pies a lo ancho de la plataforma; baja hasta 90° sin despegar la cadera del respaldo y empuja sin bloquear rodillas.'},
-  {n:'Subida al cajón',p:'pierna',eq:['ninguno','mancuernas'],m:'Cuádriceps, glúteos',comp:1,d:'Sube a un cajón o silla firme empujando SOLO con la pierna de arriba, baja controlado. Unilateral, funcional y sin impacto.'},
+  {n:'Subida al cajón',p:'pierna',eq:['ninguno','mancuernas'],mueble:1,m:'Cuádriceps, glúteos',comp:1,d:'Sube a un cajón o silla firme empujando SOLO con la pierna de arriba, baja controlado. Unilateral, funcional y sin impacto.'},
   // ---- EMPUJE ----
   {n:'Press de banca',p:'empuje',eq:['barra','gimnasio'],yt:'rT7DgCr-3pg',m:'Pecho, tríceps',comp:1,d:'Escápulas retraídas y pies firmes; baja la barra al pecho con control y empuja en línea ligeramente diagonal.'},
   {n:'Press con mancuernas',p:'empuje',eq:['mancuernas','gimnasio'],yt:'VmB1G1K7v94',m:'Pecho, hombro',comp:1,d:'En suelo o banco; baja los codos a unos 45° del cuerpo y junta ligeramente las mancuernas arriba. Mayor rango y estabilización que la barra.'},
   {n:'Flexiones',p:'empuje',eq:['ninguno'],yt:'IODxDxX7oi4',m:'Pecho, tríceps',comp:1,d:'Cuerpo en tabla, manos bajo los hombros; baja el pecho a 2-3 cm del suelo. Eleva pies para endurecer o manos para facilitar.'},
   {n:'Flexiones diamante',p:'empuje',eq:['ninguno'],m:'Tríceps, pecho',comp:0,d:'Manos juntas formando un rombo bajo el pecho; los codos pegados cargan el tríceps mucho más que la flexión normal.'},
-  {n:'Flexiones declinadas',p:'empuje',eq:['ninguno'],m:'Pecho superior, hombro',comp:1,d:'Pies elevados en banco o silla; desplaza el trabajo al pecho superior y hombro. Progresión natural cuando la flexión normal se queda corta.'},
+  {n:'Flexiones declinadas',p:'empuje',eq:['ninguno'],mueble:1,m:'Pecho superior, hombro',comp:1,d:'Pies elevados en banco o silla; desplaza el trabajo al pecho superior y hombro. Progresión natural cuando la flexión normal se queda corta.'},
   {n:'Press militar',p:'empuje',eq:['barra','mancuernas','gimnasio'],yt:'2yjwXTZQDDI',m:'Hombros',comp:1,d:'De pie con glúteo y abdomen apretados; empuja vertical hasta bloquear arriba sin arquear la lumbar.'},
   {n:'Press Arnold',p:'empuje',eq:['mancuernas'],m:'Hombro completo',comp:1,d:'Comienza con palmas hacia ti y rota mientras empujas arriba; recorre las tres cabezas del deltoides en un solo gesto.'},
   {n:'Press banda por encima',p:'empuje',eq:['bandas'],yt:'2yjwXTZQDDI',m:'Hombros',comp:1,d:'Pisa la banda y empuja vertical; la resistencia crece hacia el bloqueo, así que remata el gesto arriba y baja lento.'},
   {n:'Press de pecho con banda',p:'empuje',eq:['bandas'],m:'Pecho, tríceps',comp:1,d:'Banda anclada a la espalda (o rodeando la espalda alta); empuja al frente juntando las manos. La tensión máxima llega al final, donde el pecho remata.'},
   {n:'Aperturas con banda',p:'empuje',eq:['bandas'],m:'Pecho',comp:0,anc:1,d:'Banda anclada detrás a la altura del pecho; abre y cierra los brazos semiextendidos como un abrazo. Aísla el pectoral sin carga axial.'},
-  {n:'Fondos en banco',p:'empuje',eq:['ninguno','gimnasio'],yt:'0326dy_-CzM',m:'Tríceps',comp:0,d:'Manos en el borde del banco, baja doblando codos hacia atrás (no abiertos) y sube sin bloquear de golpe.'},
+  {n:'Fondos en banco',p:'empuje',eq:['ninguno','gimnasio'],mueble:1,yt:'0326dy_-CzM',m:'Tríceps',comp:0,d:'Manos en el borde del banco, baja doblando codos hacia atrás (no abiertos) y sube sin bloquear de golpe.'},
   {n:'Extensión de tríceps con banda',p:'empuje',eq:['bandas'],m:'Tríceps',comp:0,d:'Banda anclada arriba (puerta) o sujeta tras la nuca; extiende los codos sin mover los hombros y controla la vuelta.'},
   {n:'Elevaciones laterales',p:'empuje',eq:['mancuernas','bandas','gimnasio'],yt:'3VcKaXpzqRo',m:'Hombro lateral',comp:0,d:'Sube los brazos a la altura del hombro con el codo semiflexionado, como sirviendo dos jarras; sin impulso del tronco.'},
   {n:'Elevación frontal',p:'empuje',eq:['mancuernas','bandas'],m:'Hombro anterior',comp:0,d:'Brazos al frente hasta la altura del hombro alternando o a la vez; ligera y controlada, es un accesorio, no un básico.'},
@@ -970,6 +974,22 @@ function nutriPlan(objs,tdee,kg){
   return {kcal:center,kcalMin:center-span,kcalMax:center+span,prot:Math.round(kg*prot),mode};
 }
 function equipSet(){const a=(S.profile.equipos&&S.profile.equipos.length)?S.profile.equipos:['ninguno'];return new Set(a);}
+/* v98: el mobiliario (silla, banco, sofá, escalón) es material como cualquier otro. Hasta la v97 se
+   daba por hecho: el motor sin conexión proponía sentadilla búlgara o subida al cajón con «sin
+   equipo», y Claude programaba la semana de vacaciones con silla y sofá cuando el usuario había
+   escrito «solo tendré mi peso corporal y una kettlebell de 8 kg». Los ejercicios que lo necesitan
+   llevan `mueble:1` y solo salen si está marcado (o hay gimnasio). */
+function hayMuebles(eqSet){const q=eqSet||equipSet();return q.has('muebles')||q.has('gimnasio');}
+function _muebleOk(e,eqSet){return !(e&&e.mueble)||hayMuebles(eqSet);}
+/* v98: material ligero = sin mancuernas, barra ni gimnasio, y kettlebells de 16 kg o menos (o
+   ninguna). Con él el estímulo tiene que venir de la proximidad al fallo y de las repeticiones. */
+function cargaLigera(equipos){
+  const eq=equipos||(S.profile&&S.profile.equipos)||['ninguno'];
+  if(eq.some(e=>e==='mancuernas'||e==='barra'||e==='gimnasio'))return false;
+  if(eq.includes('kettlebell')){const kl=(typeof kettlebellList==='function'?kettlebellList():[]).map(Number).filter(v=>v>0);
+    if(kl.length&&Math.max(...kl)>16)return false;}
+  return true;
+}
 
 /* --- Seguridad: escapado de texto que puede venir de fuera (JSON pegado de Claude,
    imports de Salud, notas). Usar SIEMPRE al interpolar ese contenido en innerHTML. --- */
@@ -1470,7 +1490,7 @@ function pickExercises(equipSet,objetivo,minutos,seed,opts){
   // v62: si el usuario no puede anclar la banda a un punto fijo, se excluyen los ejercicios que lo
   // exigen (anc:1): solo se proponen los que se hacen pisando la banda o sujetándola con el cuerpo.
   const avail=EXDB.filter(e=>(e.eq.includes('ninguno')||e.eq.some(t=>equipSet.has(t)))&&!exclude.has(e.n)
-    &&!(e.anc&&!S.bandAnchor));
+    &&!(e.anc&&!S.bandAnchor)&&_muebleOk(e,equipSet)); // v98
   const g=GOALS[objetivo];
   const isCircuit=g.split.includes('circuito');
   const count=minutos<=25?4:minutos<=40?5:minutos<=55?6:minutos<=75?7:8;
@@ -1551,6 +1571,7 @@ function exEqOk(exEntry,eqSet){
   // ¿el ejercicio se puede hacer con el material disponible? (peso corporal siempre vale)
   const dbEx=EXDB.find(e=>e.n===exEntry.nombre);
   const eq=(dbEx&&dbEx.eq)||exEntry.eq||['ninguno'];
+  if(dbEx&&!_muebleOk(dbEx,eqSet))return false; // v98
   return eq.includes('ninguno')||eq.some(t=>eqSet.has(t));
 }
 function primaryMuscle(m){return (m||'').toLowerCase().split(/[,/]/)[0].trim();}
@@ -1564,6 +1585,7 @@ function equivalentForEquip(exEntry,eqSet,avoidNames){
     e.n!==exEntry.nombre &&
     e.p===pat &&
     (e.eq.includes('ninguno')||e.eq.some(t=>eqSet.has(t))) &&
+    _muebleOk(e,eqSet) && // v98
     !(e.anc&&!S.bandAnchor) && // v62: sin punto de anclaje, no proponer ejercicios que lo exigen
     !avoid.has(e.n)
   );
@@ -2402,23 +2424,23 @@ const ALT={
     {nombre:'Elevaciones laterales',eq:['mancuernas','bandas','gimnasio'],descripcion:'De pie o sentado, eleva las mancuernas a los lados hasta la altura de los hombros; aísla el deltoide sin comprimir la columna.',musculos:'Deltoides lateral'}
   ],
   rdl:[
-    {nombre:'Hip thrust con mancuerna',eq:['mancuernas','kettlebell','gimnasio'],descripcion:'Espalda apoyada en sofá/banco, empuja la cadera arriba con la mancuerna sobre la cadera; trabaja glúteo e isquios con mínima carga lumbar.',musculos:'Glúteos, isquios'},
+    {nombre:'Hip thrust con mancuerna',mueble:1,eq:['mancuernas','kettlebell','gimnasio'],descripcion:'Espalda apoyada en sofá/banco, empuja la cadera arriba con la mancuerna sobre la cadera; trabaja glúteo e isquios con mínima carga lumbar.',musculos:'Glúteos, isquios'},
     {nombre:'Puente de glúteo',eq:['ninguno'],descripcion:'Tumbado boca arriba, eleva la cadera apretando glúteos; versión sin carga axial, muy segura para la espalda.',musculos:'Glúteos, isquios'}
   ],
   pesomuerto:[
-    {nombre:'Hip thrust con mancuerna',eq:['mancuernas','kettlebell','gimnasio'],descripcion:'Empuje de cadera con apoyo de espalda; carga la cadena posterior sin comprimir la columna.',musculos:'Glúteos, isquios'},
+    {nombre:'Hip thrust con mancuerna',mueble:1,eq:['mancuernas','kettlebell','gimnasio'],descripcion:'Empuje de cadera con apoyo de espalda; carga la cadena posterior sin comprimir la columna.',musculos:'Glúteos, isquios'},
     {nombre:'Puente de glúteo',eq:['ninguno'],descripcion:'Extensión de cadera sin carga axial: la opción cuando no hay material y la espalda manda.',musculos:'Glúteos, isquios'}
   ],
   goblet:[
-    {nombre:'Sentadilla a caja',eq:['ninguno','mancuernas','kettlebell','gimnasio'],descripcion:'Sentadilla bajando a tocar una silla/caja y subiendo; controla la profundidad y reduce el estrés en rodilla y zona baja.',musculos:'Cuádriceps, glúteos'},
+    {nombre:'Sentadilla a caja',mueble:1,eq:['ninguno','mancuernas','kettlebell','gimnasio'],descripcion:'Sentadilla bajando a tocar una silla/caja y subiendo; controla la profundidad y reduce el estrés en rodilla y zona baja.',musculos:'Cuádriceps, glúteos'},
     {nombre:'Zancadas',eq:['ninguno','mancuernas','barra','gimnasio'],descripcion:'Zancadas con o sin mancuernas; trabajo unilateral con menos carga sobre la columna.',musculos:'Cuádriceps, glúteos'}
   ],
   sentadilla:[
-    {nombre:'Sentadilla a caja',eq:['ninguno','mancuernas','kettlebell','gimnasio'],descripcion:'Bajada controlada a una caja/silla; reduce el estrés lumbar y de rodilla.',musculos:'Cuádriceps, glúteos'}
+    {nombre:'Sentadilla a caja',mueble:1,eq:['ninguno','mancuernas','kettlebell','gimnasio'],descripcion:'Bajada controlada a una caja/silla; reduce el estrés lumbar y de rodilla.',musculos:'Cuádriceps, glúteos'}
   ],
   zancada:[
     {nombre:'Sentadilla goblet',eq:['mancuernas','kettlebell','gimnasio'],descripcion:'Si la zancada te molesta la rodilla, la goblet reparte mejor la carga.',musculos:'Cuádriceps, glúteos'},
-    {nombre:'Sentadilla a caja',eq:['ninguno'],descripcion:'Sin material: baja a tocar una silla y sube; controla la profundidad y protege la rodilla.',musculos:'Cuádriceps, glúteos'}
+    {nombre:'Sentadilla a caja',mueble:1,eq:['ninguno'],descripcion:'Sin material: baja a tocar una silla y sube; controla la profundidad y protege la rodilla.',musculos:'Cuádriceps, glúteos'}
   ],
   dominada:[
     {nombre:'Jalón con banda',eq:['bandas'],anc:true,descripcion:'Tira de una banda anclada arriba hacia el pecho; mismo patrón de dorsal con menos exigencia de hombro.',musculos:'Dorsal, bíceps'},
@@ -2495,7 +2517,7 @@ function altsFor(ex,sess){
   // v81: solo lo que se puede hacer con el material de hoy, y sin repetir lo que ya hay en la sesión
   const enSesion=new Set(((sess&&sess.exercises)||[])
     .filter(x=>_norm(x.nombre)!==_norm(ex.nombre)).map(x=>_norm(x.nombre)));
-  l=l.filter(o=>equipOk(o.eq)&&!(o.anc&&!S.bandAnchor)&&!enSesion.has(_norm(o.nombre)));
+  l=l.filter(o=>equipOk(o.eq)&&_muebleOk(o)&&!(o.anc&&!S.bandAnchor)&&!enSesion.has(_norm(o.nombre))); // v98: mueble
   return l.length?l:null;
 }
 function swapExercise(key,i,optIdx){
@@ -2531,7 +2553,7 @@ function compatibleExercises(ex,sess){
   const enSesion=new Set(otros.map(x=>_norm(x.nombre)));
   const gruposDelDia=new Set(otros.map(grupoDe));
   return EXDB.filter(e=>e.p===pat&&e.n!==ex.nombre
-      &&(e.eq.includes('ninguno')||e.eq.some(t=>eq.has(t)))
+      &&(e.eq.includes('ninguno')||e.eq.some(t=>eq.has(t)))&&_muebleOk(e,eq) // v98
       &&!enSesion.has(_norm(e.n)))
     .map(e=>{const g=muscleGroup(e.m||e.n);
       return Object.assign({},e,{g,mismo:g===grp,yaHoy:g!==grp&&gruposDelDia.has(g)});})
@@ -3130,12 +3152,15 @@ function equipDetailFor(equipos){
   // Barra de dominadas: solo proponer dominadas/colgarse si está disponible
   const tieneDominadas=eq.includes('dominadas')||eq.includes('gimnasio');
   if(tieneDominadas)d+=`\nDispongo de barra de dominadas: puedes incluir dominadas, colgarse y ejercicios que la requieran.`;
-  else d+=`\nIMPORTANTE: NO dispongo de barra de dominadas ni de máquinas. NO propongas dominadas, jalones en barra fija, ni ningún ejercicio que necesite barra para colgarse. Para la espalda usa remos con el material disponible (mancuernas/kettlebell/bandas).`;
+  else d+=`\nIMPORTANTE: NO dispongo de barra de dominadas ni de máquinas. NO propongas dominadas, jalones en barra fija, ni ningún ejercicio que necesite barra para colgarse. Para la espalda usa remos con el material disponible (${['mancuernas','kettlebell','bandas'].filter(x=>eq.includes(x)).join('/')||'peso corporal: el remo invertido necesita una barra o una mesa firme que no tengo marcadas, así que pregúntamelo antes de usarlo'}).`;
   if(!eq.includes('gimnasio'))d+=`\nNO dispongo de máquinas de gimnasio (poleas, prensa, jalón, multipower).`;
+  // v98: el mobiliario no se da por hecho
+  if(eq.includes('muebles'))d+=`\nDispongo de mobiliario estable (silla sin ruedas, banco, sofá o escalón): puedes usarlo como apoyo o elevación.`;
+  else if(!eq.includes('gimnasio'))d+=`\nIMPORTANTE: NO tengo marcado mobiliario. NO des por hecho silla, sofá, banco, cama, mesa, escalón, cajón ni ningún otro objeto (tampoco toalla, mochila o puerta). Usa solo el suelo y la pared, además del material listado. Si un ejercicio lo necesita, pon una variante en el suelo o contra la pared.`;
   return d;
 }
 function equipLabels(equipos){
-  return (equipos||['ninguno']).map(e=>({ninguno:'peso corporal',mancuernas:'mancuernas',bandas:'bandas elásticas',barra:'barra y discos',kettlebell:'kettlebell',gimnasio:'gimnasio completo',dominadas:'barra de dominadas'}[e]||e)).join(', ');
+  return (equipos||['ninguno']).map(e=>({ninguno:'peso corporal',muebles:'mobiliario estable (silla, banco, sofá o escalón)',mancuernas:'mancuernas',bandas:'bandas elásticas',barra:'barra y discos',kettlebell:'kettlebell',gimnasio:'gimnasio completo',dominadas:'barra de dominadas'}[e]||e)).join(', ');
 }
 // Principios de entrenador profesional compartidos por los 3 prompts (semanal, modificar, generar).
 /* --- Instrucciones de texto libre del usuario (v64) ---
@@ -3360,7 +3385,11 @@ function repsTrasSalto(R,s){return (1+R/30)/(1+s)*30-30;}
    puntos de corte validados por un estudio. */
 const MONO_RX=/curl|elevaci[oó]n(es)? (lateral|frontal|de talones)|elevaciones laterales|talones|gemelo|extensi[oó]n de (tr[ií]ceps|cu[aá]driceps)|patada de (tr[ií]ceps|gl[uú]teo)|p[aá]jaro|face pull|pull-?apart|encogimiento|abducci[oó]n|aducci[oó]n|aperturas|press franc[eé]s/;
 function esMonoarticular(ex){return MONO_RX.test(_norm((ex&&ex.nombre)||''));}
-function topeRepsRango(ex){return esMonoarticular(ex)?20:15;}
+function topeRepsRango(ex){
+  // v98: con material ligero el rango sube, pero no en ejercicios que usan mancuernas, barra o
+  // máquinas (decisiones de semanas con ese material, o material de un día concreto)
+  if(cargaLigera()&&!/mancuerna|barra|polea|m[aá]quina|disco/i.test(((ex&&ex.nombre)||ex||'')+' '+((ex&&ex.peso)||'')))return esMonoarticular(ex)?30:25;
+  return esMonoarticular(ex)?20:15;}
 // sesiones anteriores a `antesDe` en las que se registró este ejercicio (misma identidad)
 function exposicionesPrevias(nombre,antesDe){
   let n=0;
@@ -3807,6 +3836,15 @@ function detalleMaterialExtra(lista){
 }
 function coachExtrasFor(equipos,beforeKey){
   let t=`\n- ACTÚA COMO ENTRENADOR PROFESIONAL: en "descripcion" de cada ejercicio explica en 1-2 frases la técnica clave Y por qué está en esta sesión (qué aporta al objetivo). En "meta" resume en una frase el propósito de la sesión.`;
+  /* v98 · auditoría con la copia real (semana del 21/12/2026): el usuario escribió «solo tendré
+     disponible mi peso corporal y una kettlebell de 8 kg» y el plan llegó con silla y sofá, y con
+     nombres «con mancuerna» para ejercicios hechos con la kettlebell. Las reglas siguientes cierran
+     esos huecos: nada de material supuesto, preguntar en vez de suponer, y el nombre dice la verdad. */
+  t+=`\n- MATERIAL ESTRICTO: programa SOLO con el material listado (más el suelo y la pared). No supongas ningún objeto que no esté en la lista ni en mis instrucciones. Si algún material u objeto que no tengo mejoraría claramente el resultado y parece fácil de conseguir, NO lo metas en las sesiones: pregúntamelo en "preguntas" diciendo qué es, para qué ejercicio y qué ganaría; lo usarás cuando te diga que sí.
+- NOMBRES QUE DICEN LA VERDAD: el nombre de un ejercicio no puede citar un material que no tengo (p. ej. «con mancuerna» si solo tengo kettlebell). Si el material cambia, renómbralo con el real aunque se abra un historial nuevo, y di en "nota_progresion" de qué ejercicio viene.`;
+  if(cargaLigera(equipos)){
+    t+=`\n- MATERIAL LIGERO (es mi caso ahora): con poca carga externa el estímulo tiene que venir de acercarse al fallo. Usa variantes más difíciles de peso corporal (unilaterales, rango completo, bajadas lentas, pausas, repeticiones y media), rangos altos de hasta 25 repeticiones en multiarticulares y 30 en monoarticulares, y termina las series a RIR 0-2. Con cargas de un 60% del 1RM o menos, la hipertrofia fue parecida a la de cargas altas, pero la fuerza máxima ganó menos (Schoenfeld 2017, metaanálisis; en esos estudios las series solían llegar al fallo). Dime con claridad qué se mantiene y qué no con este material.`;
+  }
   if((equipos||[]).includes('bandas')){
     const ejAnc=S.bandAnchor
       ? 'face pull, pull-apart, press Pallof, paseo lateral, curl femoral tumbado con banda, empuje de cadera con banda, jalón con banda, aperturas con banda'
@@ -3817,7 +3855,7 @@ function coachExtrasFor(equipos,beforeKey){
   if(rot.length){
     /* v88: esto era «VARIEDAD (anti-monotonía): … ROTA los accesorios». Se cumplió demasiado bien. */
     const rr=rotacionEntre(nombresSemana(S.currentWeek-1),nombresSemana(S.currentWeek-2));
-    t+=`\n- EJERCICIOS ESTABLES DENTRO DEL BLOQUE: sin repetir un ejercicio no hay progresión que medir ni técnica que asentar, y variar los ejercicios al azar puede comprometer la ganancia (Kassiano 2022). Elige 5-7 ejercicios PRINCIPALES para todo el bloque —uno por patrón: rodilla, cadera, empuje horizontal, empuje vertical, tirón horizontal, tirón vertical— y mantenlos TODAS las semanas del bloque con el MISMO NOMBRE, letra por letra: la app enlaza el historial por nombre y un cambio de variante o de material abre un historial nuevo. Los accesorios pueden cambiar, como mucho 1-2 por semana. Cambia un principal solo por cambio de bloque, molestia articular, falta de material o 1RM estimado plano 3+ semanas, y dilo en "nota_progresion". Lo que has pautado en las últimas ~3 semanas: ${rot.slice(0,30).join(', ')}.${rr?` La semana pasada se repitieron ${rr.repetidos} de ${rr.total} ejercicios respecto a la anterior (${rr.pct}%)${rr.pct<50?': es demasiado poco para progresar; corrígelo':''}.`:''}`;
+    t+=`\n- EJERCICIOS ESTABLES DENTRO DEL BLOQUE: sin repetir un ejercicio no hay progresión que medir ni técnica que asentar, y variar los ejercicios al azar puede comprometer la ganancia (Kassiano 2022). Elige 5-7 ejercicios PRINCIPALES para todo el bloque —uno por patrón: rodilla, cadera, empuje horizontal, empuje vertical, tirón horizontal, tirón vertical— y mantenlos TODAS las semanas del bloque con el MISMO NOMBRE, letra por letra: la app enlaza el historial por nombre y un cambio de variante o de material abre un historial nuevo. La única excepción es un cambio de material: entonces manda la regla de NOMBRES QUE DICEN LA VERDAD. Los accesorios pueden cambiar, como mucho 1-2 por semana. Cambia un principal solo por cambio de bloque, molestia articular, falta de material o 1RM estimado plano 3+ semanas, y dilo en "nota_progresion". Lo que has pautado en las últimas ~3 semanas: ${rot.slice(0,30).join(', ')}.${rr?` La semana pasada se repitieron ${rr.repetidos} de ${rr.total} ejercicios respecto a la anterior (${rr.pct}%)${rr.pct<50?': es demasiado poco para progresar; corrígelo':''}.`:''}`;
   }
   return t;
 }
@@ -3856,6 +3894,11 @@ function buildPrompt(mode){
   const briefDays=ordDays(S.aiDays.filter(d=>S.briefDays.includes(d)&&!_sinSes(d)));
   const freeOrd=ordDays(S.freeDays.filter(d=>!_sinSes(d)));
   const quitados=ordDays(S.aiDays.concat(S.freeDays).filter(_sinSes));
+  // v98: los días que no están en la semana tipo son de DESCANSO y se dicen como tales. Antes no
+  // aparecían y la regla de cardio pedía cardio «para los días libres y el fin de semana»: el plan
+  // del 21/12/2026 puso tres carreras en viernes, sábado y domingo, que el usuario tenía libres.
+  const descansoOrd=DAYS.filter(c=>S.aiDays.indexOf(c)<0&&S.freeDays.indexOf(c)<0);
+  const diasCardio=ordDays(freeOrd.concat(briefDays));
   const excLista=DAYS.map((c,i)=>({c,i,o:excDia(fmt(_wdArr[i]))})).filter(x=>x.o&&!x.o.sinSesion&&(S.aiDays.includes(x.c)||S.freeDays.includes(x.c)));
   let excBloque='';
   if(excLista.length||quitados.length){
@@ -3866,7 +3909,8 @@ function buildPrompt(mode){
   const cfg=`Objetivos (combinar de forma coherente): ${objLabels}. Nivel: ${p.nivel}. Equipo disponible: ${eqLabels}.${eqDetail}${coachExtrasFor(p.equipos,fmt(weekDates(S.currentWeek)[0]))}${limitTxt}${noteForPrompt(userNoteFrom('week-note'))}
 Días de fuerza COMPLETA (~${p.minutos} min): ${conFecha(fullDays)||'ninguno'}.
 Días de fuerza BREVE (15-20 min, complementaria porque ese día también hago carrera): ${conFecha(briefDays)||'ninguno'}.
-Días de entrenamiento libre (cardio/paseo): ${conFecha(freeOrd)||'ninguno'}.${excBloque}
+Días de entrenamiento libre (cardio/paseo): ${conFecha(freeOrd)||'ninguno'}.
+Días de DESCANSO (no me pongas nada, ni fuerza ni cardio): ${conFecha(descansoOrd).replace(/; ESTE DÍA: [^)]*/g,'')||'ninguno'}.${excBloque}
 - ESTRUCTURA DE LA SEMANA (decídela TÚ): elige el esquema de los días completos —cuerpo entero, superior/inferior, empuje-tirón-pierna u otro— según cuántos días son, los minutos disponibles y mi objetivo, y justifícalo en "mesociclo.justificacion". Con 3 días completos o menos, prioriza cuerpo entero. Con 4 o más, valora repartir por bloques en vez de tocar todos los grupos todos los días. Fíjate en las FECHAS de arriba: si hay días consecutivos, no repitas en ellos los mismos grupos con carga alta; deja ~48 h entre estímulos fuertes del mismo grupo.
 - ORDEN DENTRO DE LA SESIÓN: primero los básicos multiarticulares y lo más técnico o exigente; después accesorios y core. Lo unilateral, después de su equivalente bilateral. Nunca dejes para el final el ejercicio en el que espero progresar en carga.
 - PRESUPUESTO DE TIEMPO (obligatorio; la app lo comprueba y me avisa si no cuadra): la sesión tiene que CABER en los minutos indicados. Estímalo así: minutos ≈ calentamiento + Σ(series × (duración de la serie + descanso_seg)) / 60, contando ~3,5 s por repetición. Si no cabe, quita ejercicios, baja series o acorta descansos; no me entregues una sesión que se pase más de un 10%.
@@ -3890,6 +3934,10 @@ ${coherenciaObjetivosTxt()}`;
 - AUTORIDAD DE ENTRENADOR: yo te voy a pedir no bajar el ritmo. Si los datos dicen que toca reducir, redúcelo IGUALMENTE y explícame en "mesociclo.justificacion" por qué mi preferencia me está perjudicando, qué gano con esta semana y cuándo volvemos a subir. Lo mismo vale para cualquier otra preferencia mía que vaya contra un buen progreso o contra la prevención de lesiones: dilo y corrígelo, con argumentos. Prefiero que me contradigas a que me des la razón.`;
   }
   let histTxt='';
+  // v98: lo que el entrenador me preguntó la última vez, para que no lo dé por respondido
+  {const cp=S.coachPreguntas;
+   if(cp&&Array.isArray(cp.preguntas)&&cp.preguntas.length&&cp.semana&&cp.semana<fmt(weekDates(S.currentWeek)[0]))
+     histTxt+=`\n\nPREGUNTAS QUE ME HICISTE EN EL PLAN DEL ${cp.semana}:\n- ${cp.preguntas.join('\n- ')}\nMis respuestas, si las hay, están en mis INSTRUCCIONES ADICIONALES. Si no he respondido algo, NO supongas que sí: programa sin ello y, si sigue siendo importante, vuelve a preguntármelo.`;}
   if(mode==='adapt'){
     if(S.baseline&&S.baseline.trim()){
       histTxt+='\n\nPUNTO DE PARTIDA (entrenamiento previo que ya venía haciendo):\n'+S.baseline.trim();
@@ -3925,7 +3973,7 @@ ${coherenciaObjetivosTxt()}`;
     coachTxt+=`\n\nCARDIO REGISTRADO (carrera y caminata por separado; la regla del ~10% semanal se aplica a los km de CARRERA, nunca a la suma):\n- Semana pasada: ${porTipo(S.currentWeek-1)}\n- Semana anterior: ${porTipo(S.currentWeek-2)}`;
     const rc=resumenCarreras(56);
     if(rc)coachTxt+=`\n${rc}`;
-    coachTxt+=`\nPLAN DE CARRERA: en "recomendacion_cardio" no me des la misma salida todas las semanas. Dale estructura —la mayor parte del volumen suave, a ritmo de poder hablar; una salida algo más larga; y, si la fuerza de esa semana lo permite, una parte pequeña de trabajo intenso (cambios de ritmo o series cortas)— y progresa una sola cosa cada vez: distancia de la salida larga, o número de repeticiones intensas, no las dos. Repartir así la intensidad dio una ventaja pequeña en VO2pico frente a otras distribuciones, sin diferencias claras en atletas de nivel medio ni en programas de 12 semanas o más (Oliveira 2024): es una orientación razonable, no una garantía. Colócala respecto a las sesiones de pierna para no hacer el trabajo intenso el día siguiente a la pierna pesada.`;
+    if(diasCardio.length)coachTxt+=`\nPLAN DE CARRERA: en "recomendacion_cardio" no me des la misma salida todas las semanas. Dale estructura —la mayor parte del volumen suave, a ritmo de poder hablar; una salida algo más larga; y, si la fuerza de esa semana lo permite, una parte pequeña de trabajo intenso (cambios de ritmo o series cortas)— y progresa una sola cosa cada vez: distancia de la salida larga, o número de repeticiones intensas, no las dos. Repartir así la intensidad dio una ventaja pequeña en VO2pico frente a otras distribuciones, sin diferencias claras en atletas de nivel medio ni en programas de 12 semanas o más (Oliveira 2024): es una orientación razonable, no una garantía. Colócala respecto a las sesiones de pierna para no hacer el trabajo intenso el día siguiente a la pierna pesada.`;
 
     if(hz&&hz.zonas){
       coachTxt+=`\nMIS ZONAS DE FRECUENCIA CARDIACA (método Karvonen sobre FC en reposo ${hz.fcRep} y FCmáx estimada ${hz.fcMax} por la fórmula de Tanaka 208−0,7×edad; es una ESTIMACIÓN, puede desviarse ±10 lpm): Z1 ${hz.zonas.Z1} · Z2 ${hz.zonas.Z2} · Z3 ${hz.zonas.Z3} · Z4 ${hz.zonas.Z4} · Z5 ${hz.zonas.Z5} lpm.\n${coh&&coh.incoherente
@@ -4035,6 +4083,10 @@ REGLAS DE ADAPTACIÓN (basadas en evidencia):
   const dietaTxt=_dieta
     ? `- ALIMENTACIÓN, restricciones y preferencias (respétalas SIEMPRE en "menu_dia"): "${_dieta}". No propongas alimentos excluidos ni platos que no encajen con esto. Si alguna restricción dificulta llegar a la proteína objetivo, dilo y propón cómo cubrirla.\n`
     : `- ALIMENTACIÓN: no he indicado restricciones. Cocina sencilla y variada, sin suplementos ni alimentos difíciles de encontrar.\n`;
+  // v98: el cardio va SOLO en los días que he declarado para cardio
+  const reglaCardio=diasCardio.length
+    ?`- CARDIO PRESCRITO: en "recomendacion_cardio" da instrucciones concretas y accionables SOLO para mis días de cardio (${diasCardio.join(', ')}): tipo de actividad, duración e intensidad orientada por FC o sensación (p. ej. "carrera Z2 cómoda 35-40 min, FC ~125-140" o "paseo ligero 60 min"), coherentes con el objetivo y la fatiga semanal. Los días de DESCANSO no llevan cardio.`
+    :`- CARDIO: esta semana NO tengo días de cardio; los días sin sesión son de DESCANSO. NO me pautes carrera ni otro cardio en ningún día. En "recomendacion_cardio" pon como mucho una sugerencia que empiece por «Opcional:» (por ejemplo, caminar después de una sesión), sin días ni sesiones fijas. Si para mi objetivo conviene de verdad un día de cardio, pregúntamelo en "preguntas".`;
   const evidence=`
 PRINCIPIOS BASADOS EN EVIDENCIA (referencias comprobadas una a una; si citas evidencia en tus explicaciones usa SOLO las de esta lista, y NUNCA inventes ni "actualices" citas. Lo que aquí se marca como «convención de práctica» no sale de un estudio: no lo presentes como si saliera):
   · ACSM 2026 Position Stand, "Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults", Med Sci Sports Exerc 58(4):851-872, abril 2026, DOI 10.1249/MSS.0000000000003897. Síntesis de 137 revisiones sistemáticas y >30.000 participantes; actualiza el Position Stand de 2009. Subraya que la constancia y el esfuerzo pesan más que el plan perfecto, que bandas, peso corporal y rutinas en casa son plenamente eficaces, y que llegar al fallo, el material concreto y la periodización compleja no son imprescindibles en el adulto sano. Cifras: al menos 2 series por ejercicio; fuerza con ≥2 sesiones/semana, 2-3 series por sesión y los básicos al principio; hipertrofia con ≥10 series semanales por grupo y rendimientos decrecientes a partir de ~2-3 series por ejercicio (fuerza) y ~18-20 series semanales (hipertrofia); con el mismo esfuerzo, cargas del 30 al 100% del 1RM dan hipertrofia parecida; a igual volumen, la frecuencia no cambia la hipertrofia; el énfasis excéntrico la favorece; la velocidad de la repetición no tiene un efecto consistente; el fallo no mejora nada, sugiere terminar a 2-3 RIR y advierte que en personas mayores puede ser desaconsejable.
@@ -4057,6 +4109,7 @@ PRINCIPIOS BASADOS EN EVIDENCIA (referencias comprobadas una a una; si citas evi
   · Schumann et al. 2022, Sports Med 52:601-612, DOI 10.1007/s40279-021-01587-7. Fuerza y resistencia a la vez: sin interferencia en hipertrofia ni en fuerza máxima; sí en fuerza explosiva, sobre todo en la misma sesión.
   · Silva Oliveira et al. 2024, Sports Med 54:2071-2095, DOI 10.1007/s40279-024-02034-z. Distribución polarizada de la intensidad: ventaja pequeña en VO2pico, sin diferencias claras en atletas de nivel medio ni en intervenciones de 12 semanas o más.
   · Coleman et al. 2024, PeerJ 12:e16777, DOI 10.7717/peerj.16777. Una semana sin entrenar fuerza a mitad de un programa de 9: misma hipertrofia y algo menos de fuerza en el tren inferior.
+  · Schoenfeld et al. 2017, J Strength Cond Res 31(12):3508-3523, DOI 10.1519/JSC.0000000000002200. Con cargas de un 60% del 1RM o menos, la hipertrofia fue parecida a la de cargas altas; la fuerza máxima ganó más con cargas altas.
   · Iraki et al. 2019, Sports 7(7):154 (revisión narrativa; DOI no comprobado). Fuera de temporada: superávit ligero, ganar ~0,25-0,5% del peso por semana en principiantes e intermedios y más despacio en avanzados, proteína 1,6-2,2 g/kg/día repartida en tomas de 0,40-0,55 g/kg.
   · Kreider et al. 2017, J Int Soc Sports Nutr 14:18, DOI 10.1186/s12970-017-0173-z. Posición de la ISSN sobre la creatina monohidrato: eficaz y segura en adultos sanos a 3-5 g/día.
   · Murphy y Koehler 2022, Scand J Med Sci Sports, DOI 10.1111/sms.14075. Metaanálisis: entrenar fuerza en déficit calórico frena la ganancia de masa magra (no la de fuerza); con un déficit de ~500 kcal/día ya no se gana masa magra de media. La cifra sale de una meta-regresión, no es un umbral exacto.
@@ -4066,7 +4119,7 @@ PRINCIPIOS BASADOS EN EVIDENCIA (referencias comprobadas una a una; si citas evi
 - El volumen semanal es la variable que más manda; la frecuencia importa sobre todo como forma de repartir ese volumen, no como objetivo en sí. Repartir cada grupo en 2 o más días suele facilitarlo, pero no lo trates como una regla rígida.
 - El peso corporal y las bandas son medios válidos y eficaces.
 - Indica el esfuerzo como RIR (repeticiones en reserva), no como RPE.
-- RANGOS DE REPETICIONES ANCHOS: en todo ejercicio con carga externa pauta rangos de 4-5 repeticiones de ancho (6-10, 8-12, 10-15), nunca de 2 ni un número fijo, y sin pasar de 15 en multiarticulares ni de 20 en monoarticulares (más arriba el RIR se estima peor y la serie se vuelve de resistencia). El rango es lo que permite progresar en repeticiones antes de saltar de carga; con rangos estrechos cada escalón de mancuerna obliga a rozar el fallo. La app me avisa si llega un rango de menos de 4 (convención de práctica).
+- RANGOS DE REPETICIONES ANCHOS: en todo ejercicio con carga externa pauta rangos de 4-5 repeticiones de ancho (6-10, 8-12, 10-15), nunca de 2 ni un número fijo, y sin pasar de 15 en multiarticulares ni de 20 en monoarticulares (más arriba el RIR se estima peor y la serie se vuelve de resistencia)${cargaLigera()?'; con mi material ligero actual el tope sube a 25 y 30 (ver MATERIAL LIGERO)':''}. El rango es lo que permite progresar en repeticiones antes de saltar de carga; con rangos estrechos cada escalón de mancuerna obliga a rozar el fallo. La app me avisa si llega un rango de menos de 4 (convención de práctica).
 - SERIE A FALLO TÉCNICO ("fallo_tecnico"): al parar siempre en el tope del rango no sé cuántas repeticiones me quedaban, y mi estimación del RIR es imprecisa (Halperin 2022) aunque se entrena practicando el fallo real (Wiedenmann 2026). Por eso la app me pide llevar la ÚLTIMA serie de algunos ejercicios hasta el fallo técnico —la última repetición con buena técnica— y anotar las que salgan. Marca "fallo_tecnico":true en 2-3 ejercicios por sesión como máximo, y solo donde fallar una repetición no comprometa nada: monoarticulares (curl, elevaciones laterales, extensiones de tríceps, gemelo) y peso corporal seguro (flexiones). Marca false en todo lo demás: básicos con mancuernas pesadas, unilaterales de pierna con carga, remos con la espalda sin apoyo, y cualquier ejercicio que cargue una zona con molestia. El resto de las series, a RIR 1-3: llegar al fallo no da más hipertrofia (Refalo 2023) y retrasa la recuperación 24-48 h (Morán-Navarro 2017). Si no marcas nada, la app decide con una lista conservadora.
 - DESCANSOS: accesorios y monoarticulares, 60-90 s; no pautes 2-3 min en ellos, es tiempo que no cabe en la sesión y no compra más hipertrofia (Singer 2024). Básicos pesados, 2-3 min: ahí el descanso protege la carga y la técnica.
 - RECORRIDO: por defecto, recorrido completo (el ACSM 2026 lo recoge para la fuerza). POSICIÓN ALARGADA solo como criterio de desempate entre variantes equivalentes (curl en banco inclinado frente a curl concentrado, RDL frente a puente): la ventaja es pequeña e incierta (Wolf 2023) y las parciales en posición alargada no superaron al recorrido completo en entrenados (Wolf 2025). No reorganices la sesión por esto ni pautes parciales como método principal.
@@ -4081,13 +4134,13 @@ PRINCIPIOS BASADOS EN EVIDENCIA (referencias comprobadas una a una; si citas evi
      - En los CIRCUITOS añade "descanso_rondas_seg" con el descanso ENTRE rondas (p. ej. 45-90 s según intensidad). La app lo cronometra al cerrar cada vuelta; si no lo indicas usará 60 s.
      - "movimientos": lista ordenada con "nombre" y "reps" de cada movimiento de la ronda.
   Estos formatos son variación y estímulo metabólico; para hipertrofia la base sigue siendo series×reps cerca del fallo. Como máximo 1 bloque de este tipo por sesión.
-- CARDIO PRESCRITO: en "recomendacion_cardio" da instrucciones concretas y accionables para los días libres y el fin de semana (tipo de actividad, duración, e intensidad orientada por FC o sensación: p. ej. "carrera Z2 cómoda 35-40 min, FC ~125-140" o "paseo ligero 60 min"), coherentes con el objetivo y la fatiga semanal, en lugar de una frase genérica.
+${reglaCardio}
 - Proteína 1.6-2.2 g/kg/día (hacia el extremo alto si hay déficit calórico para preservar músculo).
 - CALORÍAS COMO RANGO, no como cifra cerrada: rellena "calorias_diarias" con el centro orientativo y además "calorias_min"/"calorias_max" (aprox. ±7%). Preséntalo como una estimación con margen, nunca como un objetivo exacto a cumplir al gramo.
 - Incluye SIEMPRE 2-3 "errores" comunes de técnica a evitar por cada ejercicio.
 - EQUILIBRIO DE PATRONES (además del reparto por grupos musculares): a lo largo de la semana cubre empuje horizontal, empuje vertical, tirón horizontal, tirón vertical, dominante de rodilla, dominante de cadera, core anti-extensión y core anti-rotación, y algún transporte cargado si hay material para ello. El volumen de TIRÓN debe ser al menos igual al de EMPUJE y nunca menor que la mitad: el desequilibrio hacia el empuje es la vía habitual a los problemas de hombro. Añade a cada ejercicio el campo "patron" con uno de estos valores exactos: empuje_horizontal, empuje_vertical, tiron_horizontal, tiron_vertical, rodilla, cadera, core_antiextension, core_antirrotacion, transporte, otro.
 - SERIES DE APROXIMACIÓN: en "calentamiento" incluye, además de la movilidad, las series de aproximación concretas del primer ejercicio pesado (p. ej. "2 series de aproximación: 50% × 8 y 75% × 4, sin llegar a fatigar"). No me hagas empezar en frío con la carga de trabajo.
-- MÍNIMO AERÓBICO DE SALUD: en "recomendacion_cardio" suma los minutos aeróbicos que salen de mis días libres y compáralos con el mínimo de salud (150-300 min semanales de intensidad moderada, o 75-150 de intensidad vigorosa). Si me quedo corto, dímelo de forma explícita y propón cómo llegar sin comprometer la fuerza, aunque yo no te lo haya pedido.
+- MÍNIMO AERÓBICO DE SALUD: en "recomendacion_cardio" suma los minutos aeróbicos que salen de mis días de cardio y compáralos con el mínimo de salud (150-300 min semanales de intensidad moderada, o 75-150 de intensidad vigorosa). Si me quedo corto, dímelo de forma explícita y propón cómo llegar sin comprometer la fuerza${diasCardio.length?'':' (como sugerencia opcional, sin ocupar mis días de descanso)'}, aunque yo no te lo haya pedido.
 ${dietaTxt}- AJUSTE CALÓRICO CON MI PESO REAL (ciclo cerrado): usa la serie de PESO REGISTRADO si la hay. Ritmos de referencia: pérdida de grasa 0,25-0,5% del peso corporal por semana; ganancia de músculo 0,25-0,5% por semana en principiantes e intermedios y más despacio en avanzados (Iraki 2019); mantenimiento o recomposición, peso estable y cintura a la baja. Usa el ritmo ya calculado en PESO Y CINTURA, no la diferencia entre dos pesajes sueltos. Si mi ritmo real se aparta del objetivo durante 2-3 semanas seguidas, mueve el rango de calorías en torno a un 10% en la dirección que toque y dilo ("subo/bajo X kcal porque llevas Y semanas a Z kg por semana"). Si no hay pesos suficientes para juzgarlo, dilo en vez de tocar las calorías a ciegas. Si mi objetivo incluye ganar músculo, no me pongas un déficit de más de ~500 kcal/día sobre mi gasto estimado: a partir de ahí el entrenamiento deja de sumar masa magra (Murphy y Koehler 2022); la app avisa si el plan lo supera.
 - PROTEÍNA: lo que manda es el TOTAL diario. Repartirla en 3-5 tomas de ~0,4 g/kg (Iraki 2019) es práctico, pero no hay un tope demostrado por toma (Trommelen 2023): no descartes una comida con mucha proteína ni me pidas comer más veces solo por repartir. Comprueba que el "menu_dia" suma el total.
 - CREATINA (opcional, y la única excepción a «sin suplementos»): si mi objetivo incluye fuerza o músculo, puedes mencionar UNA vez la creatina monohidrato a 3-5 g/día como opción con buen respaldo (Kreider 2017), sin fase de carga y sin presentarla como necesaria. Añade que con enfermedad renal o medicación crónica se consulta antes con el médico. No recomiendes ningún otro suplemento.
@@ -4101,6 +4154,7 @@ ${evidence}${adaptRules}
 
 Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, sin backticks, con esta estructura exacta:
 {
+  "semana_lunes":"${fmt(weekDates(S.currentWeek)[0])}",
   ${mode==='adapt'?'"analisis_progreso":"string 3-4 frases",':''}
   "mesociclo":{"enfoque":"string: la fase que TÚ decides para este bloque según mi objetivo y progreso (p. ej. Acumulación de hipertrofia, Intensificación de fuerza, Recomposición, Descarga activa, Puesta a punto)","semanas_bloque":4,"semana_en_bloque":1,"justificacion":"string 1-2 frases de por qué esta fase ahora"},
   "sesiones_ia":[
@@ -4109,7 +4163,9 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, si
        {"nombre":"string","series":3,"reps":"8-12","descanso_seg":90,"rir":"1-3","fallo_tecnico":false,"tempo":"2-1-2","peso":"p. ej. 16 kg por mancuerna | 12 kg en cada mano | solo peso corporal","escalon":null,"descripcion":"string técnica 1 frase","musculos":"string","patron":"rodilla","errores":["error 1","error 2"]${mode==='adapt'?',"nota_progresion":"string"':''}}
      ]}
   ],
-  "recomendacion_cardio":"string para días libres",
+  "recomendacion_cardio":"${diasCardio.length?'string SOLO para mis días de cardio':'string que empiece por «Opcional:», o vacío'}",
+  "preguntas":["string: lo que necesitas saber de mí para optimizar (material que podría conseguir, un día más, etc.); [] si nada"],
+  "sugerencias":["string: mejoras OPCIONALES fuera del plan, si las hay; [] si nada"],
   "nutricion":{"calorias_diarias":2000,"calorias_min":1900,"calorias_max":2100,"proteina_g":130,"agua_litros":2.5,"modo":"string corta: mantenimiento | superávit ligero | déficit ligero…","nota":"string: por qué esas calorías y cómo usar el menú; aquí, NO dentro de un plato",
     "menu_dia":[
       {"momento":"Desayuno","hora":"08:00","plato":"string","kcal":400,"proteina_g":25},
@@ -4119,7 +4175,7 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, si
       {"momento":"Cena","hora":"20:30","plato":"string","kcal":480,"proteina_g":36}
     ]}
 }
-Para "dia_codigo" usa solo estos días: completos ${fullDays.join(', ')||'(ninguno)'} y breves ${briefDays.join(', ')||'(ninguno)'}. En "nombre" de ejercicios usa términos comunes en español (sentadilla, press de banca, remo, plancha, etc.).`;
+Para "dia_codigo" usa solo estos días: completos ${fullDays.join(', ')||'(ninguno)'} y breves ${briefDays.join(', ')||'(ninguno)'}. En "semana_lunes" deja la fecha que ya trae (el lunes de la semana que planificas): la app comprueba que el plan se aplica a esa semana. Las fechas y fiestas que cites en los textos son las de esa semana. En "nombre" de ejercicios usa términos comunes en español (sentadilla, press de banca, remo, plancha, etc.).`;
 }
 
 function saveBaseline(){
@@ -4336,6 +4392,18 @@ function validateExercise(e,i,issues,dia){
     if(falta.length)issues.warns.push(`${tag} (${dia.dia}): ese día solo tienes ${equipLabels(eq)} y el ejercicio pide ${falta.join(', ')}.`);
   }
   if(/dominada/.test(nm)&&!eq.includes('dominadas')&&!eq.includes('gimnasio'))issues.warns.push(`${tag}: no tienes barra de dominadas configurada.`);
+  // v98: el nombre no puede citar un material que no hay (en los días normales; los días con
+  // cambios ya lo comprueban arriba contra su material)
+  if(!dia&&!eq.includes('gimnasio')){
+    const n0=_norm(e.nombre);
+    const cita=[];
+    if(/mancuerna/.test(n0)&&!eq.includes('mancuernas'))cita.push('mancuerna');
+    if(/\bbanda|goma elastica/.test(n0)&&!eq.includes('bandas'))cita.push('banda');
+    if(cita.length)issues.warns.push(`${tag}: el nombre dice ${cita.join(' y ')}, pero no la tienes en tu material. Pide que lo renombre con el material real.`);
+  }
+  // v98: mobiliario que no está marcado (silla, sofá, banco…)
+  {const m=_mueblesEn([e.nombre,e.peso,e.descripcion].join(' '));
+   if(m&&!hayMuebles(new Set(eq)))issues.warns.push(`${tag}: usa ${m}, y no tienes marcado mobiliario (Perfil → Material → «Silla, banco o escalón»).`);}
   // v93: ACSM 2026, al menos dos series por ejercicio
   if(!isBlock(e)&&+e.series===1&&!/calentamiento|movilidad|estiramiento|carrera|caminata|paseo/.test(nm))
     issues.warns.push(`${tag}: una sola serie. El ACSM 2026 aconseja al menos dos series por ejercicio.`);
@@ -4353,6 +4421,9 @@ function validateExercise(e,i,issues,dia){
      &&!/por mancuerna|cada mano|en total|por lado|cada pierna|cada lado|por pierna|por brazo|incluida la barra|una sola|goblet/i.test(String(e.peso)))
     issues.warns.push(`${tag}: la carga "${e.peso}" es ambigua (no dice si es por mancuerna, en cada mano o en total).`);
 }
+/* v98: objetos que el plan puede dar por hechos sin que estén en el material */
+const MUEBLES_RE=/\b(silla|sillas|sofa|banco|cama|mesa|escalon|escalera|cajon|taburete)\b/;
+function _mueblesEn(txt){const m=_norm(txt).match(MUEBLES_RE);return m?m[1].replace('sofa','sofá').replace('escalon','escalón').replace('cajon','cajón'):null;}
 function validatePlan(plan){
   const issues={errors:[],warns:[]};
   const ses=plan&&plan.sesiones_ia;
@@ -4363,6 +4434,20 @@ function validatePlan(plan){
     else{const _k=keyDeCodigo(s.dia_codigo);const _o=_k?excDia(_k):null;
       s.ejercicios.forEach((e,i)=>validateExercise(e,i,issues,_o&&_o.equipos?{equipos:_o.equipos,dia:DAY_NAMES[DAYS.indexOf(s.dia_codigo)]}:null));}
   });
+  // v98: cada sesión, también calentamiento y vuelta a la calma, con el mobiliario del día
+  ses.forEach(s=>{const _k=keyDeCodigo(s.dia_codigo);const _o=_k?excDia(_k):null;
+    const eqD=new Set((_o&&_o.equipos)||S.profile.equipos||['ninguno']);
+    const m=_mueblesEn([s.meta,s.calentamiento,s.vuelta_calma].join(' '));
+    if(m&&!hayMuebles(eqD))issues.warns.push(`"${s.titulo||s.dia_codigo}": el calentamiento, la vuelta a la calma o la meta usan ${m}, y no tienes marcado mobiliario.`);});
+  // v98: el plan es para una semana concreta; pegarlo en otra arrastra fechas y fiestas equivocadas
+  {const lun=fmt(weekDates(S.currentWeek)[0]);
+   if(plan.semana_lunes&&/^\d{4}-\d{2}-\d{2}$/.test(String(plan.semana_lunes).trim())&&String(plan.semana_lunes).trim()!==lun)
+     issues.warns.push(`Este plan es para la semana del ${String(plan.semana_lunes).trim()} y lo vas a aplicar a la del ${lun}. Si no es lo que querías, vuelve atrás y elige la semana correcta, o genera el plan de esta semana.`);}
+  // v98: cardio en una semana sin días de cardio
+  {const dc=(S.freeDays||[]).concat(S.briefDays||[]).filter(c=>{const k=keyDeCodigo(c);return !(k&&sinSesionDia(k));});
+   const rc=String(plan.recomendacion_cardio||'').trim();
+   if(!dc.length&&rc&&!/^opcional/i.test(rc)&&/carrera|correr|rodaje|trote|series de|z2|zona 2|bici|nadar|natacion|nataci[óo]n/i.test(_norm(rc)))
+     issues.warns.push('El plan pauta cardio, pero tu semana no tiene días de cardio: los días sin sesión son de descanso. Si quieres cardio, márcalo en Perfil → Días (libre) o pide que lo deje como opcional.');}
   if(plan.nutricion&&(!plan.nutricion.calorias_diarias||!Array.isArray(plan.nutricion.menu_dia)))issues.warns.push('La "nutricion" no sigue el esquema completo (calorias_diarias, proteina_g, agua_litros, menu_dia); se aplicará lo que haya.');
   coachingChecks(ses,issues,plan); // v80 · v88: recibe el plan para saber si empieza bloque
   return issues;
@@ -4405,7 +4490,7 @@ function coachingChecks(ses,issues,plan){
   if(estrechos.length)
     issues.warns.push(`Rangos de repeticiones estrechos en ${estrechos.length} ejercicio(s) con carga: ${estrechos.slice(0,5).join(', ')}${estrechos.length>5?'…':''}. Con menos de 4 repeticiones de ancho un escalón de mancuerna no cabe en el rango; pide rangos como 6-10 u 8-12.`);
   if(altos.length)
-    issues.warns.push(`Rangos que pasan del tope (15 en multiarticulares, 20 en monoarticulares) en ${altos.length} ejercicio(s): ${altos.slice(0,5).join(', ')}${altos.length>5?'…':''}. Por encima, el RIR se estima peor y el salto de carga se vuelve impredecible: usa la subida escalonada ("escalon").`);
+    issues.warns.push(`Rangos que pasan del tope (${cargaLigera()?'25 en multiarticulares, 30 en monoarticulares, con material ligero':'15 en multiarticulares, 20 en monoarticulares'}) en ${altos.length} ejercicio(s): ${altos.slice(0,5).join(', ')}${altos.length>5?'…':''}. Por encima, el RIR se estima peor y el salto de carga se vuelve impredecible: usa la subida escalonada ("escalon").`);
   _checkVolumenSemana(ses,issues,plan); // v93
   _checkDeficit(plan,issues);           // v93
   const rot=rotacionEntre(nuevos,nombresSemana(S.currentWeek-1));
@@ -4532,6 +4617,8 @@ function previewBridge(){
       <ul style="margin:4px 0 0;padding-left:18px;font-size:calc(12px*var(--fs));color:var(--text2)">${exs}</ul></div>`;
   }).join('');
   const nutri=plan.nutricion?`<div style="margin-top:6px;font-size:calc(12px*var(--fs));color:var(--text2)">🍎 Nutrición: ${esc(plan.nutricion.calorias_diarias||plan.nutricion.kcal||'?')} kcal · ${esc(plan.nutricion.proteina_g||'?')} g proteína${Array.isArray(plan.nutricion.menu_dia)?' · menú de '+plan.nutricion.menu_dia.length+' comidas':''}</div>`:'';
+  const _lst=(t,a)=>Array.isArray(a)&&a.filter(Boolean).length?`<div style="margin-top:8px;font-size:calc(12px*var(--fs));color:var(--text2)"><b>${t}</b><ul class="ul-tight">${a.filter(Boolean).slice(0,8).map(x=>`<li>${esc(cleanStr(x,400))}</li>`).join('')}</ul></div>`:'';
+  const preg=_lst('❓ Tu entrenador pregunta (contesta en las instrucciones de la próxima semana):',plan.preguntas)+_lst('💡 Sugerencias opcionales:',plan.sugerencias); // v98
   const meso=(plan.mesociclo&&plan.mesociclo.enfoque)?`<div style="margin-top:4px;font-size:calc(12px*var(--fs));color:var(--text2)">🗓️ Fase: ${esc(plan.mesociclo.enfoque)}</div>`:'';
   const errBox=issues.errors.length?`<div style="background:rgba(255,69,58,.12);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:calc(12px*var(--fs))"><b>✕ Corrige antes de aplicar:</b><ul class="ul-tight">${issues.errors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <button class="btn btn-xs mt-8" onclick="copyFixMsg()">📋 Copiar petición de corrección para Claude</button></div>`:'';
@@ -4541,7 +4628,7 @@ function previewBridge(){
     <div style="font-weight:700;margin-bottom:10px">Revisa el plan antes de aplicarlo</div>
     ${errBox}${warnBox}
     <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch">
-      ${rows||'<i>Sin sesiones</i>'}${nutri}${meso}</div>
+      ${rows||'<i>Sin sesiones</i>'}${nutri}${meso}${preg}</div>
     ${issues.errors.length?'':'<button class="btn btn-primary btn-block" onclick="confirmBridge()">✓ Aplicar plan</button>'}
     <button class="btn btn-block mt-8" onclick="openBridge(S.bridgeMode||'adapt')">‹ Volver</button>`;
 }
@@ -4618,7 +4705,14 @@ function applyBridgePlan(plan){
   }
   // v84: 300 caracteres no daban para zonas + rangos de pulsaciones + minutos semanales + cómo
   // llegar al mínimo de salud, que es lo que se le pide desde la v80
-  if(plan.recomendacion_cardio)insightParts.push('🏃 Cardio recomendado: '+cleanMulti(plan.recomendacion_cardio,3000)); // v91: 1200 cortaba
+  // v98: sin días de cardio en la semana, el cardio solo puede ser una sugerencia
+  const _hayCardio=(S.freeDays||[]).length+(S.briefDays||[]).length>0;
+  if(plan.recomendacion_cardio)insightParts.push((_hayCardio?'🏃 Cardio recomendado: ':'🏃 Cardio (opcional; tu semana no tiene días de cardio): ')+cleanMulti(plan.recomendacion_cardio,3000)); // v91: 1200 cortaba
+  const _pr=(Array.isArray(plan.preguntas)?plan.preguntas:[]).map(x=>cleanStr(x,400)).filter(Boolean).slice(0,8);
+  const _su=(Array.isArray(plan.sugerencias)?plan.sugerencias:[]).map(x=>cleanStr(x,400)).filter(Boolean).slice(0,8);
+  if(_pr.length)insightParts.push('❓ Preguntas de tu entrenador (contéstalas en las instrucciones de la próxima semana):\n- '+_pr.join('\n- '));
+  if(_su.length)insightParts.push('💡 Sugerencias opcionales:\n- '+_su.join('\n- '));
+  S.coachPreguntas={semana:fmt(dates[0]),fecha:todayKey(),preguntas:_pr,sugerencias:_su}; // v98
   if(insightParts.length)S.insight=insightParts.join('\n\n');
   logCoachDecision(plan,weekKeyOf(fmt(dates[0]))); // v75: continuidad de criterio entre semanas
   save();closeSheet('bridge-bg');renderCal();renderNutri();renderProg();tab('cal');
@@ -7215,7 +7309,7 @@ function renderDayChips(){
 function toggleArr(arr,v){const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);}
 
 const OBJ_LIST=[['fuerza','Fuerza'],['musculo','Ganar músculo'],['grasa','Perder grasa'],['resistencia','Resistencia'],['tonificar','Tonificar'],['bienestar','Bienestar']];
-const EQUIP_LIST=[['ninguno','Sin equipo'],['mancuernas','Mancuernas'],['bandas','Bandas elásticas'],['dominadas','Barra de dominadas'],['barra','Barra + discos'],['kettlebell','Kettlebell'],['gimnasio','Gimnasio completo']];
+const EQUIP_LIST=[['ninguno','Sin equipo'],['muebles','Silla, banco o escalón'],['mancuernas','Mancuernas'],['bandas','Bandas elásticas'],['dominadas','Barra de dominadas'],['barra','Barra + discos'],['kettlebell','Kettlebell'],['gimnasio','Gimnasio completo']];
 function renderLimitChips(){
   const c=document.getElementById('limit-chips');if(!c)return;
   c.innerHTML='';
@@ -8095,7 +8189,7 @@ function revLeerClaude(){
 // Variante del mismo grupo muscular que no carga ninguna de las zonas y se puede hacer con eqSet
 function _revAltSinZona(ex,eqSet,zonas,usados){
   const grp=grupoDe(ex);const pat=ex.p||patFromName(ex.nombre);
-  const ok=e=>e.n!==ex.nombre&&!usados.has(e.n)&&(e.eq.includes('ninguno')||e.eq.some(t=>eqSet.has(t)))
+  const ok=e=>e.n!==ex.nombre&&!usados.has(e.n)&&(e.eq.includes('ninguno')||e.eq.some(t=>eqSet.has(t)))&&_muebleOk(e,eqSet)
     &&!(e.anc&&!S.bandAnchor)&&!_zonasQueCarga({nombre:e.n},zonas).length;
   const c=EXDB.filter(e=>ok(e)&&muscleGroup(e.m||e.n)===grp);
   const c2=c.length?c:EXDB.filter(e=>ok(e)&&e.p===pat&&muscleGroup(e.m||e.n)===grp);

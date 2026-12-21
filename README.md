@@ -12,6 +12,8 @@ de copiar y pegar con Claude.
 - **Planificar la semana** (Progreso → Planificar la semana): eliges la semana, marcas los días que
   serán distintos (menos tiempo, otro material, sin sesión), añades instrucciones y generas el plan con
   Claude o con el motor sin conexión. La semana tipo (días, minutos, material) se define en Perfil.
+  El entrenador usa solo el material marcado (silla o banco incluidos), no pone nada en los días de
+  descanso y, si otro material ayudaría, lo pregunta; las preguntas se contestan en las instrucciones.
 - **Sesión guiada**: reproductor con figura animada de cada ejercicio, técnica, errores comunes,
   descansos y cronómetros, incluidos bloques AMRAP, EMOM y circuitos.
 - **Registro serie a serie**: carga (kg o banda), repeticiones y repeticiones en reserva (RIR), técnica
@@ -115,4 +117,4 @@ Para publicar desde cero: en el repositorio, **Settings → Pages → Deploy fro
 (root)**. GitHub Pages da HTTPS, que la PWA necesita.
 
 ## Changelog
-Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v97**.
+Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v98**.
