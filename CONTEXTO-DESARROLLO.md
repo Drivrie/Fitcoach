@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v105** · Última revisión: diciembre 2026
+**Versión actual: v106** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -229,7 +229,7 @@ v105 añade `entrenos` `{"AAAA-MM-DDTHH:MM":{min,tipo,km,kcal,hr}}` (60 días), 
 ejercicio registrado `tecFallo` `[códigos]`.
 v104 añade `atalaya.relojAt` (ISO del último envío del Atajo). v102 añade `atalaya.auto` y `atalaya.motivo`, y `auto` y `url` en `peticion`.
 v101 añade `atalaya` `{url,key,lastAt,have,error}`, `peticion` `{weekStart,at}|null`, `planRecibido`
-`{weekStart,savedAt,plan}|null`, `reloj` `{fecha:{hrv,restingHR,sleepH,vo2max,weight,bodyFat}}`, `avisosOff`
+`{weekStart,savedAt,plan}|null`, `reloj` `{fecha:{hrv,restingHR,sleepH,vo2max,weight,bodyFat,steps,activeKcal}}`, `avisosOff`
 `{idAviso:fecha}` y `verificado:true` en registros de cardio confirmados por el usuario.
 
 

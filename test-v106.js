@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v105
-   Uso: node test-v105.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v106
+   Uso: node test-v106.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v105 M: versión en el pie',/FitCoach IA · versión 105</.test(HTML));
+    t('v88→v106 M: versión en el pie',/FitCoach IA · versión 106</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v105 M: la caché del service worker cambia de nombre',/fitcoach-v105/.test(fs.readFileSync(sw,'utf8')));
+      t('v106 M: la caché del service worker cambia de nombre',/fitcoach-v106/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2805,6 +2805,21 @@ async function seccion41(){
     t('v105 N: Perfil plegado dice lo que contiene',w.document.querySelectorAll('#s-prof details.plg').length===7&&/kg · .* cm · .* años/.test(doc(w,'pv-datos').textContent)&&/Fuerza/.test(doc(w,'pv-dias').textContent)&&/min · /.test(doc(w,'pv-conf').textContent),doc(w,'pv-datos').textContent);
     const v=boot(null);v.tab('prof');t('v105 N: sin datos, Perfil abre por lo que falta',v.document.querySelector('[data-pv="datos"]').open);
     t('v105 N: los avisos van plegados y debajo del día',/id="day-panel"[\s\S]*id="avisos"/.test(HTML));
+  }
+  // O. v106 · pasos y energía activa, y qué llega solo
+  if(!boot(null).llegaTxt)t('v106: módulo presente',false);
+  else{
+    const w=boot(estadoRevision(),{ahora:AHORA});
+    w.mezclarReloj([{day:'2026-12-07',steps:9000,activeKcal:500},{day:'2026-12-08',steps:11000,activeKcal:600},{day:'2026-12-09',hrv:50},{day:'2026-12-06',steps:999999}]);
+    t('v106 O: la media de la semana va a los marcadores',w.S.health.avgSteps===10000&&w.S.health.avgActiveKcal===550&&w.S.healthLog.slice(-1)[0].avgSteps===10000,JSON.stringify(w.S.health));
+    t('v106 O: descarta pasos imposibles',!(w.S.reloj['2026-12-06']||{}).steps);
+    const p=w.buildPrompt('adapt');
+    t('v106 O: el entrenador recibe el dato diario y la media',/2026-12-08: 11000 pasos, 600 kcal activas/.test(p)&&/media 10000 pasos\/día/.test(p));
+    t('v106 O: dice qué llega y qué falta',/Llega solo: HRV, pasos, energía activa\. <b>No llega: pulso en reposo, sueño, VO₂máx, peso, % de grasa/.test(w.llegaTxt()),w.llegaTxt());
+    w.mezclarReloj([{day:'2026-12-09',hrv:50,restingHR:50,sleepH:7,vo2max:40,weight:65,bodyFat:18}]);
+    t('v106 O: con todo, ya no hay que importar',/No hace falta importar/.test(w.llegaTxt()));
+    w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:false};w.renderAtalaya();
+    t('v106 O: se ve en Ajustes',/Llega solo/.test(doc(w,'ata-body').textContent));
   }
   // E. reloj
   {

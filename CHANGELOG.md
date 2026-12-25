@@ -8,6 +8,21 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v106 · Los datos de Salud llegan solos
+
+**Por qué.** Cada semana se apuntaban a mano en «Apple Health» las medias de Salud. Con Atalaya ya llegaban casi todas;
+faltaban pasos y energía activa.
+
+- El Atajo diario puede mandar pasos y energía activa de los últimos 7 días, agrupados por día. Solo cuentan los días
+  completos. Van en el mensaje a Claude y su media semanal sustituye a la que se escribía a mano.
+- Ajustes → Atalaya dice qué datos llegan solos y cuáles faltan. La cintura se sigue midiendo a mano.
+- La importación y el formulario manual siguen como alternativa.
+
+**Comprobado.** 974 OK en las cinco zonas.
+
+**Pendiente en el iPhone**
+- Que «Agrupar por: día» sume iPhone y reloj sin contar dos veces: comparar un día con la app Salud.
+
 ## v105 · Guiar mejor, auditar cada bloque y entrenos del reloj
 
 **Por qué.** La auditoría de la v100 decía que la app planifica bien pero vigila y audita poco: 40 de 84 técnicas
