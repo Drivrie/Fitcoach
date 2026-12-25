@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v108
-   Uso: node test-v108.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v109
+   Uso: node test-v109.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v108 M: versión en el pie',/FitCoach IA · versión 108</.test(HTML));
+    t('v88→v109 M: versión en el pie',/FitCoach IA · versión 109</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v108 M: la caché del service worker cambia de nombre',/fitcoach-v108/.test(fs.readFileSync(sw,'utf8')));
+      t('v109 M: la caché del service worker cambia de nombre',/fitcoach-v109/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2868,6 +2868,38 @@ async function seccion41(){
     w.saveLog();
     t('v108 Q: queda enlazado y no se vuelve a ofrecer',w.S.history.some(h=>h.entreno===k+'T08:40')&&!w.entrenosSinRegistrar().includes(k+'T08:40'));
     w.S.atalaya.key='';w.openLog(k);t('v108 Q: sin Atalaya no hay botón',!doc(w,'l-reloj'));
+  }
+  // R. v109 · marcadores: de dónde sale cada uno, y sin mezclar meses con semanas
+  if(!boot(null).serieMarcador)t('v109: módulo presente',false);
+  else{
+    const e=estadoRevision();e.healthLog=['2026-11-08','2026-11-15','2026-11-22','2026-11-29','2026-12-06'].map((date,i)=>({date,restingHR:48+i%2,hrv:44,vo2max:40-i/2,avgSteps:16000-i*400,avgSleepH:7}));
+    e.health={restingHR:49,hrv:44,vo2max:38,avgSteps:14400,avgActiveKcal:755,avgSleepH:7,date:'2026-12-06',manual:true};e.lastHealthImport='2026-11-01';
+    const w=boot(e,{ahora:AHORA}),tx=id=>doc(w,id).textContent;
+    t('v109 R: sin Atajo sigue pidiendo las medias',/no actualizas tus medias/.test(tx('h-reminder'))&&doc(w,'h-manual').open&&tx('h-auto')==='');
+    const antes=w.buildPrompt('adapt');
+    t('v109 R: sin Atajo el mensaje no cambia',/introducidos a mano por mí/.test(antes)&&/HRV: .*VALOR IDÉNTICO en los 5/.test(antes)&&!/\[reloj/.test(antes));
+    w.mezclarReloj([{day:'2026-12-07',steps:7000,activeKcal:500},{day:'2026-12-08',steps:6000,activeKcal:600},{day:'2026-12-09',hrv:48,restingHR:52,sleepH:6.5,vo2max:37.7}]);
+    w.renderHealth();
+    t('v109 R: con Atajo dice que no hay que importar',/Ya no hace falta importar/.test(tx('h-auto'))&&tx('h-reminder')===''&&/Última vez a mano o por archivo/.test(tx('h-lastimport'))&&!doc(w,'h-manual').open);
+    const m=()=>doc(w,'health-markers').querySelector('.hm-grid').textContent;
+    t('v109 R: cada marcador dice su origen',/Pasos\/día⌚ media de 2 días/.test(m())&&/HRV \(SDNN\)⌚ media de 1 día/.test(m()),m());
+    t('v109 R: no inventa una caída de pasos',/6\.?500Pasos/.test(m())&&w._anterior('avgSteps')===null&&w._anterior('hrv')===null);
+    t('v109 R: el VO₂máx sí se compara con el anterior',w._anterior('vo2max')===38);
+    const pr=w.buildPrompt('adapt');
+    t('v109 R: Claude recibe origen y días',/media 6500 pasos\/día \[reloj: media de 2 días de la semana del 2026-12-07\]/.test(pr)&&/sueño medio 6\.5 h\/noche \[reloj: media de 1 día/.test(pr));
+    t('v109 R: Claude recibe las dos series separadas',/Pasos\/día: medias SEMANALES del reloj: 2026-12-09 6500 \| antes, medias MENSUALES a mano: .*2026-12-06 14400/.test(pr)&&/NO son comparables/.test(pr)&&!/introducidos a mano por mí/.test(pr));
+    t('v109 R: el valor arrastrado sigue señalado',/HRV: medias SEMANALES del reloj: 2026-12-09 48 ms \| antes: 44 ms idéntico en 5 registros/.test(pr));
+    w.S.health.org=undefined;w.mezclarReloj([{day:'2026-12-09',hrv:48,restingHR:52,sleepH:6.5}]);
+    t('v109 R: los datos ya guardados se etiquetan al sincronizar',w.S.health.org.hrv==='reloj');
+    doc(w,'nq-grasa').value='18,5';w.guardarPesoRapido();
+    t('v109 R: la grasa a mano queda como apuntada a mano',!w.S.health.org.bodyFat&&/% grasa✏️ 9\/12/.test(m())&&/% grasa 18\.5% \[a mano, 2026-12-09\]/.test(w.buildPrompt('adapt')),m());
+    w.renderMarkerCharts();t('v109 R: la gráfica avisa del cambio de fuente',/6500 es la media de esta semana en el reloj/.test(tx('marker-charts')));
+    // segunda semana: ya hay con qué comparar
+    const w2=boot(w.S,{ahora:'2026-12-16T10:00:00'});
+    w2.mezclarReloj([{day:'2026-12-14',steps:8000},{day:'2026-12-15',steps:9000}]);w2.renderHealth();w2.renderMarkerCharts();
+    t('v109 R: la segunda semana se compara con la primera',w2._anterior('avgSteps')===6500&&/8500 ?▲2000|8\.500 ▲2000/.test(doc(w2,'health-markers').textContent),doc(w2,'health-markers').textContent.slice(0,400));
+    const w3=boot(w.S,{ahora:'2026-12-30T10:00:00'});
+    t('v109 R: si el Atajo deja de llegar, vuelve la vía manual',!w3.saludAuto()&&doc(w3,'h-manual').open&&doc(w3,'h-auto').textContent==='');
   }
   // E. reloj
   {

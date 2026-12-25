@@ -638,14 +638,14 @@ details.plg[open]>summary{margin-bottom:0}
     </details>
     <div class="card">
       <div class="card-t">🍎 Apple Health</div>
+      <div id="h-auto"></div>
+      <details id="h-manual"><summary style="cursor:pointer;font-size:calc(13px*var(--fs));color:var(--accent)">Importar o apuntar a mano</summary><div class="mt-10"></div>
       <div onclick="document.getElementById('hf').click()" style="border:1px dashed var(--border);border-radius:11px;padding:14px;text-align:center;cursor:pointer">
         <div style="font-size:24px;margin-bottom:4px">⬆️</div>
         <div style="font-size:calc(13px*var(--fs));color:var(--text2)">Importar datos de Salud</div>
         <div style="font-size:calc(11px*var(--fs));color:var(--text3);margin-top:2px">export.xml o JSON (últimos 30 días)</div>
       </div>
       <input type="file" id="hf" accept=".xml,.zip,.json,application/json" style="display:none" onchange="parseHealth(event)">
-      <div id="h-status" style="margin-top:7px;font-size:calc(12px*var(--fs));color:var(--text2)"></div>
-      <div id="h-lastimport" style="margin-top:5px;font-size:calc(12px*var(--fs))"></div>
       <details class="mt-10">
         <summary style="cursor:pointer;font-size:calc(13px*var(--fs));color:var(--accent)">Formatos admitidos (XML o JSON)</summary>
         <p class="note my-8">El export.xml nativo de Salud contiene años de datos y puede ser enorme o fallar. Como alternativa más ligera puedes subir un <b>JSON de los últimos 30 días</b>:<br>
@@ -686,12 +686,16 @@ details.plg[open]>summary{margin-bottom:0}
         </div>
         <button class="btn btn-primary btn-block" onclick="saveManualHealth()">💾 Guardar marcadores</button>
       </details>
+      </details>
+      <div id="h-status" style="margin-top:7px;font-size:calc(12px*var(--fs));color:var(--text2)"></div>
+      <div id="h-lastimport" style="margin-top:5px;font-size:calc(12px*var(--fs))"></div>
     </div>
     <div class="card" id="health-markers" style="display:none">
-      <div class="card-t">❤️ Marcadores de estado (medias mensuales)</div>
+      <div class="card-t">❤️ Marcadores de estado</div>
+      <div id="h-origen"></div>
       <div class="hm-grid stat-grid" style="grid-template-columns:1fr 1fr 1fr"></div>
       <div id="h-reminder"></div>
-      <p class="note mt-10">Claude usa estos marcadores para valorar tu recuperación y ajustar el plan (p. ej. HRV baja o pulso en reposo alto → semana más suave). Las flechas muestran la tendencia frente a tu actualización anterior. Orientativo, no diagnóstico médico.</p>
+      <p class="note mt-10">Claude usa estos marcadores para valorar tu recuperación y ajustar el plan (p. ej. HRV baja o pulso en reposo alto → semana más suave). Las flechas comparan con el registro anterior del mismo tipo: semana del reloj con semana del reloj, y dato a mano con dato a mano. Orientativo, no diagnóstico médico.</p>
     </div>
     <div class="card">
       <div class="card-t">🔠 Tamaño de texto</div>
@@ -737,7 +741,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 108</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 109</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -2054,7 +2058,7 @@ function sundayRitualHtml(dates,todayKey){
   const pendientes=dates.filter(k=>(S.schedule[k]||[]).some(s=>!s.done&&!s.skipped)).length;
   // ¿toca también actualizar marcadores? (≥30 días)
   const dImp=S.lastHealthImport?daysSince(S.lastHealthImport):null;
-  const markersDue=(dImp==null)||dImp>=30;
+  const markersDue=!saludAuto()&&((dImp==null)||dImp>=30); // v109: con el Atajo no hay nada que actualizar
   if(nextPlanned&&!markersDue)return '';
   const steps=[];
   if(pendientes)steps.push(`Registra o marca como no realizado lo pendiente (${pendientes} día${pendientes>1?'s':''})`);
@@ -3178,23 +3182,24 @@ function renderMarkerCharts(){
   const c=document.getElementById('marker-charts');if(!c)return;
   const log=(S.healthLog||[]);
   if(log.length<2){c.innerHTML='<p class="note">Cuando guardes tus medias mensuales al menos dos veces, aquí verás la evolución de cada marcador.</p>';return;}
-  const labels=log.map(s=>{const d=new Date(s.date+'T00:00:00');return d.toLocaleDateString('es-ES',{month:'short'});});
   const defs=[
     ['FC reposo (lpm)','restingHR',true],['HRV (ms)','hrv',false],['VO₂max','vo2max',false],
     ['Sueño (h)','avgSleepH',false],['Pasos/día','avgSteps',false],['% grasa','bodyFat',true]
   ];
   let h='';
   defs.forEach(([lab,k,goodDown])=>{
-    const vals=log.map(s=>s[k]!=null?s[k]:null);
-    if(vals.filter(v=>v!=null).length<2)return;
-    const cur=vals.filter(v=>v!=null).slice(-1)[0];
-    const nn=vals.filter(v=>v!=null);
-    const fijo=nn.length>=4&&nn.every(v=>String(v)===String(nn[0])); // v88
+    // v109: las semanas del reloj no se unen con las medias mensuales de antes
+    const sm=serieMarcador(k),pts=sm.reloj.length>=2?sm.reloj:sm.otros,uno=sm.reloj.length===1?sm.reloj[0]:null;
+    if(pts.length<2)return;
+    const nn=pts.map(x=>x[k]),labels=pts.map(x=>sm.reloj.length>=2?_fechaCorta(x.date):new Date(x.date+'T00:00:00').toLocaleDateString('es-ES',{month:'short'})),vals=nn;
+    const cur=uno?uno[k]:nn[nn.length-1];
+    const fijo=_repetida(pts,k); // v88
     h+=`<div style="margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
         <span style="font-size:calc(12px*var(--fs));color:var(--text2)">${lab}</span>
         <span style="font-size:calc(14px*var(--fs));font-weight:700">${cur}</span></div>
       ${sparkline(vals,labels,goodDown)}
+      ${uno?`<div style="font-size:calc(11px*var(--fs));color:var(--text3);margin-top:2px">⌚ ${_nSer(uno[k])} es la media de esta semana en el reloj. La línea son tus medias mensuales de antes; empezará la del reloj con la segunda semana.</div>`:''}
       ${fijo?`<div style="font-size:calc(11px*var(--fs));color:var(--warn);margin-top:2px">⚠ Mismo valor en los ${nn.length} registros: es el dato de la primera vez, arrastrado. No dice nada de tu evolución; actualízalo o ignóralo.</div>`:''}</div>`;
   });
   c.innerHTML=h||'<p class="note">Aún no hay dos meses del mismo marcador para comparar.</p>';
@@ -4160,13 +4165,17 @@ ${coherenciaObjetivosTxt()}`;
   const H=S.health;
   if(H&&Object.keys(H).length>1){
     const parts=[];
-    if(H.restingHR)parts.push(`FC en reposo ${H.restingHR} lpm`);
-    if(H.hrv)parts.push(`HRV (SDNN) ${H.hrv} ms`);
-    if(H.vo2max)parts.push(`VO2max ${H.vo2max} ml/kg/min`);
-    if(H.bodyFat)parts.push(`% grasa ${H.bodyFat}%`);
-    if(H.avgSteps)parts.push(`media ${H.avgSteps} pasos/día`);
-    if(H.avgActiveKcal)parts.push(`media ${H.avgActiveKcal} kcal activas/día`);
-    if(H.avgSleepH)parts.push(`sueño medio ${H.avgSleepH} h/noche`);
+    // v109: cada marcador, con su origen y su fecha
+    const hayReloj=Object.keys(H.org||{}).some(k=>MARC_RELOJ[k]&&H.org[k]==='reloj');
+    const org=k=>{if(!hayReloj)return '';const o=origenMarcador(k);
+      return o.reloj?(MARC_RELOJ[k]?` [reloj: media de ${o.n} ${o.n===1?'día':'días'} de la semana del ${o.lun}]`:` [Apple Salud, ${o.f}]`):o.f?` [a mano, ${o.f}]`:' [a mano o importado]';};
+    if(H.restingHR)parts.push(`FC en reposo ${H.restingHR} lpm${org('restingHR')}`);
+    if(H.hrv)parts.push(`HRV (SDNN) ${H.hrv} ms${org('hrv')}`);
+    if(H.vo2max)parts.push(`VO2max ${H.vo2max} ml/kg/min${org('vo2max')}`);
+    if(H.bodyFat)parts.push(`% grasa ${H.bodyFat}%${org('bodyFat')}`);
+    if(H.avgSteps)parts.push(`media ${H.avgSteps} pasos/día${org('avgSteps')}`);
+    if(H.avgActiveKcal)parts.push(`media ${H.avgActiveKcal} kcal activas/día${org('avgActiveKcal')}`);
+    if(H.avgSleepH)parts.push(`sueño medio ${H.avgSleepH} h/noche${org('avgSleepH')}`);
     if(parts.length){
       /* v77: antes se enviaba el último valor y la diferencia contra el mes anterior. Un salto
          aislado dice poco: lo que orienta es la TRAYECTORIA. Se manda la serie guardada (hasta 6
@@ -4176,6 +4185,12 @@ ${coherenciaObjetivosTxt()}`;
       if(log.length>=2){
         const ult=log.slice(-6);
         const serie=(lab,campo,uni)=>{
+          const sm=serieMarcador(campo);
+          if(sm.reloj.length){ // v109: dos series distintas, nunca una sola
+            const l=a=>a.slice(-6).map(x=>`${x.date} ${x[campo]}${uni||''}`).join(' → ');
+            const antes=!sm.otros.length?'':_repetida(sm.otros,campo)?` | antes: ${sm.otros[0][campo]}${uni||''} idéntico en ${sm.otros.length} registros, dato arrastrado: ignóralo`:` | antes, medias MENSUALES a mano: ${l(sm.otros)}`;
+            return `${lab}: medias SEMANALES del reloj: ${l(sm.reloj)}${antes}`;
+          }
           const pts=ult.filter(x=>x[campo]!=null);
           if(pts.length<2)return null;
           // v88: la HRV fue 44 en los 15 registros y el sueño 7 h en todos: valores arrastrados del
@@ -4187,14 +4202,14 @@ ${coherenciaObjetivosTxt()}`;
         const lineas=[serie('FC en reposo','restingHR',' lpm'),serie('HRV','hrv',' ms'),
           serie('VO2max','vo2max',''),serie('% grasa','bodyFat','%'),
           serie('Pasos/día','avgSteps',''),serie('Sueño','avgSleepH',' h')].filter(Boolean);
-        if(lineas.length)trend=`\nTRAYECTORIA (cada punto es un registro: media mensual si viene de Apple Salud, o el valor que escribí a mano ese día):\n- ${lineas.join('\n- ')}`;
+        if(lineas.length)trend=`\nTRAYECTORIA (cada punto es un registro: media mensual si viene de Apple Salud, o el valor que escribí a mano ese día${hayReloj?'. Las medias semanales del reloj y las mensuales de antes NO son comparables: la diferencia entre ellas no es un cambio mío. Compara solo dentro de cada serie':''}):\n- ${lineas.join('\n- ')}`;
       }
       // peso corporal: la serie más fina que tenemos, y la que gobierna el ajuste calórico
       const wl=(S.weightLog||[]).slice(-8);
       let pesoTxt='';
       // v88: el peso viaja en su propio bloque (PESO Y CINTURA), haya o no datos de Apple Salud
-      healthTxt=`\n\nMARCADORES DE ESTADO (${H.manual?'introducidos a mano por mí; desde la v88 solo se guarda el marcador que actualizo ese día':'medias mensuales de Apple Salud'}; valora mi recuperación y ajusta en consecuencia):\n- ${parts.join('\n- ')}${trend}${pesoTxt}
-Cómo interpretarlo: lo que informa es el CAMBIO respecto a mi propia línea de base, no el valor absoluto ni compararme con nadie. FC en reposo al alza o HRV a la baja de forma sostenida sugieren fatiga acumulada o estrés → recorta volumen o aleja del fallo esa semana. Un sueño medio por debajo de ~7 h limita la recuperación → no subas volumen. Un VO2max estable o al alza indica que la base aeróbica aguanta más acondicionamiento; si cae mientras el volumen de carrera sube, algo no cuadra. Cautela: ${H.manual?'son valores que anoto a mano de vez en cuando':'son medias MENSUALES'}, así que son una señal lenta y de trazo grueso para decidir una semana concreta; úsalas junto a lo que yo haya registrado de fatiga y esfuerzo, que es información más fresca. Menciona en el análisis cualquier tendencia que veas. No hagas diagnósticos médicos ni interpretaciones clínicas: trátalo como contexto de entrenamiento.`;
+      healthTxt=`\n\nMARCADORES DE ESTADO (${hayReloj?'cada uno con su origen y fecha; una media de pocos días es orientativa':H.manual?'introducidos a mano por mí; desde la v88 solo se guarda el marcador que actualizo ese día':'medias mensuales de Apple Salud'}; valora mi recuperación y ajusta en consecuencia):\n- ${parts.join('\n- ')}${trend}${pesoTxt}
+Cómo interpretarlo: lo que informa es el CAMBIO respecto a mi propia línea de base, no el valor absoluto ni compararme con nadie. FC en reposo al alza o HRV a la baja de forma sostenida sugieren fatiga acumulada o estrés → recorta volumen o aleja del fallo esa semana. Un sueño medio por debajo de ~7 h limita la recuperación → no subas volumen. Un VO2max estable o al alza indica que la base aeróbica aguanta más acondicionamiento; si cae mientras el volumen de carrera sube, algo no cuadra. Cautela: ${hayReloj?'las del reloj son medias de la semana y las demás, valores sueltos':H.manual?'son valores que anoto a mano de vez en cuando':'son medias MENSUALES'}, así que son una señal lenta y de trazo grueso para decidir una semana concreta; úsalas junto a lo que yo haya registrado de fatiga y esfuerzo, que es información más fresca. Menciona en el análisis cualquier tendencia que veas. No hagas diagnósticos médicos ni interpretaciones clínicas: trátalo como contexto de entrenamiento.`;
     }
   }
   healthTxt+=relojTxt()+seguimientoTxt(); // v101 · v105
@@ -5603,6 +5618,7 @@ function parseHealth(e){
 }
 
 function logHealthSnapshot(h,campos){
+  if(h.org){h.org=Object.assign({},h.org);if(campos)campos.forEach(k=>{delete h.org[k];});else h.org={};} // v109
   if(!S.healthLog)S.healthLog=[];
   const today=h.date||todayKey();
   const snap={date:today,restingHR:h.restingHR,hrv:h.hrv,vo2max:h.vo2max,bodyFat:h.bodyFat,avgSteps:h.avgSteps,avgActiveKcal:h.avgActiveKcal,avgSleepH:h.avgSleepH};
@@ -5641,6 +5657,28 @@ function prefillManualHealth(){
     if(v!=null)el.value=v;};
   set('m-rhr',h.restingHR);set('m-hrv',h.hrv);set('m-vo2',h.vo2max);set('m-bf',h.bodyFat);set('m-steps',h.avgSteps);set('m-akcal',h.avgActiveKcal);set('m-sleep',h.avgSleepH);
 }
+/* v109 · Lo que se apuntaba a mano eran medias del mes; lo que llega del reloj son medias de la semana.
+   Compararlas entre sí inventa una caída (14.433 pasos del mes frente a unos 7.000 de la semana). */
+const MARC_RELOJ={restingHR:'restingHR',hrv:'hrv',avgSleepH:'sleepH',avgSteps:'steps',avgActiveKcal:'activeKcal'};
+function saludAuto(){return Object.keys(S.reloj||{}).some(f=>{const d=daysSince(f),x=S.reloj[f];return d>=0&&d<=7&&(x.hrv||x.restingHR||x.sleepH||x.steps||x.activeKcal);});}
+function _delReloj(k){return !!(S.health&&S.health.org&&S.health.org[k]==='reloj');}
+// Los puntos de un marcador, separados: medias semanales del reloj y todo lo demás
+function serieMarcador(k){
+  const l=(S.healthLog||[]).filter(x=>x[k]!=null);
+  if(!MARC_RELOJ[k])return {reloj:[],otros:l};
+  return {reloj:l.filter(x=>x.reloj),otros:l.filter(x=>!x.reloj)};
+}
+function _repetida(l,k){return l.length>=4&&l.every(x=>String(x[k])===String(l[0][k]));}
+function origenMarcador(k){
+  const f=((S.health||{}).upd||{})[k]||'';
+  if(!_delReloj(k))return {reloj:false,f,n:0};
+  const lun=f?weekKeyOf(f):'',c=MARC_RELOJ[k];
+  return {reloj:true,f,lun,n:c?Object.keys(S.reloj||{}).filter(d=>weekKeyOf(d)===lun&&S.reloj[d][c]>0).length:0};
+}
+function _anterior(k){
+  const s=serieMarcador(k),l=MARC_RELOJ[k]&&_delReloj(k)?s.reloj:s.otros;
+  return l.length>=2?l[l.length-2][k]:null;
+}
 function trendArrow(cur,prev,goodDown){
   if(prev==null||cur==null||prev===cur)return '';
   const up=cur>prev;const good=goodDown?!up:up;
@@ -5653,29 +5691,38 @@ function renderHealth(){
   const h=S.health;
   if(!h||Object.keys(h).length<=1){card.style.display='none';return;}
   card.style.display='block';
-  // snapshot anterior para tendencia (penúltimo distinto del actual)
-  const log=S.healthLog||[];const prev=log.length>=2?log[log.length-2]:null;
   // FC reposo y % grasa: bajar es bueno; HRV y VO2max: subir es bueno; pasos/kcal: subir es bueno
-  const items=[];
-  if(h.restingHR)items.push(['FC reposo',h.restingHR+' lpm',trendArrow(h.restingHR,prev&&prev.restingHR,true)]);
-  if(h.hrv)items.push(['HRV (SDNN)',h.hrv+' ms',trendArrow(h.hrv,prev&&prev.hrv,false)]);
-  if(h.vo2max)items.push(['VO₂max',h.vo2max,trendArrow(h.vo2max,prev&&prev.vo2max,false)]);
-  if(h.bodyFat)items.push(['% grasa',h.bodyFat+'%',trendArrow(h.bodyFat,prev&&prev.bodyFat,true)]);
-  if(h.avgSteps)items.push(['Pasos/día',h.avgSteps.toLocaleString('es-ES'),trendArrow(h.avgSteps,prev&&prev.avgSteps,false)]);
-  if(h.avgActiveKcal)items.push(['kcal activas/día',h.avgActiveKcal,trendArrow(h.avgActiveKcal,prev&&prev.avgActiveKcal,false)]);
-  if(h.avgSleepH)items.push(['Sueño/noche',h.avgSleepH+' h',trendArrow(h.avgSleepH,prev&&prev.avgSleepH,false)]);
-  card.querySelector('.hm-grid').innerHTML=items.map(([k,v,t])=>`<div class="stat"><div class="stat-v" style="font-size:calc(16px*var(--fs))">${v}${t||''}</div><div class="stat-l">${k}</div></div>`).join('');
+  const items=[],pon=(k,lab,txt,baja)=>{if(!h[k])return;const o=origenMarcador(k);
+    items.push([lab,txt,trendArrow(h[k],_anterior(k),baja),o.reloj?`⌚ ${o.n?`media de ${o.n} ${o.n===1?'día':'días'}`:_fechaCorta(o.f)}`:o.f?`✏️ ${_fechaCorta(o.f)}`:'']);};
+  pon('restingHR','FC reposo',h.restingHR+' lpm',true);
+  pon('hrv','HRV (SDNN)',h.hrv+' ms',false);
+  pon('vo2max','VO₂max',h.vo2max,false);
+  pon('bodyFat','% grasa',h.bodyFat+'%',true);
+  pon('avgSteps','Pasos/día',(h.avgSteps||0).toLocaleString('es-ES'),false);
+  pon('avgActiveKcal','kcal activas/día',h.avgActiveKcal,false);
+  pon('avgSleepH','Sueño/noche',h.avgSleepH+' h',false);
+  card.querySelector('.hm-grid').innerHTML=items.map(([k,v,t,o])=>`<div class="stat"><div class="stat-v" style="font-size:calc(16px*var(--fs))">${v}${t||''}</div><div class="stat-l">${k}</div>${o?`<div class="stat-l">${esc(o)}</div>`:''}</div>`).join('');
+  updateImportInfo();
   // recordatorio mensual
   const rem=document.getElementById('h-reminder');
   if(rem){
     const dd=S.lastHealthImport?daysSince(S.lastHealthImport):null;
     const days=(dd==null)?999:dd;
-    if(days>=30)rem.innerHTML=`<div style="background:rgba(245,158,11,.12);border-radius:9px;padding:9px 11px;margin-top:10px;font-size:calc(12px*var(--fs));color:var(--warn)">🔔 Hace ${days} días que no actualizas tus medias mensuales. Abre Salud, lee las medias del mes y actualízalas para seguir la tendencia.</div>`;
+    if(!saludAuto()&&days>=30)rem.innerHTML=`<div style="background:rgba(245,158,11,.12);border-radius:9px;padding:9px 11px;margin-top:10px;font-size:calc(12px*var(--fs));color:var(--warn)">🔔 Hace ${days} días que no actualizas tus medias mensuales. Abre Salud, lee las medias del mes y actualízalas para seguir la tendencia.</div>`;
     else rem.innerHTML='';
   }
 }
 
+// v109 · Dice de dónde salen los marcadores y si queda algo que hacer a mano
+function pintarSaludAuto(){
+  const a=document.getElementById('h-auto'),o=document.getElementById('h-origen'),auto=saludAuto();
+  if(a)a.innerHTML=auto?`<p class="note mb-9">✓ <b>Ya no hace falta importar nada cada domingo.</b> El Atajo lo manda a Atalaya y de ahí llega aquí.</p>${llegaTxt()}`:'';
+  if(o)o.innerHTML=auto?`<p class="note mb-9">⌚ Medido por tu reloj, media de la semana${S.atalaya&&S.atalaya.relojAt?`. Último envío: ${esc(new Date(S.atalaya.relojAt).toLocaleString('es-ES',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}`:''}. ✏️ Apuntado a mano. Todo entra en el mensaje a Claude al generar la semana.</p>`:'';
+}
 function updateImportInfo(){
+  pintarSaludAuto();
+  const man=document.getElementById('h-manual'),au=saludAuto()?'1':'0';
+  if(man&&man.dataset.auto!==au){man.dataset.auto=au;man.open=au==='0';} // solo al cambiar: no pliega lo que tú abras
   const el=document.getElementById('h-lastimport');if(!el)return;
   if(!S.lastHealthImport){el.textContent='';return;}
   const d=new Date(S.lastHealthImport+'T00:00:00');
@@ -5683,7 +5730,8 @@ function updateImportInfo(){
   if(days==null){el.textContent='';return;}
   const fecha=d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
   const cuando=days<=0?'hoy':days===1?'hace 1 día':`hace ${days} días`;
-  if(days>=30){
+  if(saludAuto())el.innerHTML=`<span style="color:var(--text3)">Última vez a mano o por archivo: ${fecha}. Desde entonces manda el Atajo.</span>`;
+  else if(days>=30){
     el.innerHTML=`<span style="color:var(--warn)">⚠ Última actualización: ${fecha} (${cuando}). Toca actualizar las medias mensuales.</span>`;
   } else {
     el.innerHTML=`<span style="color:var(--text3)">Última actualización: ${fecha} (${cuando}).</span>`;
@@ -9020,7 +9068,7 @@ function mezclarReloj(dias){
       S.healthLog.sort((a,b)=>a.date.localeCompare(b.date));
       if(S.healthLog.length>24)S.healthLog=S.healthLog.slice(-24);
       const h=S.health=Object.assign({},S.health||{},snap);
-      h.date=fecha;h.upd=Object.assign({},h.upd||{});Object.keys(snap).forEach(k=>{h.upd[k]=fecha;});
+      h.date=fecha;h.upd=Object.assign({},h.upd||{});h.org=Object.assign({},h.org||{});Object.keys(snap).forEach(k=>{h.upd[k]=fecha;h.org[k]='reloj';}); // v109
     }
   }
   // el peso de la báscula entra en su propio historial solo si ese día no lo apuntaste tú

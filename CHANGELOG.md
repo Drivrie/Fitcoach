@@ -8,6 +8,22 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v109 · Los marcadores dicen de dónde salen
+
+**Por qué.** «Apple Health» seguía mostrando la última importación a mano (20/12) y pidiendo medias mensuales, aunque el
+Atajo ya mandaba los datos. Además se comparaban las medias **mensuales** de antes con las **semanales** del reloj:
+14.433 pasos frente a unos 7.000 parecían una caída, en las flechas, en las gráficas y en el mensaje a Claude.
+
+- Cada marcador lleva su origen (⌚ reloj, con los días que promedia; ✏️ a mano, con su fecha), también en el mensaje.
+- Las medias del mes y las de la semana van en series separadas; las flechas solo comparan datos del mismo tipo.
+- Con el Atajo activo no se pide importar nada; la vía manual queda plegada y vuelve sola si pasan 7 días sin datos.
+- `S.health.org` (aditivo): qué marcadores puso el reloj.
+
+**Comprobado.** 1003 OK en las cinco zonas; contra la v108 falla solo en lo nuevo.
+
+**Pendiente en el iPhone**
+- Más → Ajustes: «Marcadores de estado» con ⌚ en los del reloj.
+
 ## v108 · Los km de la cinta y «Traer del reloj»
 
 **Por qué.** En cinta el reloj estima la distancia por la zancada: 8,51 y 8,09 km frente a 7,21 y 6,63 apuntados por el

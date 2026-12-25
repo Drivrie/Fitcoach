@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v108** · Última revisión: diciembre 2026
+**Versión actual: v109** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -238,7 +238,7 @@ Todo cuelga de `S`, persistido en `localStorage` bajo la clave `'fitcoach'`.
 
 Claves principales: `profile`, `aiDays`/`briefDays`/`freeDays`, `weekPlans` (foto de la previsión de
 cada semana), `schedule` (agenda por día, con `sets` = cargas serie a serie), `history`, `nutri`,
-`insight`, `baseline`, `health`/`healthLog`, `weightLog`, `programStart`/`mesoLen`/`mesoFocus`,
+`insight`, `baseline`, `health`/`healthLog` (v109: `health.org[k]='reloj'` y `reloj` en cada punto semanal; no mezclar con las medias mensuales), `weightLog`, `programStart`/`mesoLen`/`mesoFocus`,
 `dumbbells`/`bands`/`bandAnchor`/`kettlebells`, `fontScale`, `earnedBadges`, `cloud`, `lastBackup`,
 `weekNote` (v80), `coachLog`, `waistLog` (v88: `[{date,cm}]`), `blockStart`/`blockNum` (v88: inicio y
 número del bloque que fija el entrenador; vacío = cálculo por calendario), `dayOverrides` (v89:
