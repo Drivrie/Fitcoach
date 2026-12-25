@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v100
-   Uso: node test-v100.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v101
+   Uso: node test-v101.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,11 +1354,11 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v100 M: versión en el pie',/FitCoach IA · versión 100</.test(HTML));
+    t('v88→v101 M: versión en el pie',/FitCoach IA · versión 101</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
-    t('v88 M: la barra de pestañas usa iconos SVG, no emoji',(tb.match(/<svg/g)||[]).length===6&&!/📅/.test(tb));
+    t('v88 M: la barra de pestañas usa iconos SVG, no emoji',(tb.match(/<svg/g)||[]).length===5&&!/📅/.test(tb));
     t('v88 M: no queda ningún 📅 (en iOS enseña «17 JUL»)',HTML.indexOf('📅')<0);
     const w=boot(estadoVeterano());
     t('v88 M: el punto de partida va plegado y al final de Progreso',w.document.getElementById('baseline-card').tagName==='DETAILS'
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v100 M: la caché del service worker cambia de nombre',/fitcoach-v100/.test(fs.readFileSync(sw,'utf8')));
+      t('v101 M: la caché del service worker cambia de nombre',/fitcoach-v101/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -1554,10 +1554,10 @@ if(!boot(null).excDia){ t('v89: excDia existe',false); } else {
 /* ---------- 26. v90 · una sola puerta para planificar la semana, en Progreso -------------------- */
 if(!boot(null).planificarConClaude){ t('v90: planificarConClaude existe',false); } else {
   const seccion=id=>{const i=HTML.indexOf('<div id="'+id+'" class="screen">');const j=HTML.indexOf('class="screen">',i+30);return HTML.slice(i,j<0?undefined:j);};
-  const prog=seccion('s-prog'),prof=seccion('s-prof');
+  const prog=seccion('s-plan'),prof=seccion('s-prof');
   // --- A. dónde está cada cosa ------------------------------------------------------------------
   t('v90 A: en todo el HTML ya no hay botones que abran el mensaje sin pasar por la tarjeta',!/onclick="openWeekBridge\(\)"/.test(HTML)&&!/onclick="buildWeekOffline\(\)"/.test(HTML));
-  t('v90 A: Progreso tiene la tarjeta con los dos botones',/id="plan-card"/.test(prog)&&/planificarConClaude\(\)/.test(prog)&&/planificarOffline\(\)/.test(prog));
+  t('v90→v101 A: Plan tiene la tarjeta con los dos botones',/id="plan-card"/.test(prog)&&/planificarConClaude\(\)/.test(prog)&&/planificarOffline\(\)/.test(prog));
   t('v90 A: la tarjeta lleva semana, cambios por día e instrucciones, en ese orden',
     (()=>{const a=prog.indexOf('id="exc-weeks"'),b=prog.indexOf('id="exc-body"'),c=prog.indexOf('id="week-note"'),d=prog.indexOf('planificarConClaude()');return a>0&&a<b&&b<c&&c<d;})());
   t('v90 A: Perfil se queda sin generar y sin lo semanal, con un enlace a Progreso',!/planificar(ConClaude|Offline)\(\)/.test(prof)&&!/id="week-note"/.test(prof)&&!/id="exc-body"/.test(prof)&&/irAPlanificar\(\)/.test(prof));
@@ -1606,10 +1606,10 @@ if(!boot(null).planificarConClaude){ t('v90: planificarConClaude existe',false);
     const w=boot(estadoVeterano());w.tab('prof');
     w.irAPlanificar();
     const activa=()=>w.document.querySelector('.tabbar .t.active').getAttribute('data-s');
-    t('v90 D: el enlace de Perfil lleva a Progreso',activa()==='prog');
+    t('v90→v101 D: el enlace de Perfil lleva a Plan',activa()==='plan');
     t('v90 D: con la tarjeta pintada',/Lunes/.test(w.document.getElementById('exc-body').innerHTML));
     w.tab('cal');w.irAPlanificar(1);
-    t('v90 D: el atajo del Calendario fija la semana próxima',activa()==='prog'&&/class="chip sel"[^>]*>Próxima/.test(w.document.getElementById('exc-weeks').innerHTML));
+    t('v90 D: el atajo del Calendario fija la semana próxima',activa()==='plan'&&/class="chip sel"[^>]*>Próxima/.test(w.document.getElementById('exc-weeks').innerHTML));
     w.tab('prof');w.document.querySelector('.tabbar .t[data-s="sess"]');
     const w2=boot(estadoVeterano());w2.tab('prog');
     t('v90 D: al entrar en Progreso la tarjeta ya está pintada',/Miércoles/.test(w2.document.getElementById('exc-body').innerHTML)&&!!w2.document.getElementById('plan-aviso').innerHTML);
@@ -2528,8 +2528,136 @@ if(!boot(null).diaRevisable){ t('v95: diaRevisable existe',false); } else {
   t('v100: migración aditiva (sin metas previas no rompe)',(()=>{const w2=boot(estadoVeterano());return w2.S.metasPropuestas==null&&w2._hayMetas(w2.S.profile.metas)===false;})());
 }
 
+/* ---------- 41. v101 · vigilancia, navegación y conexión con Atalaya -------------------------- */
+async function seccion41(){
+  if(!boot(null).atalayaSync){t('v101: atalayaSync existe',false);return;}
+  const doc=(w,id)=>w.document.getElementById(id);
+  const KEY='ab'.repeat(24),URL_='https://atalaya.example.workers.dev';
+  // A. ritmos imposibles
+  {
+    const w=boot(null);
+    t('v101 A: 40,01 km en 40:01 es imposible corriendo',/1:00 min por km/.test(w.ritmoRaro({title:'Carrera en cinta',duration:'40:01',distance:'40.01'})));
+    t('v101 A: ritmos normales no avisan',!w.ritmoRaro({title:'Carrera',duration:'38:28',distance:'7,2'})&&!w.ritmoRaro({title:'Caminata / Paseo',duration:'60',distance:'6'})&&!w.ritmoRaro({title:'Bicicleta',duration:'60',distance:'30'}));
+    t('v101 A: sin distancia o sin tiempo no avisa',!w.ritmoRaro({title:'Carrera',duration:'40'})&&!w.ritmoRaro({title:'Carrera',distance:'7'}));
+    const e=estadoRevision();e.history.unshift({key:'2026-12-08',title:'Carrera en cinta',type:'Carrera en cinta',duration:'40:01',distance:'40.01',feeling:'💪'});
+    e.schedule['2026-12-08'].push({type:'free',title:'Carrera en cinta',meta:'40:01min · 40.01km',done:true,log:{type:'Carrera en cinta',duration:'40:01',distance:'40.01',feeling:'💪'}});
+    const w2=boot(e,{ahora:AHORA});
+    t('v101 B: en Hoy se ve un aviso y el resto a un toque',(()=>{const x=boot(Object.assign(estadoRevision(),{waistLog:[{date:'2026-10-01',cm:78}],history:[{key:'2026-12-08',title:'F',type:'F',pain:['rodilla'],sets:[]},{key:'2026-12-07',title:'F',type:'F',pain:['rodilla'],sets:[]}]}),{ahora:AHORA});const n=()=>doc(x,'avisos').querySelectorAll('.est-f').length;const a=n();x._avisosTodos=true;x.renderAvisos();return a===1&&n()===2;})());
+    t('v101 A: el aviso sale en Hoy con su botón',/parece mal escrito/.test(doc(w2,'avisos').textContent)&&/Corregir/.test(doc(w2,'avisos').textContent));
+    w2.avisoHacer(0);
+    doc(w2,'corr-dist').value='41';w2.guardarCorreccion(0);
+    t('v101 A: no deja guardar otro ritmo imposible',w2.S.history[0].distance==='40.01'&&/poco creíble/.test(doc(w2,'corr-msg').textContent));
+    doc(w2,'corr-dist').value='6,7';w2.guardarCorreccion(0);
+    t('v101 A: corrige el historial y la agenda',w2.S.history[0].distance==='6.7'&&w2.S.schedule['2026-12-08'][1].log.distance==='6.7'&&/6\.7 km/.test(w2.S.schedule['2026-12-08'][1].meta));
+    t('v101 A: y el aviso desaparece',!/mal escrito/.test(doc(w2,'avisos').textContent));
+    const w3=boot(e,{ahora:AHORA});w3.avisoHacer(0);w3.guardarCorreccion(0,true);
+    t('v101 A: «es correcto» lo cierra sin cambiar el dato',w3.S.history[0].distance==='40.01'&&w3.S.history[0].verificado===true&&!/mal escrito/.test(doc(w3,'avisos').textContent));
+    // al guardar
+    let preg='';const w4=boot(estadoRevision(),{ahora:AHORA,confirm:m=>{preg=m;return false;}});
+    const n=w4.S.history.length;w4.openLog('2026-12-10');doc(w4,'l-type').value='Carrera';doc(w4,'l-dur').value='40,01';doc(w4,'l-dist').value='40,01';w4.saveLog();
+    t('v101 A: al guardar pregunta y, si cancelas, no guarda',/¿Es correcto\?/.test(preg)&&w4.S.history.length===n);
+    preg='';doc(w4,'l-dist').value='6,7';w4.saveLog();
+    t('v101 A: un ritmo normal se guarda sin preguntar',preg===''&&w4.S.history.length===n+1);
+  }
+  // B. avisos y panel
+  {
+    const e=estadoRevision();const tec=(k)=>({key:k,title:'F',type:'Sesión IA',duration:'40',feeling:'💪',pain:['rodilla'],sets:[{nombre:'Dominadas',tec:'dudosa',series:[{kg:'',reps:'5'}]}]});
+    e.history=[tec('2026-12-08'),tec('2026-12-05'),tec('2026-12-02')];e.waistLog=[{date:'2026-10-01',cm:78}];e.lastBackup='2026-10-01';
+    e.healthLog=[{date:'2026-07-12',vo2max:44.7},{date:'2026-10-01',vo2max:41},{date:'2026-12-06',vo2max:38.4}];
+    const w=boot(e,{ahora:AHORA});
+    t('v101 B: como mucho tres avisos',w.avisosLista().length===3);
+    t('v101 B: primero molestias y técnica',/rodilla 3 veces/.test(w.avisosLista()[0].txt)&&/Dominadas/.test(w.avisosLista()[1].txt));
+    w.S.weekNote='nota mía';w.renderAvisos();w.avisoHacer(1);
+    t('v101 B: preguntar al entrenador añade a tus instrucciones sin borrarlas',/^nota mía\nTécnica dudosa 3 veces/.test(w.S.weekNote));
+    t('v101 B: y deja sitio al siguiente aviso',!w.avisosLista().some(x=>/Dominadas/.test(x.txt))&&w.avisosLista().length===3);
+    w.renderAvisos();w.avisoLuego(0);
+    t('v101 B: «Ahora no» lo aplaza 7 días',!w.avisosLista().some(x=>/rodilla/.test(x.txt))&&w.S.avisosOff['dolor-rodilla']==='2026-12-09');
+    w.S.avisosOff['dolor-rodilla']='2026-12-02';
+    t('v101 B: y vuelve si sigue pasando',w.avisosLista().some(x=>/rodilla/.test(x.txt)));
+    const st=w.estadoObjetivo(),de=a=>st.find(x=>x.area===a);
+    t('v101 B: el panel marca la caída de VO₂máx y dice por qué dudar',de('Cardio').nivel==='ojo'&&/-14 %/.test(de('Cardio').txt)&&/cinta/.test(de('Cardio').txt),de('Cardio').txt);
+    t('v101 B: sin datos no inventa un color',de('Recuperación').nivel===''&&de('Cintura').nivel==='');
+    t('v101 B: el estado no depende solo del color',/aria-label="atento"/.test((w.renderEstado(),doc(w,'estado-obj').innerHTML)));
+    const tecOk=boot(Object.assign(estadoRevision(),{history:[Object.assign(tec('2026-12-08'),{pain:[],sets:[{nombre:'Dominadas',tec:'ok',series:[]}]}),tec('2026-12-05'),tec('2026-12-02')]}),{ahora:AHORA});
+    t('v101 B: una técnica limpia después cierra el aviso',!tecOk.avisosLista().some(x=>/Dominadas/.test(x.txt)));
+    t('v101 B: con un usuario nuevo no hay avisos',boot(null).avisosLista().length===0);
+  }
+  // C. navegación
+  {
+    const w=boot(estadoVeterano());
+    const act=()=>w.document.querySelector('.tabbar .t.active').getAttribute('data-s'),scr=()=>w.document.querySelector('.screen.active').id;
+    t('v101 C: cinco pestañas',[...w.document.querySelectorAll('.tabbar .t')].map(x=>x.getAttribute('data-s')).join()==='cal,plan,prog,nutri,mas');
+    const r=['sess','prof','set','mas','plan'].map(x=>{w.tab(x);return scr()+':'+act();}).join();
+    t('v101 C: cada pantalla marca su pestaña',r==='s-sess:cal,s-prof:mas,s-set:mas,s-mas:mas,s-plan:plan',r);
+    w.S.insight='x'.repeat(900);w.tab('plan');
+    t('v101 C: el análisis largo sale resumido y se abre',doc(w,'insight').classList.contains('corto')&&(w.verInsight(),!doc(w,'insight').classList.contains('corto')));
+    t('v101 C: en Progreso el detalle va plegado',doc(w,'vol-card').tagName==='DETAILS'&&!doc(w,'vol-card').open);
+  }
+  // D. conexión
+  {
+    const plan={semana_lunes:'2026-12-14',sesiones_ia:[{dia_codigo:'L',titulo:'Nueva A',meta:'m',ejercicios:[{nombre:'Sentadilla goblet',series:3,reps:'8-12',descanso_seg:60,rir:'1-2',peso:'14 kg por mancuerna',descripcion:'d',errores:['a','b'],patron:'rodilla'}]}]};
+    const mk=(resp,e)=>{const w=boot(e||estadoRevision(),{ahora:AHORA});w.__p=[];w.fetch=(u,o)=>{w.__p.push({u,o,b:JSON.parse(o.body)});const r=typeof resp==='function'?resp(w.__p.length):resp;return r===null?Promise.reject(new Error('red')):Promise.resolve({ok:(r.status||200)===200,status:r.status||200,json:()=>Promise.resolve(r.body)});};return w;};
+    const vacio={body:{at:'2026-12-09T09:00:00.000Z',plan:null,health:[]}};
+    let w=mk(vacio);
+    await w.atalayaSync();
+    t('v101 D: sin conectar no sale ninguna petición',w.__p.length===0);
+    t('v101 D: solo admite un código https completo',!w.leerCodigoAtalaya('http://a.b#'+KEY)&&!w.leerCodigoAtalaya(URL_)&&!w.leerCodigoAtalaya(URL_+'#corta')&&w.leerCodigoAtalaya(' '+URL_+'#'+KEY+' ').url===URL_);
+    w.tab('set');doc(w,'ata-cod').value=URL_+'#'+KEY;await w.conectarAtalaya();
+    t('v101 D: conecta y queda guardado',w.S.atalaya.key===KEY&&/Conectado/.test(doc(w,'ata-body').textContent)&&w.__p[0].u===URL_+'/api/fitcoach/in/sync'&&w.__p[0].o.headers.Authorization==='Bearer '+KEY);
+    t('v101 D: envía los días con sesión y si están hechos',JSON.stringify(w.__p[0].b.week.slice(0,3).map(x=>[x.date,x.done]))==='[["2026-12-07",true],["2026-12-08",true],["2026-12-09",false]]',JSON.stringify(w.__p[0].b.week));
+    t('v101 D: la clave no sale en las copias',!JSON.stringify(w.copiaSinSecretos()).includes(KEY)&&w.S.atalaya.key===KEY);
+    await w.atalayaSync({auto:true});
+    t('v101 D: la sincronización sola tiene freno',w.__p.length===1);
+    w.planificarConClaude();
+    t('v101 D: el puente ofrece pedirla sin copiar y mantiene copiar',!!doc(w,'pedir-btn')&&!!doc(w,'copy-btn'));
+    await w.pedirPlanAtalaya();
+    const ask=w.__p[1].b.ask;
+    t('v101 D: manda el mensaje entero con su lunes',ask.weekStart==='2026-12-14'&&ask.prompt===w._prompt&&ask.prompt.length>5000,ask.weekStart);
+    t('v101 D: queda a la espera',w.S.peticion.weekStart==='2026-12-14'&&/Esperando el plan/.test(doc(w,'plan-listo').textContent));
+    w.fetch=(u,o)=>{w.__p.push({b:JSON.parse(o.body)});return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({at:'x',plan:{weekStart:'2026-12-14',savedAt:'2026-12-09T09:30:00.000Z',plan},health:[]})});};
+    const antes=JSON.stringify(w.S.schedule);
+    await w.atalayaSync();
+    t('v101 D: el plan llega sin aplicarse',/está lista/.test(doc(w,'plan-listo').textContent)&&JSON.stringify(w.S.schedule)===antes&&!w.S.peticion&&w.S.atalaya.have==='2026-12-09T09:30:00.000Z');
+    w.S.currentWeek=0;w.revisarPlanRecibido();
+    t('v101 D: revisar abre la vista previa en su semana',/Revisa el plan antes de aplicarlo/.test(doc(w,'bridge-body').textContent)&&w.S.currentWeek===1);
+    w.confirmBridge();
+    t('v101 D: aplicar lo pone en su semana y no toca la actual',w.S.schedule['2026-12-14'][0].title==='Nueva A'&&w.S.schedule['2026-12-07'][0].title==='Lunes A'&&!w.S.planRecibido);
+    // pegar a mano no borra el plan recibido
+    w.S.planRecibido={weekStart:'2026-12-14',savedAt:'z',plan};w.openBridge('adapt');doc(w,'bridge-in').value=JSON.stringify(plan);w.previewBridge();w.confirmBridge();
+    t('v101 D: un plan pegado a mano no descarta el recibido',!!w.S.planRecibido);
+    w.S.planRecibido.weekStart='2026-11-30';w.renderPlanListo();
+    t('v101 D: un plan de una semana pasada no se puede aplicar',!/Revisar y aplicar/.test(doc(w,'plan-listo').textContent));
+    // errores
+    w=mk({status:401,body:{error:'x'}});w.tab('set');doc(w,'ata-cod').value=URL_+'#'+KEY;await w.conectarAtalaya();
+    t('v101 D: una clave mala no queda guardada y lo dice',!w.S.atalaya.key&&/no acepta la clave/.test(doc(w,'ata-body').textContent));
+    w=mk(null);w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:''};const h0=JSON.stringify(w.S.history);
+    t('v101 D: sin red falla sin perder nada',(await w.atalayaSync())===false&&/siguen en el móvil/.test(w.S.atalaya.error)&&JSON.stringify(w.S.history)===h0);
+    w=mk(vacio);w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:''};w.openLog('2026-12-09');doc(w,'l-dur').value='40';w.saveLog();await new Promise(r=>setTimeout(r,30));
+    t('v101 D: guardar una sesión la envía sola',w.__p.length===1&&w.__p[0].b.week.find(x=>x.date==='2026-12-09').done===true);
+  }
+  // E. reloj
+  {
+    const e=estadoRevision();e.weightLog=[{date:'2026-12-08',kg:64.9}];e.healthLog=[{date:'2026-12-01',hrv:44,avgSleepH:7}];
+    const w=boot(e,{ahora:AHORA});
+    const dias=[];for(let i=34;i>=0;i--){const d=new Date(2026,11,9-i);dias.push({day:w.ymd(d),hrv:i<7?40:50,restingHR:i<7?58:50,sleepH:7});}
+    dias[dias.length-1].weight=65.2;dias[dias.length-2].weight=70;dias.push({day:'2026-12-20',hrv:99},{day:'mal',hrv:1},{day:'2026-12-03',hrv:9999});
+    w.mezclarReloj(dias);
+    t('v101 E: guarda los días y descarta futuros e imposibles',!w.S.reloj['2026-12-20']&&w.S.reloj['2026-12-03'].hrv===40&&Object.keys(w.S.reloj).length===35);
+    t('v101 E: un solo punto por semana en la evolución',w.S.healthLog.length===2&&w.S.healthLog[1].reloj==='2026-12-07'&&w.S.healthLog[1].hrv===40,JSON.stringify(w.S.healthLog));
+    w.mezclarReloj(dias);
+    t('v101 E: repetir la sincronización no duplica',w.S.healthLog.length===2&&w.S.weightLog.length===2);
+    t('v101 E: el peso apuntado a mano manda',w.S.weightLog.find(x=>x.date==='2026-12-08').kg===64.9&&w.S.weightLog.find(x=>x.date==='2026-12-09').kg===65.2);
+    const r=w.estadoObjetivo().find(x=>x.area==='Recuperación');
+    t('v101 E: detecta peor recuperación frente a tu base',r.nivel==='mal'&&/HRV 40 ms/.test(r.txt),JSON.stringify(r));
+    t('v101 E: y ofrece revisar la semana',w.avisosLista()[0].id==='recup');
+    w.S.currentWeek=1;const p=w.buildPrompt('adapt');
+    t('v101 E: el mensaje lleva los datos diarios',/DATOS DIARIOS DEL APPLE WATCH/.test(p)&&/2026-12-09: HRV 40 ms, FC reposo 58, sueño 7 h/.test(p)&&!/2026-11-20: HRV/.test(p));
+    t('v101 E: con pocos días no compara',(()=>{const x=boot(estadoRevision(),{ahora:AHORA});x.mezclarReloj(dias.slice(29,32));return x.estadoObjetivo().find(z=>z.area==='Recuperación').nivel==='ok'&&x.avisosLista().every(z=>z.id!=='recup');})());
+  }
+}
+
 /* ============================================================================================ */
-seccion33().catch(e=>{bad++;fails.push('EXCEPCIÓN en la sección 33: '+e.message);}).then(()=>{
+seccion33().catch(e=>{bad++;fails.push('EXCEPCIÓN en la sección 33: '+e.message);}).then(seccion41).catch(e=>{bad++;fails.push('EXCEPCIÓN en la sección 41: '+e.message+(e.stack||'').split('\n')[1]);}).then(()=>{
   console.log('\n'+ok+' comprobaciones OK, '+bad+' fallos');
   if(bad){console.log('\nFALLOS:');fails.forEach(f=>console.log(' ✕ '+f));process.exit(1);}
   process.exit(0);

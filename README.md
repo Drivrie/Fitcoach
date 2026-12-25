@@ -2,7 +2,7 @@
 
 Entrenador personal en forma de app web instalable (PWA) para iPhone, en español. Planifica la semana,
 guía cada sesión serie a serie, registra lo que haces y ajusta la progresión con tus datos reales.
-Funciona sin conexión, no tiene servidor y no usa ninguna API de pago: la parte de «IA» es un puente
+Funciona sin conexión, no necesita servidor (puede conectarse, si se quiere, al Atalaya del propio usuario) y no usa ninguna API de pago: la parte de «IA» es un puente
 de copiar y pegar con Claude.
 
 > Información orientativa. No sustituye el consejo médico ni la supervisión de la técnica por un
@@ -120,4 +120,4 @@ Para publicar desde cero: en el repositorio, **Settings → Pages → Deploy fro
 (root)**. GitHub Pages da HTTPS, que la PWA necesita.
 
 ## Changelog
-Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v100**.
+Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v101**.

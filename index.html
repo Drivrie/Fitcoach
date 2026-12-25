@@ -16,7 +16,7 @@
 :root{
   --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --border:#38383a;
   --text:#ffffff; --text2:#aeaeb4; --text3:#98989f;
-  --accent:#32d74b; --accent-d:#28b03d; --ai:#0a84ff; --free:#32d74b; --done:#fa114f;
+  --accent:#32d74b; --accent-d:#28b03d; --ai:#0a84ff; --free:#32d74b; --done:#32d74b;
   --ring-move:#fa114f; --ring-ex:#92e82a; --ring-stand:#1ad5cd;
   --danger:#ff453a; --warn:#ffd60a; --radius:16px; --radius-sm:12px;
   --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
@@ -43,7 +43,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
 .header h1 .logo{width:24px;height:24px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:calc(14px*var(--fs))}
 .header .week{font-size:calc(12px*var(--fs));color:var(--text2)}
 .wk-nav{display:flex;align-items:center;gap:6px}
-.wk-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:calc(14px*var(--fs));display:flex;align-items:center;justify-content:center}
+.wk-btn{width:44px;height:44px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:calc(14px*var(--fs));display:flex;align-items:center;justify-content:center}
 .screen{display:none;padding:14px 16px;animation:fade .25s}
 .screen.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -53,6 +53,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
 .btn:active{transform:scale(.97);opacity:.85}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:#000}
 .btn-block{width:100%}
+.btn{min-height:44px}
 .btn-sm{padding:7px 11px;font-size:calc(12.5px*var(--fs))}
 .btn-xs{padding:5px 9px;font-size:calc(11.5px*var(--fs));border-radius:8px}
 .field{margin-bottom:11px}
@@ -83,21 +84,21 @@ textarea::placeholder,input::placeholder{color:var(--text3);opacity:1}
 .cal-dn{font-size:calc(13px*var(--fs));font-weight:600;margin:2px 0 4px}
 .cal-dots{display:flex;gap:3px}
 .dot{width:6px;height:6px;border-radius:50%}
-.dot.ai{background:var(--ai)}.dot.free{background:var(--free)}.dot.done{background:var(--done)}
+.dot.ai{background:var(--ai)}.dot.free{background:var(--ring-stand)}.dot.done{background:var(--done)}
 .legend{display:flex;gap:14px;margin-bottom:13px;flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:5px;font-size:calc(11.5px*var(--fs));color:var(--text2)}
 .legend .d{width:8px;height:8px;border-radius:50%}
 .sess{border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:background .12s;background:var(--surface)}
 .sess:active{background:var(--surface2)}
-.sess.ai{border-left:3px solid var(--ai)}.sess.free{border-left:3px solid var(--free)}
+.sess.ai{border-left:3px solid var(--ai)}.sess.free{border-left:3px solid var(--ring-stand)}
 .sess.done{border-left:3px solid var(--done);opacity:.7}.sess.rest{border-left:3px solid var(--border)}
 .sess.skipped{border-left:3px solid var(--text3);opacity:.6}.sess.skipped .sess-tt{text-decoration:line-through}
 .sess-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sess-tt{font-size:calc(14px*var(--fs));font-weight:600}
 .sess-m{font-size:calc(11.5px*var(--fs));color:var(--text2);margin-top:3px}
 .badge{padding:3px 9px;border-radius:11px;font-size:calc(10.5px*var(--fs));font-weight:700;white-space:nowrap}
-.b-ai{background:#2a2466;color:#a99af9}.b-free{background:#0d3d2c;color:#5ee0b0}
-.b-done{background:#3d3410;color:#fbbf24}.b-rest{background:var(--surface2);color:var(--text3)}
+.b-ai{background:#2a2466;color:#a99af9}.b-free{background:#083f3d;color:#5fe3dd}
+.b-done{background:#0d3d1a;color:#6be585}.b-rest{background:var(--surface2);color:var(--text3)}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:11px}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 6px;text-align:center;min-width:0}
 .stat-v{font-size:21px;font-weight:700;overflow-wrap:break-word;word-break:break-word;line-height:1.2}.stat-l{font-size:calc(10.5px*var(--fs));color:var(--text2);margin-top:2px;overflow-wrap:break-word}
@@ -301,6 +302,21 @@ body{font-size:calc(15px*var(--fs))}
 .c-stand{color:var(--ring-stand)}
 .fw6{font-weight:600}
 .c-text{color:var(--text)}
+/* v101 */
+.chip{min-height:44px}
+details.plg>summary{margin:-15px;padding:15px;min-height:44px;cursor:pointer;list-style:none}
+details.plg>summary::-webkit-details-marker{display:none}
+details.plg>summary::after{content:'›';margin-left:auto;font-size:calc(18px*var(--fs));transition:transform .15s}
+details.plg[open]>summary::after{transform:rotate(90deg)}
+details.plg[open]>summary{margin-bottom:0}
+.corto{max-height:calc(13em*var(--fs));overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.est-f{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border);font-size:calc(13px*var(--fs))}
+.est-f:first-child{border-top:0}
+.est-p{flex:none;width:10px;height:10px;border-radius:50%;margin-top:.35em;background:var(--text3)}
+.est-ok{background:var(--accent)}.est-ojo{background:var(--warn)}.est-mal{background:var(--danger)}
+.avisos-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mas-f{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;padding:12px 15px;margin-bottom:9px;text-align:left}
+.sheet .res-ok{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -319,10 +335,12 @@ body{font-size:calc(15px*var(--fs))}
   <!-- CALENDARIO -->
   <div id="s-cal" class="screen active">
     <div id="today-hero"></div>
+    <div id="plan-listo"></div>
+    <div id="avisos"></div>
     <div class="cal-grid" id="cal"></div>
     <div class="legend">
       <span><span class="d" style="background:var(--ai)"></span>Sesión IA</span>
-      <span><span class="d" style="background:var(--free)"></span>Libre</span>
+      <span><span class="d" style="background:var(--ring-stand)"></span>Libre</span>
       <span><span class="d" style="background:var(--done)"></span>Completado</span>
     </div>
     <div id="day-panel"></div>
@@ -331,12 +349,13 @@ body{font-size:calc(15px*var(--fs))}
 
   <!-- SESIÓN -->
   <div id="s-sess" class="screen">
+    <button class="btn btn-sm mb-9" onclick="tab('cal')">‹ Hoy</button>
     <div id="sess-content"><div class="empty"><span class="ic">🏃</span><p>Selecciona un día con sesión para ver los ejercicios</p></div></div>
   </div>
 
-  <!-- PROGRESO -->
-  <div id="s-prog" class="screen">
-    <div class="stat-grid" id="stats"></div>
+  <!-- PLAN (v101) -->
+  <div id="s-plan" class="screen">
+    <div id="plan-listo2"></div>
     <div class="card">
       <div class="card-t">📈 Esta semana</div>
       <div id="wk-prog"></div>
@@ -363,34 +382,41 @@ body{font-size:calc(15px*var(--fs))}
     </div>
     <div class="card">
       <div class="card-t">🧠 Análisis del entrenador</div>
-      <div class="note" id="insight" style="white-space:pre-wrap;min-height:44px">Registra sesiones para recibir análisis adaptativo.</div>
+      <div class="note corto" id="insight" style="white-space:pre-wrap;min-height:44px">Registra sesiones para recibir análisis adaptativo.</div>
+      <button class="btn btn-block btn-sm mt-8" id="insight-mas" onclick="verInsight()" style="display:none">Ver entero</button>
     </div>
-    <div class="card">
-      <div class="card-t">🏆 Logros</div>
+  </div>
+
+  <!-- PROGRESO -->
+  <div id="s-prog" class="screen">
+    <div class="stat-grid" id="stats"></div>
+    <div class="card"><div class="card-t">🧭 ¿Voy bien?</div><div id="estado-obj"></div></div>
+    <details class="card plg">
+      <summary class="card-t">🏆 Logros</summary>
       <div id="badges"></div>
-    </div>
-    <div class="card">
-      <div class="card-t">📈 Evolución de marcadores (mes a mes)</div>
+    </details>
+    <details class="card plg">
+      <summary class="card-t">📈 Evolución de marcadores (mes a mes)</summary>
       <div id="marker-charts"></div>
-    </div>
-    <div class="card" id="vol-card">
-      <div class="card-t">🧱 Volumen por grupo muscular</div>
+    </details>
+    <details class="card plg" id="vol-card">
+      <summary class="card-t">🧱 Volumen por grupo muscular</summary>
       <div id="vol-body"></div>
-    </div>
-    <div class="card" id="cardio-card">
-      <div class="card-t">🏃 Cardio y zonas de pulso</div>
+    </details>
+    <details class="card plg" id="cardio-card">
+      <summary class="card-t">🏃 Cardio y zonas de pulso</summary>
       <div id="cardio-body"></div>
-    </div>
-    <div class="card" id="prog-ex-card" style="display:none">
-      <div class="card-t">📊 Progresión de carga</div>
+    </details>
+    <details class="card plg" id="prog-ex-card" style="display:none">
+      <summary class="card-t">📊 Progresión de carga</summary>
       <select id="prog-ex-select" onchange="renderLoadProgression()" style="width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:max(16px,calc(13px*var(--fs)));margin-bottom:8px"></select>
       <div id="prog-ex-chart"></div>
       <p class="note mt-8">Carga máxima registrada por sesión (kg), de las series que anotas en el reproductor guiado. Cada ejercicio aparece en la lista en cuanto registras carga una vez; la gráfica de evolución se dibuja a partir de la segunda sesión.</p>
-    </div>
-    <div class="card">
-      <div class="card-t">📋 Historial</div>
+    </details>
+    <details class="card plg">
+      <summary class="card-t">📋 Historial</summary>
       <div id="history" style="max-height:360px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
-    </div>
+    </details>
     <details class="card" style="padding:0" id="baseline-card">
       <summary style="padding:14px;font-size:calc(11px*var(--fs));font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;cursor:pointer;list-style:none">🏁 Punto de partida (entrenamiento previo) · tocar para abrir</summary>
       <div style="padding:0 14px 14px">
@@ -411,7 +437,12 @@ body{font-size:calc(15px*var(--fs))}
   </div>
 
   <!-- PERFIL -->
+  <div id="s-mas" class="screen">
+    <button class="btn mas-f" onclick="tab('prof')"><span>👤 Perfil: datos, metas, material y días</span><span>›</span></button>
+    <button class="btn mas-f" onclick="tab('set')"><span>⚙️ Ajustes: Atalaya, copias y tamaño de letra</span><span>›</span></button>
+  </div>
   <div id="s-prof" class="screen">
+    <button class="btn btn-sm mb-9" onclick="tab('mas')">‹ Más</button>
     <div class="install-banner" id="install-tip">
       <strong>📲 Instalar en iPhone:</strong> abre esta página en Safari → botón Compartir → "Añadir a pantalla de inicio". Se abrirá como app a pantalla completa y funcionará sin conexión.
     </div>
@@ -517,6 +548,11 @@ body{font-size:calc(15px*var(--fs))}
        la APP; en Perfil, lo que describe al USUARIO y su plan. Los identificadores no cambian, así
        que todo el JavaScript que los usa sigue funcionando igual. -->
   <div id="s-set" class="screen">
+    <button class="btn btn-sm mb-9" onclick="tab('mas')">‹ Más</button>
+    <div class="card" id="ata-card">
+      <div class="card-t">📡 Atalaya y Apple Watch</div>
+      <div id="ata-body"></div>
+    </div>
     <details class="card" style="padding:0">
       <summary style="padding:14px;font-size:calc(11px*var(--fs));font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;cursor:pointer;list-style:none">📚 Base científica del plan</summary>
       <div style="padding:0 14px 14px;font-size:calc(12.5px*var(--fs));color:var(--text2);line-height:1.6">
@@ -648,7 +684,7 @@ body{font-size:calc(15px*var(--fs))}
     </div>
     <div class="card">
       <div class="card-t">💾 Mis datos</div>
-      <p class="note mb-9">Tus datos viven en este iPhone (no hay servidor). La app guarda además una copia interna que sobrevive a reiniciar el móvil, pero <b>«Borrar historial y datos de sitios web» de Safari se lleva por delante las dos</b>. La única copia que sobrevive a eso —y a cambiar de móvil— es la que exportes tú.</p>
+      <p class="note mb-9">Tus datos viven en este iPhone. La app guarda además una copia interna que sobrevive a reiniciar el móvil, pero <b>«Borrar historial y datos de sitios web» de Safari se lleva por delante las dos</b>. La única copia que sobrevive a eso —y a cambiar de móvil— es la que exportes tú.</p>
       <div id="backup-age" class="note mb-9"></div>
       <div id="storage-use" class="note mb-9"></div>
       <button class="btn btn-block btn-primary" onclick="exportData()">⬇️ Exportar copia (Archivos / iCloud)</button>
@@ -663,7 +699,7 @@ body{font-size:calc(15px*var(--fs))}
           <li>Se usa un gist secreto, <b>no el repositorio de la app</b>: ese es público y ahí tu peso, marcadores de salud y lesiones quedarían a la vista de cualquiera.</li>
           <li>Secreto no es privado: quien tenga la URL del gist puede leerlo. No se indexa ni aparece en tu perfil.</li>
           <li>El token se guarda solo en este dispositivo. Crea uno <b>clásico con el permiso «gist» y nada más</b>, y ponle caducidad.</li>
-          <li>Si no lo activas, la app no hace ninguna conexión a internet con tus datos.</li>
+          <li>Si no activas esto ni conectas Atalaya, la app no envía tus datos a ningún sitio.</li>
         </ul>
         <div class="field mt-8"><label>Token de GitHub (permiso «gist»)</label>
           <input type="password" id="cloud-token" autocomplete="off" spellcheck="false" placeholder="ghp_… (solo se guarda aquí)" onchange="saveCloudToken()"></div>
@@ -680,7 +716,7 @@ body{font-size:calc(15px*var(--fs))}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 100</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 101</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -712,12 +748,11 @@ body{font-size:calc(15px*var(--fs))}
 </div>
 
 <div class="tabbar">
-  <div class="t active" data-s="cal" onclick="tab('cal')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Calendario</div>
-  <div class="t" data-s="sess" onclick="tab('sess')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h2M19.5 12h2M4.5 8.5v7M7.5 6.5v11M16.5 6.5v11M19.5 8.5v7M7.5 12h9"/></svg></span>Sesión</div>
+  <div class="t active" data-s="cal" onclick="tab('cal')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Hoy</div>
+  <div class="t" data-s="plan" onclick="tab('plan')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2.500"/><path d="M9 3v3M15 3v3M8.500 11l1.500 1.500 2.500-2.800M8.500 16.500h7"/></svg></span>Plan</div>
   <div class="t" data-s="prog" onclick="tab('prog')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17M5.5 16l4.5-5.5 4 3 4.5-7.5"/><path d="M15 6h3.5v3.5"/></svg></span>Progreso</div>
   <div class="t" data-s="nutri" onclick="tab('nutri')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2c-2.6-2-7-.6-7 4.4 0 4 2.4 7.9 4.9 7.9 1 0 1.3-.5 2.1-.5s1.1.5 2.1.5c2.5 0 4.9-3.9 4.9-7.9 0-5-4.4-6.4-7-4.400z"/><path d="M12 8.200c0-2 1-3.8 3-4.7"/></svg></span>Nutrición</div>
-  <div class="t" data-s="prof" onclick="tab('prof')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c0-4.4 3.5-6.5 8-6.500s8 2.1 8 6.5"/></svg></span>Perfil</div>
-  <div class="t" data-s="set" onclick="tab('set')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.5 7h1.500M4 17h1.500M11 17h9"/><circle cx="15.8" cy="7" r="2.5"/><circle cx="8.2" cy="17" r="2.5"/></svg></span>Ajustes</div>
+  <div class="t" data-s="mas" onclick="tab('mas')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.5 7h1.500M4 17h1.500M11 17h9"/><circle cx="15.8" cy="7" r="2.5"/><circle cx="8.2" cy="17" r="2.5"/></svg></span>Más</div>
 </div>
 
 <!-- LOG SHEET -->
@@ -734,6 +769,13 @@ body{font-size:calc(15px*var(--fs))}
   <div class="sheet">
     <div class="sheet-h"><h3>✨ Puente con Claude</h3><button class="btn btn-sm" onclick="closeSheet('bridge-bg')">✕</button></div>
     <div id="bridge-body"></div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="corr-bg">
+  <div class="sheet">
+    <div class="sheet-h"><h3>✎ Corregir registro</h3><button class="btn btn-sm" onclick="closeSheet('corr-bg')">✕</button></div>
+    <div id="corr-body"></div>
   </div>
 </div>
 
@@ -1174,6 +1216,12 @@ function initState(){
   if(S.fontScale==null)S.fontScale=1;
   if(!S.spotifyRecents)S.spotifyRecents=[];
   if(!S.cloud)S.cloud={token:'',gistId:'',auto:false,lastAt:''}; // v73: copia en la nube (opcional)
+  // v101: conexión con Atalaya (url y clave, solo en este dispositivo), datos del reloj por día y avisos aplazados
+  if(!S.atalaya||typeof S.atalaya!=='object')S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};
+  if(!S.reloj||typeof S.reloj!=='object'||Array.isArray(S.reloj))S.reloj={};
+  if(!S.avisosOff||typeof S.avisosOff!=='object')S.avisosOff={};
+  if(S.planRecibido===undefined)S.planRecibido=null;
+  if(S.peticion===undefined)S.peticion=null;
   if(S.lastBackup===undefined)S.lastBackup=''; // v73: fecha de la última copia exportada
   if(!S.healthLog)S.healthLog=[];
   if(S.musicMuted==null)S.musicMuted=false;
@@ -1864,7 +1912,7 @@ function buildWeekOffline(){
   });
   S.nutri=buildNutriOffline();
   const mi=mesoInfo(programWeekFor(fmt(dates[0])),fmt(dates[0]));
-  if(mi)S.insight=`Semana ${mi.weekNum} del programa · bloque ${mi.block}, semana ${mi.wInBlock} de ${mi.len}${mi.focus?' ('+mi.focus+')':''}. Progresión continua, sin descarga programada. Pulsa "Generar con Claude" en Progreso → Planificar la semana para que tu entrenador fije la fase del bloque.`;
+  if(mi)S.insight=`Semana ${mi.weekNum} del programa · bloque ${mi.block}, semana ${mi.wInBlock} de ${mi.len}${mi.focus?' ('+mi.focus+')':''}. Progresión continua, sin descarga programada. Pulsa "Generar con Claude" en Plan → Planificar la semana para que tu entrenador fije la fase del bloque.`;
   save();renderCal();renderNutri();renderProg();
   tab('cal');
 }
@@ -1872,15 +1920,18 @@ function buildWeekOffline(){
 /* ============================================================
    UI + NAVEGACIÓN
    ============================================================ */
+/* v101 · Cinco pestañas en vez de seis. La sesión se abre desde Hoy; Perfil y Ajustes, desde Más. */
+const TAB_DE={sess:'cal',prof:'mas',set:'mas'};
 function tab(t){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.tabbar .t').forEach(b=>b.classList.remove('active'));
   document.getElementById('s-'+t).classList.add('active');
-  document.querySelector('.tabbar .t[data-s="'+t+'"]').classList.add('active');
-  if(t==='prog')renderProg();
+  document.querySelector('.tabbar .t[data-s="'+(TAB_DE[t]||t)+'"]').classList.add('active');
+  if(t==='prog'||t==='plan')renderProg();
   if(t==='cal')renderCal();
   if(t==='nutri')renderNutri();
-  if(t==='set')renderDataStatus(); // v74: el aviso de copia debe estar al día al entrar
+  if(t==='set'){renderDataStatus();renderAtalaya();}
+  if(t!=='cal')window.scrollTo(0,0); // v74: el aviso de copia debe estar al día al entrar
 }
 
 function changeWeek(d){S.currentWeek+=d;save();renderCal();renderProg();setWeekHeader();}
@@ -1978,7 +2029,7 @@ function sundayRitualHtml(dates,todayKey){
   const steps=[];
   if(pendientes)steps.push(`Registra o marca como no realizado lo pendiente (${pendientes} día${pendientes>1?'s':''})`);
   if(markersDue)steps.push('Toca actualizar tus medias mensuales en Perfil (ya ha pasado un mes)');
-  if(!nextPlanned)steps.push('Planifica la semana próxima en Progreso → Planificar la semana');
+  if(!nextPlanned)steps.push('Planifica la semana próxima en Plan → Planificar la semana');
   if(!steps.length)return '';
   return `<div style="background:linear-gradient(135deg,rgba(10,132,255,.14),rgba(50,215,75,.10));border:1px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:13px">
     <div style="font-size:calc(11px*var(--fs));font-weight:700;color:var(--ai);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">📋 Domingo · cierra la semana</div>
@@ -1990,7 +2041,7 @@ function sundayRitualHtml(dates,todayKey){
 }
 
 function renderCal(){
-  renderTodayHero();
+  renderTodayHero();renderAvisos();renderPlanListo();
   const dates=weekDates(S.currentWeek);
   setWeekHeader();
   const today=fmt(new Date());
@@ -2021,14 +2072,14 @@ function selDay(key,idx,keep){
   const code=DAYS[idx];const sess=S.schedule[key]||[];
   let h=`<div style="font-size:calc(15px*var(--fs));font-weight:600;margin-bottom:9px">${DAY_NAMES[idx]} · ${fLabel(dates[idx])}</div>`;
   const _exc=excDia(key); // v89
-  if(_exc)h+=`<div class="note mb-9" style="border-left:3px solid var(--warn)">📌 <b>Este día:</b> ${esc(excTxt(_exc))}. <span style="color:var(--text3)">Se cambia en Progreso → Planificar la semana.</span></div>`;
+  if(_exc)h+=`<div class="note mb-9" style="border-left:3px solid var(--warn)">📌 <b>Este día:</b> ${esc(excTxt(_exc))}. <span style="color:var(--text3)">Se cambia en Plan → Planificar la semana.</span></div>`;
   if(sess.length===0){
     // v67: se usa la previsión de ESTA semana. En semanas pasadas sin previsión guardada no se
     // proyecta la distribución actual del perfil (falsearía lo que estaba planificado entonces).
     const wPlan=planForWeek(S.currentWeek);
     if(!wPlan)h+=`<div class="sess rest"><div class="sess-h"><span class="sess-tt">Sin registro</span><span class="badge b-rest">—</span></div><div class="sess-m">No hay nada registrado este día. Esta semana es anterior a tu planificación actual, así que no se muestra una previsión: lo que ves refleja solo lo que quedó guardado.</div></div>`;
     else if(wPlan.ai.includes(code)&&sinSesionDia(key))h+=`<div class="sess rest"><div class="sess-h"><span class="sess-tt">Sin sesión esta semana</span><span class="badge b-rest">📌</span></div><div class="sess-m">Lo marcaste como cambio de este día. Tu semana tipo no cambia.</div></div>`;
-    else if(wPlan.ai.includes(code))h+=`<div class="sess ai"><div class="sess-h"><span class="sess-tt">Sesión IA planificada</span><span class="badge b-ai">IA</span></div><div class="sess-m">Planifícala en Progreso → Planificar la semana</div></div>`;
+    else if(wPlan.ai.includes(code))h+=`<div class="sess ai"><div class="sess-h"><span class="sess-tt">Sesión IA planificada</span><span class="badge b-ai">IA</span></div><div class="sess-m">Planifícala en Plan → Planificar la semana</div></div>`;
     else if(wPlan.free.includes(code))h+=`<div class="sess free"><div class="sess-h"><span class="sess-tt">Entrenamiento libre</span><span class="badge b-free">Libre</span></div><div class="sess-m">Registra lo que hagas hoy</div></div>`;
     else h+=`<div class="sess rest"><div class="sess-h"><span class="sess-tt">Día de descanso</span><span class="badge b-rest">Rest</span></div><div class="sess-m">No hay nada previsto. Recuperación activa: camina o estira suave. Si entrenaste igualmente, pulsa "Registrar" o "Añadir" para anotarlo.</div></div>`;
   } else {
@@ -2890,6 +2941,9 @@ function saveLog(){
   if(dur===null){alert('Duración: escribe minutos ("37"), minutos y segundos ("37,02") o horas, minutos y segundos ("1,05,30").');return;}
   let dist=normDistancia(document.getElementById('l-dist').value);
   if(dist===null){alert('Distancia: escribe los km como "7" o "7,34".');return;}
+  // v101: una distancia imposible para ese tiempo falsea km, ritmos y lo que lee el entrenador
+  const raro=ritmoRaro({title:type,duration:dur,distance:dist});
+  if(raro&&!confirm(raro+' ¿Es correcto? Pulsa Cancelar para corregirlo.'))return;
   const kcal=document.getElementById('l-kcal')?document.getElementById('l-kcal').value:'';
   const hr=document.getElementById('l-hr')?document.getElementById('l-hr').value:'';
   const feel=document.querySelector('.feel-b.sel').dataset.f;
@@ -2905,7 +2959,7 @@ function saveLog(){
   const orden=ordEl?ordEl.dataset.v:null;
   const sepEl=document.getElementById('l-sep');
   const sepH=sepEl?String(sepEl.value||'').replace(',','.').trim():'';
-  const log={type,duration:dur,distance:dist,kcal,hr,feeling:feel,fatiga,pain,painKind,notes,date:key};
+  const log={...(raro?{verificado:true}:{}),type,duration:dur,distance:dist,kcal,hr,feeling:feel,fatiga,pain,painKind,notes,date:key};
   if(orden&&orden!=='unica'){log.orden=orden;if(sepH&&!isNaN(+sepH))log.sepH=+sepH;}
   const aiIdx=mainAIIdx(key);
   // v52: si el reproductor registró cargas serie a serie, viajan con el registro y el historial
@@ -2926,6 +2980,7 @@ function saveLog(){
   S.history.sort((a,b)=>String(b.key).localeCompare(String(a.key)));
   cloudAutoPush(); // v73
   S.logMode='log';
+  setTimeout(()=>atalayaSync({auto:true,ya:true}),0); // v101
   save();closeSheet('log-bg');renderCal();renderProg();selDay(key,weekDates(S.currentWeek).map(fmt).indexOf(key),true);
 }
 
@@ -2943,7 +2998,7 @@ function openAdd(){
 // v74: se conserva el nombre porque lo usan Progreso y Nutrición, pero delega en weekStats()
 function weekAdherencePct(){return weekStats();}
 function renderProg(){
-  renderExc(); // v90: la planificación de la semana vive en Progreso
+  renderExc(); // v90 · v101: la planificación vive en Plan; se pinta con Progreso
   pintarEntradaRevision(); // v95
   const dates=weekDates(S.currentWeek);
   const {planned,done,pct}=weekAdherencePct();
@@ -2956,6 +3011,7 @@ function renderProg(){
     <div class="stat"><div class="stat-v">${pct}%</div><div class="stat-l">Adherencia</div></div>`;
   document.getElementById('insight').textContent=S.insight||'Registra sesiones para recibir análisis adaptativo.';
   avisoCortado('insight',S.insight); // v91
+  pintarInsight();renderEstado();renderPlanListo(); // v101
   const bi=document.getElementById('baseline-in');if(bi&&document.activeElement!==bi)bi.value=S.baseline||'';
   const hl=document.getElementById('history');
   /* v73: se pintaban TODAS las sesiones en cada renderProg(), y renderProg se llama al registrar,
@@ -4098,6 +4154,7 @@ ${coherenciaObjetivosTxt()}`;
 Cómo interpretarlo: lo que informa es el CAMBIO respecto a mi propia línea de base, no el valor absoluto ni compararme con nadie. FC en reposo al alza o HRV a la baja de forma sostenida sugieren fatiga acumulada o estrés → recorta volumen o aleja del fallo esa semana. Un sueño medio por debajo de ~7 h limita la recuperación → no subas volumen. Un VO2max estable o al alza indica que la base aeróbica aguanta más acondicionamiento; si cae mientras el volumen de carrera sube, algo no cuadra. Cautela: ${H.manual?'son valores que anoto a mano de vez en cuando':'son medias MENSUALES'}, así que son una señal lenta y de trazo grueso para decidir una semana concreta; úsalas junto a lo que yo haya registrado de fatiga y esfuerzo, que es información más fresca. Menciona en el análisis cualquier tendencia que veas. No hagas diagnósticos médicos ni interpretaciones clínicas: trátalo como contexto de entrenamiento.`;
     }
   }
+  healthTxt+=relojTxt(); // v101
 
   const FECHA_V92_TXT=S.v92Desde?_fechaCorta(S.v92Desde):'cambio de versión'; // v92
   const adaptRules=mode==='adapt'?`
@@ -4281,6 +4338,7 @@ function openBridge(mode){
     : `<div style="background:rgba(50,215,75,.12);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:calc(12px*var(--fs))">✓ El plan se aplicará a la semana <b>${rango}</b>.</div>`;
   document.getElementById('bridge-body').innerHTML=`
     ${aviso}
+    ${pedirHTML()}
     <div class="bridge-steps">
       <div class="bridge-step"><div class="num">1</div><div class="tx">Copia o comparte el mensaje para tu entrenador (botones abajo).</div></div>
       <div class="bridge-step"><div class="num">2</div><div class="tx">Pégalo en la <b>app de Claude</b> (incluida en tu plan Pro, sin coste) y copia su respuesta.</div></div>
@@ -4347,7 +4405,7 @@ function planificarOffline(){
 // así se revisan los cambios de esa semana antes de generar.
 function irAPlanificar(off){
   if(off!=null)EXC.off=off;else if(EXC.off==null||EXC.off<S.currentWeek)EXC.off=S.currentWeek>0?S.currentWeek:1;
-  tab('prog');renderExc();
+  tab('plan');renderExc();
   const c=document.getElementById('plan-card');
   if(c&&c.scrollIntoView)setTimeout(()=>{try{c.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){c.scrollIntoView();}},60);
 }
@@ -4378,6 +4436,8 @@ const INSTR_PROYECTO=`Actúa como mi entrenador personal profesional.
 Cada semana (normalmente el domingo) recibirás un mensaje generado por mi app FitCoach con mi perfil, objetivos, metas, material, días y minutos disponibles, historial serie a serie, marcadores de salud y las reglas de programación. Ese mensaje es la FUENTE DE VERDAD: si algo de estas instrucciones, de tu memoria o de semanas anteriores no coincide con él, manda el mensaje.
 
 Devuelve EXCLUSIVAMENTE el JSON con la estructura que pida el mensaje, sin texto fuera del JSON.
+
+Si te pido la semana «con el conector de Atalaya», el mensaje no viene pegado: léelo con la herramienta fitcoach_request (todas sus partes), entrega el JSON completo con fitcoach_save_plan en lugar de escribirlo en el chat y confírmalo en una línea.
 
 Principios:
 - Base científica demostrada; cita solo fuentes que existan.
@@ -4729,6 +4789,7 @@ function confirmBridge(){
   const acc=document.getElementById('acc-metas');window._aceptarMetas=!!(acc&&acc.checked); // v100
   applyBridgePlan(window._pendingPlan);
   window._aceptarMetas=false;
+  if(window._deAtalaya){S.planRecibido=null;S.peticion=null;window._deAtalaya=false;save();renderCal();renderPlanListo();} // v101
   window._pendingPlan=null;window._bridgeRaw='';
 }
 // Aplica un plan ya parseado y validado (antes era el cuerpo de applyBridge)
@@ -7633,7 +7694,7 @@ function renderMeso(){
   const fv=document.getElementById('meso-focus-view');
   const l=document.getElementById('meso-len');
   if(l&&S.mesoLen)l.value=String(S.mesoLen);
-  if(fv)fv.innerHTML=S.mesoFocus?`Enfoque propuesto por tu entrenador: <b style="color:var(--text)">${esc(S.mesoFocus)}</b>`:'Aún sin propuesta: genera la semana con Claude (Progreso → Planificar la semana) y tu entrenador fijará la fase del bloque.';
+  if(fv)fv.innerHTML=S.mesoFocus?`Enfoque propuesto por tu entrenador: <b style="color:var(--text)">${esc(S.mesoFocus)}</b>`:'Aún sin propuesta: genera la semana con Claude (Plan → Planificar la semana) y tu entrenador fijará la fase del bloque.';
   if(!info)return;
   const cur=programWeekFor(fmt(new Date()));
   const mi=mesoInfo(cur,todayKey());
@@ -7872,6 +7933,7 @@ function marcarCopia(){S.lastBackup=todayKey();save();renderDataStatus();}
 function copiaSinSecretos(){
   const c=JSON.parse(JSON.stringify(S));
   if(c.cloud)c.cloud.token='';
+  if(c.atalaya)c.atalaya.key=''; // v101
   return c;
 }
 async function exportData(){
@@ -8005,7 +8067,7 @@ async function cloudPull(){
     const nSes=(d.history||[]).length,nDias=Object.keys(d.schedule||{}).length;
     if(!confirm('La copia de la nube tiene '+nSes+' sesiones y '+nDias+' días planificados.\n\nSUSTITUIRÁ todo lo que hay ahora en este móvil ('+(S.history||[]).length+' sesiones). ¿Continuar?'))return;
     const tokenActual=S.cloud;      // no se pierde la conexión al restaurar
-    S=d;S.cloud=tokenActual;initState();save();
+    const _ata=S.atalaya;S=d;S.cloud=tokenActual;S.atalaya=_ata;initState();save();
     renderCal();renderProg();renderNutri();renderMeso();renderHealth();loadProfile();renderDayChips();renderEquipChips();renderEquipDetail();renderDataStatus();
     cloudStatus('✓ Datos restaurados desde la nube.','var(--free)');
   }catch(e){
@@ -8048,7 +8110,8 @@ function restoreData(e){
     }
     if(!confirm('Esto SUSTITUIRÁ todos los datos actuales de la app (perfil, historial, agenda, salud...) por los de esta copia. No se puede deshacer. ¿Continuar?')){e.target.value='';return;}
     const _nube=S.cloud; // v88: la copia ya no trae el token; se conserva el de este dispositivo
-    S=data;initState();
+    const _ata=S.atalaya; // v101: la clave de Atalaya tampoco viaja en la copia
+    S=data;if(_ata&&_ata.key)S.atalaya=_ata;initState();
     if(_nube&&_nube.token&&!(S.cloud&&S.cloud.token))S.cloud=Object.assign({},S.cloud||{},{token:_nube.token,gistId:(S.cloud&&S.cloud.gistId)||_nube.gistId});
     save();
     loadProfile();renderDayChips();renderCal();renderProg();renderNutri();renderHealth();updateImportInfo();renderFsChips();renderMeso();setWeekHeader();
@@ -8583,6 +8646,384 @@ function revHist(x){
   return x&&x.revision?` · SESIÓN REVISADA a mitad de semana (${x.revision.motivo||'sin motivo'})`:'';
 }
 
+/* ============================================================
+   v101 · VIGILANCIA: ¿voy bien?, avisos con acción y control de datos
+   Los problemas ya se detectaban, pero quedaban dentro de textos largos y nadie los cerraba (una
+   carrera de 40,01 km en 40 min siguió once días en el historial después de que Claude la señalara).
+   Los umbrales son reglas propias de la app, no límites clínicos: sirven para mirar, no para
+   diagnosticar.
+   ============================================================ */
+// Devuelve la frase del problema, o '' si el ritmo es posible
+function ritmoRaro(h){
+  const km=toNum(h&&h.distance),min=minutosDe(h&&h.duration);
+  if(!(km>0)||!(min>0))return '';
+  const tipo=tipoCardio(h);if(tipo==='otro')return '';
+  const r=min/km,[lo,hi]=tipo==='carrera'?[2.7,15]:[6,40];
+  if(r>=lo&&r<=hi)return '';
+  const seg=Math.round(r*60);
+  return `${_nSer(km)} km en ${_nSer(Math.round(min))} min son ${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')} min por km, un ritmo poco creíble.`;
+}
+function abrirCorreccion(i){
+  const h=S.history[i];if(!h)return;
+  document.getElementById('corr-body').innerHTML=`
+    <p class="note mb-9"><b>${esc(h.title)}</b> · ${esc(_fechaCorta(h.key))}. ${esc(ritmoRaro(h))}</p>
+    <div class="row2">
+      <div class="field"><label>Duración (min o min,seg)</label><input type="text" id="corr-dur" inputmode="decimal" value="${esc(h.duration||'')}"></div>
+      <div class="field"><label>Distancia (km)</label><input type="text" id="corr-dist" inputmode="decimal" value="${esc(h.distance||'')}"></div>
+    </div>
+    <div id="corr-msg" class="note mb-9" role="status"></div>
+    <button class="btn btn-primary btn-block" onclick="guardarCorreccion(${i})">✓ Guardar corrección</button>
+    <button class="btn btn-block mt-8" onclick="guardarCorreccion(${i},true)">El dato es correcto</button>`;
+  openSheet('corr-bg');
+}
+function guardarCorreccion(i,bien){
+  const h=S.history[i];if(!h)return;
+  const msg=document.getElementById('corr-msg');
+  // el mismo registro vive también dentro del día de la agenda
+  const s=(S.schedule[h.key]||[]).find(x=>x.done&&x.log&&x.log.duration===h.duration&&String(x.log.distance||'')===String(h.distance||'')&&x.log.type===h.type);
+  if(bien){h.verificado=true;if(s)s.log.verificado=true;}
+  else{
+    const dur=normDuracion(document.getElementById('corr-dur').value),dist=normDistancia(document.getElementById('corr-dist').value);
+    if(!dur||dist===null){msg.textContent='Escribe la duración como 40 o 40,30 y la distancia como 6,7.';return;}
+    const raro=ritmoRaro({title:h.title,duration:dur,distance:dist});
+    if(raro){msg.textContent=raro+' Corrígelo, o pulsa «El dato es correcto».';return;}
+    if(s){
+      s.log.duration=dur;s.log.distance=dist;
+      if(s.type==='free')s.meta=dur+' min'+(dist?' · '+dist+' km':'');
+    }
+    h.duration=dur;h.distance=dist;
+  }
+  save();closeSheet('corr-bg');renderCal();renderProg();
+}
+
+const _media=a=>a.reduce((x,y)=>x+y,0)/a.length;
+// Media de los últimos 7 días del reloj frente a los 28 anteriores. Sin datos suficientes, null.
+function relojTendencia(campo){
+  const hoy=todayKey(),v=(a,b)=>Object.keys(S.reloj||{}).filter(k=>{const d=daysBetween(k,hoy);return d!=null&&d>=a&&d<=b&&S.reloj[k]&&S.reloj[k][campo]>0;}).map(k=>+S.reloj[k][campo]);
+  const ult=v(0,6),base=v(7,34);
+  if(ult.length<3)return null;
+  const m=_media(ult);
+  return {ult:m,n:ult.length,base:base.length>=7?_media(base):null,dif:base.length>=7?(m-_media(base))/_media(base)*100:null};
+}
+function vo2Caida(){
+  const l=(S.healthLog||[]).filter(x=>x.vo2max>0&&daysSince(x.date)<=190);
+  if(l.length<3)return null;
+  const max=l.reduce((a,b)=>b.vo2max>a.vo2max?b:a),fin=l[l.length-1];
+  const pct=Math.round((fin.vo2max-max.vo2max)/max.vo2max*100);
+  return max!==fin&&pct<=-8&&daysSince(fin.date)<=45?{max,fin,pct}:null;
+}
+function molestiasRepetidas(){
+  const c={};
+  (S.history||[]).forEach(h=>{const d=daysSince(h.key);if(d==null||d<0||d>14)return;(h.pain||[]).forEach(z=>{c[z]=(c[z]||0)+1;});});
+  return Object.keys(c).filter(z=>c[z]>=2).map(z=>({zona:z,n:c[z]}));
+}
+// Ejercicios con las dos últimas técnicas marcadas como dudosas (o más) en 28 días
+function tecnicaDudosa(){
+  const c={};
+  (S.history||[]).forEach(h=>{const d=daysSince(h.key);if(d==null||d<0||d>28)return;
+    (h.sets||[]).forEach(e=>{if(e.tec)(c[e.nombre]=c[e.nombre]||[]).push(e.tec);});}); // historial: lo más reciente, primero
+  return Object.keys(c).map(n=>{let k=0;while(c[n][k]==='dudosa')k++;return {nombre:n,n:k};}).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n);
+}
+function fuerzaTendencia(){
+  const d=new Date(todayKey()+'T00:00:00');d.setDate(d.getDate()-42);const desde=fmt(d);
+  let sube=0,baja=0,igual=0;
+  exercisesWithLoggedSets(desde).forEach(n=>{const v=e1rmProgressionFor(n,desde).values;if(v.length<3)return;
+    const p=(v[v.length-1]-v[0])/v[0]*100;if(p>=2.5)sube++;else if(p<=-5)baja++;else igual++;});
+  return {sube,baja,igual,n:sube+baja+igual};
+}
+function estadoObjetivo(){
+  const out=[],hoy=todayKey(),ad=(area,nivel,txt)=>out.push({area,nivel,txt});
+  // constancia: sesiones de fuerza de los últimos 28 días, sin contar hoy
+  let pl=0,he=0;
+  Object.keys(S.schedule||{}).forEach(k=>{const d=daysBetween(k,hoy);if(d==null||d<1||d>28)return;
+    (S.schedule[k]||[]).forEach(x=>{if(x.type!=='ai'||x.skippedBy==='revision')return;pl++;if(x.done)he++;});});
+  if(pl)ad('Constancia',he/pl>=.85?'ok':he/pl>=.65?'ojo':'mal',`${he} de ${pl} sesiones de fuerza en 4 semanas.`);
+  else ad('Constancia','','Aún no hay sesiones de las últimas 4 semanas.');
+  const f=fuerzaTendencia();
+  if(f.n)ad('Fuerza',f.baja>f.sube?'ojo':f.sube?'ok':'ojo',`En 6 semanas ejercicios que suben: ${f.sube}; igual: ${f.igual}; bajan: ${f.baja}.${f.baja?' Entrenar con otro material también hace bajar esta cifra.':''}`);
+  else ad('Fuerza','','Hacen falta 3 sesiones del mismo ejercicio con carga anotada.');
+  const m=S.profile.metas||{},ob=S.profile.objetivos||[];
+  const cl=(S.waistLog||[]).filter(x=>daysSince(x.date)<=120),c1=cl[cl.length-1];
+  if(!c1)ad('Cintura','','Sin medidas recientes.');
+  else{
+    const dif=Math.round((c1.cm-cl[0].cm)*10)/10,dias=daysSince(c1.date),quiere=ob.includes('grasa');
+    ad('Cintura',dias>35?'':cl.length<2?'':quiere?(dif<=0?'ok':dif>=1.5?'mal':'ojo'):'ok',
+      `${_nSer(c1.cm)} cm (${_fechaCorta(c1.date)})${cl.length>1?`, ${dif>0?'+':''}${_nSer(dif)} cm desde el ${_fechaCorta(cl[0].date)}`:''}${m.cintura?`. Meta: ${_nSer(toNum(m.cintura))} cm`:''}.${dias>35?' Toca medirla otra vez.':''}`);
+  }
+  const w=weightTrend(),ro=ritmoObjetivoPeso(),wl=(S.weightLog||[]).slice(-1)[0];
+  if(wl){
+    const pct=w?w.pctSem:null;
+    const dentro=pct!=null&&ro?pct>=ro.min-.05&&pct<=ro.max+.05:null;
+    ad('Peso',dentro==null?'':dentro?'ok':'ojo',`${_nSer(wl.kg)} kg${pct!=null?`, ${pct>0?'+':''}${_nSer(pct)} % por semana`:''}${m.peso?`. Meta: ${_nSer(toNum(m.peso))} kg`:''}.${dentro===false?' Fuera del ritmo de tu objetivo.':''}`);
+  }
+  const v=vo2Caida(),vs=(S.healthLog||[]).filter(x=>x.vo2max>0).slice(-1)[0];
+  if(vs)ad('Cardio',daysSince(vs.date)>45?'':v?'ojo':'ok',`VO₂máx ${_nSer(vs.vo2max)} (${_fechaCorta(vs.date)})${v?`, ${v.pct} % desde el ${_fechaCorta(v.max.date)}. El reloj no la calcula con la cinta`:''}.`);
+  const hv=relojTendencia('hrv'),fc=relojTendencia('restingHR'),sl=relojTendencia('sleepH');
+  if(hv||fc||sl){
+    const mal=(hv&&hv.dif!=null&&hv.dif<=-15?1:0)+(fc&&fc.base!=null&&fc.ult-fc.base>=5?1:0)+(sl&&sl.ult<6?1:0);
+    const hay=(hv&&hv.dif!=null)||(fc&&fc.base!=null)||sl;
+    ad('Recuperación',!hay?'':mal>=2?'mal':mal?'ojo':'ok','Media de 7 días: '+[hv&&`HRV ${Math.round(hv.ult)} ms`,fc&&`pulso en reposo ${Math.round(fc.ult)}`,sl&&`sueño ${_nSer(Math.round(sl.ult*10)/10)} h`].filter(Boolean).join(', ')+'.'+(hay&&((hv&&hv.dif==null)||(fc&&fc.base==null))?' Aún se está calculando tu línea de base.':''));
+  }else ad('Recuperación','','Sin datos diarios del reloj. Se conectan en Más → Ajustes → Atalaya.');
+  const mo=molestiasRepetidas();
+  ad('Molestias',mo.length?'ojo':'ok',mo.length?`${mo.map(x=>`${x.zona} (${x.n} veces)`).join(', ')} en 14 días.`:'Ninguna repetida en 14 días.');
+  return out;
+}
+function renderEstado(){
+  const el=document.getElementById('estado-obj');if(!el)return;
+  const N={ok:'bien',ojo:'atento',mal:'mal','':'sin datos suficientes'};
+  el.innerHTML=estadoObjetivo().map(e=>`<div class="est-f"><span class="est-p${e.nivel?' est-'+e.nivel:''}" role="img" aria-label="${N[e.nivel]}"></span><div><b>${esc(e.area)}</b><div class="sess-m">${esc(e.txt)}</div></div></div>`).join('')
+    +'<p class="note mt-8">Verde: bien. Amarillo: atento. Rojo: mal. Gris: faltan datos. Son reglas de la app para orientarte, no un diagnóstico.</p>';
+}
+
+/* Avisos: como mucho tres, cada uno con su acción. Siguen ahí hasta que se resuelven o se aplazan 7 días. */
+function avisosLista(){
+  const a=[];
+  (S.history||[]).some((h,i)=>{
+    if(h.verificado||daysSince(h.key)>120)return false;
+    const r=ritmoRaro(h);if(!r)return false;
+    a.push({id:'ritmo-'+h.key+'-'+h.duration,txt:`Un registro parece mal escrito. ${h.title}, ${_fechaCorta(h.key)}: ${r}`,b:'Corregir',fn:`abrirCorreccion(${i})`});
+    return true;
+  });
+  const hv=relojTendencia('hrv'),fc=relojTendencia('restingHR');
+  if(hv&&fc&&hv.dif!=null&&fc.base!=null&&hv.dif<=-15&&fc.ult-fc.base>=5&&diasRevisables().length)
+    a.push({id:'recup',txt:`Tu recuperación ha empeorado esta semana: HRV ${Math.round(hv.dif)} % y pulso en reposo +${Math.round(fc.ult-fc.base)} frente a lo habitual en ti.`,b:'Revisar la semana',fn:'abrirRevision()'});
+  const mo=molestiasRepetidas()[0];
+  if(mo&&diasRevisables().length)a.push({id:'dolor-'+mo.zona,txt:`Has marcado molestias en ${mo.zona} ${mo.n} veces en 14 días.`,b:'Revisar la semana',fn:'abrirRevision()'});
+  const te=tecnicaDudosa()[0];
+  if(te)a.push({id:'tec-'+te.nombre,txt:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}». Así la carga no sube.`,b:'Preguntar a mi entrenador',
+    preg:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}»: dime qué suele fallar, una consigna para corregirlo y una variante más fácil si hace falta.`});
+  const v=vo2Caida();
+  if(v)a.push({id:'vo2-'+v.max.date,txt:`El VO₂máx ha bajado de ${_nSer(v.max.vo2max)} a ${_nSer(v.fin.vo2max)}. Puede ser falta de medición: el reloj solo lo calcula en exterior.`,b:'Preguntar a mi entrenador',
+    preg:`El VO₂máx ha bajado de ${v.max.vo2max} a ${v.fin.vo2max}: valora si es real o si falta medirlo corriendo o andando en exterior, y propón cómo comprobarlo.`});
+  const c=(S.waistLog||[]).slice(-1)[0];
+  if(c&&daysSince(c.date)>35)a.push({id:'cintura',txt:`La última medida de cintura es del ${_fechaCorta(c.date)}. Es lo que mejor dice si pierdes grasa con el peso estable.`,b:'Medir ahora',fn:'irAMedir()'});
+  if((S.history||[]).length>10){const d=S.lastBackup?daysSince(S.lastBackup):null;
+    if(d==null||d>21)a.push({id:'copia',txt:d==null?'Nunca has exportado una copia de tus datos.':`Tu última copia tiene ${d} días.`,b:'Exportar copia',fn:'exportData()'});}
+  return a.filter(x=>{const t=S.avisosOff[x.id];return !t||daysSince(t)>=7;}).slice(0,3);
+}
+let _avisos=[];var _avisosTodos=false; // en Hoy, uno a la vista y el resto a un toque
+function renderAvisos(){
+  const el=document.getElementById('avisos');if(!el)return;
+  _avisos=S.currentWeek===0?avisosLista():[];
+  el.innerHTML=_avisos.length?`<div class="card"><div class="card-t">🔔 Requiere tu atención</div>${_avisos.slice(0,window._avisosTodos?3:1).map((x,i)=>`<div class="est-f"><div class="flex1">${esc(x.txt)}
+    <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="avisoHacer(${i})">${esc(x.b)}</button><button class="btn btn-sm" onclick="avisoLuego(${i})">Ahora no</button></div></div></div>`).join('')}
+    ${_avisos.length>1&&!window._avisosTodos?`<button class="btn btn-block btn-sm mt-8" onclick="_avisosTodos=true;renderAvisos()">Ver ${_avisos.length-1} más</button>`:''}</div>`:'';
+}
+function avisoHacer(i){
+  const x=_avisos[i];if(!x)return;
+  if(x.preg){ // va a las instrucciones de la próxima semana
+    const n=String(S.weekNote||'').trim();
+    if(n.indexOf(x.preg)<0)S.weekNote=(n?n+'\n':'')+x.preg;
+    S.avisosOff[x.id]=todayKey();save();renderAvisos();
+    const w=document.getElementById('week-note');if(w)w.value=S.weekNote;
+    alert('Añadido a las instrucciones para tu entrenador. Irá en la próxima semana que le pidas.');
+    return;
+  }
+  const f=x.fn.match(/^(\w+)\((\d*)\)$/);if(f&&window[f[1]])window[f[1]](f[2]===''?undefined:+f[2]);
+}
+function avisoLuego(i){const x=_avisos[i];if(!x)return;S.avisosOff[x.id]=todayKey();save();renderAvisos();}
+function irAMedir(){tab('nutri');const e=document.getElementById('nq-cintura');if(e){try{e.scrollIntoView({block:'center'});}catch(_){}e.focus();}}
+function pintarInsight(){
+  const e=document.getElementById('insight'),b=document.getElementById('insight-mas');if(!e||!b)return;
+  const largo=String(S.insight||'').length>450;
+  b.style.display=largo?'':'none';
+  e.classList.toggle('corto',largo&&!window._insightAbierto);
+  b.textContent=window._insightAbierto?'Ver menos':'Ver entero';
+}
+function verInsight(){window._insightAbierto=!window._insightAbierto;pintarInsight();}
+
+/* ============================================================
+   v101 · CONEXIÓN CON ATALAYA (el servidor propio del usuario)
+   Sustituye el copiar y pegar: FitCoach deja allí el mensaje, Claude lo lee con el conector de
+   Atalaya y deja el plan, y FitCoach lo recoge. También trae los datos diarios del Apple Watch.
+   Sin conexión configurada no se hace ninguna petición. Nada se aplica sin revisarlo.
+   ============================================================ */
+const FRASE_CLAUDE='Genera mi semana de FitCoach con el conector de Atalaya';
+function atalayaOn(){return !!(S.atalaya&&S.atalaya.url&&S.atalaya.key);}
+function leerCodigoAtalaya(v){
+  const m=String(v||'').trim().match(/^(https:\/\/[a-z0-9.-]+(?::\d+)?)\/?#([a-f0-9]{48})$/i);
+  return m?{url:m[1].toLowerCase(),key:m[2].toLowerCase()}:null;
+}
+function semanaParaAtalaya(){
+  return weekDates(0).map(fmt).map(k=>{
+    const l=sesionesDelDia(k);if(!l.length)return null;
+    return {date:k,title:l.map(x=>x.title||'Sesión').join(' + ').slice(0,120),done:l.every(x=>!!x.done)};
+  }).filter(Boolean);
+}
+let _ataUlt=0,_ataEnCurso=null,_ataReloj=null;
+/* auto: silencioso y con freno (5 min; 25 s si se espera un plan). ya: salta el freno. */
+function atalayaSync(op){
+  op=op||{};
+  if(!atalayaOn())return Promise.resolve(false);
+  if(_ataEnCurso)return op.ask||op.ya?_ataEnCurso.then(()=>atalayaSync(op)):_ataEnCurso;
+  const freno=S.peticion?25000:300000;
+  if(op.auto&&!op.ya&&Date.now()-_ataUlt<freno)return Promise.resolve(false);
+  _ataUlt=Date.now();
+  _ataEnCurso=_atalayaPedir(op).finally(()=>{_ataEnCurso=null;});
+  return _ataEnCurso;
+}
+async function _atalayaPedir(op){
+  const A=S.atalaya,body={have:A.have||'',week:semanaParaAtalaya()};
+  if(op.ask)body.ask=op.ask;
+  let err='';
+  try{
+    const r=await fetch(A.url+'/api/fitcoach/in/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+A.key},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>null);
+    if(S.atalaya!==A)return false; // se desconectó o se restauró una copia mientras tanto
+    if(!r.ok||!j)err=r.status===401?'Atalaya no acepta la clave. Crea otra en Atalaya → Settings → FitCoach.':'Atalaya ha respondido con un error ('+r.status+').';
+    else{
+      A.lastAt=new Date().toISOString();
+      mezclarReloj(j.health);
+      const p=j.plan;
+      if(p&&p.plan&&Array.isArray(p.plan.sesiones_ia)&&/^\d{4}-\d{2}-\d{2}$/.test(p.weekStart||'')){
+        S.planRecibido={weekStart:p.weekStart,savedAt:String(p.savedAt||''),plan:p.plan};
+        A.have=String(p.savedAt||'');S.peticion=null;
+      }
+      if(op.ask)S.peticion={weekStart:op.ask.weekStart,at:j.at||''};
+    }
+  }catch(e){err='No se ha podido hablar con Atalaya. Comprueba la conexión; tus datos siguen en el móvil.';}
+  if(S.atalaya!==A)return false;
+  A.error=err;save();
+  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();
+  _vigilarPlan();
+  return !err;
+}
+// Con una petición hecha y la app a la vista, se mira cada 30 s si ha llegado el plan
+function _vigilarPlan(){
+  const hace=S.peticion&&S.peticion.at?Date.now()-new Date(S.peticion.at).getTime():Infinity;
+  if(!S.peticion||hace>3600000){clearInterval(_ataReloj);_ataReloj=null;return;}
+  if(!_ataReloj)_ataReloj=setInterval(()=>{if(!document.hidden)atalayaSync({auto:true});},30000);
+}
+const RELOJ_RANGO={hrv:[5,300],restingHR:[25,130],sleepH:[1,16],vo2max:[10,90],weight:[30,300],bodyFat:[3,70]};
+function mezclarReloj(dias){
+  if(!Array.isArray(dias))return;
+  const hoy=todayKey();let hay=false;
+  dias.forEach(d=>{
+    if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.day||'')||daysBetween(d.day,hoy)<0)return;
+    const x={};
+    Object.keys(RELOJ_RANGO).forEach(k=>{const v=+d[k];if(isFinite(v)&&v>=RELOJ_RANGO[k][0]&&v<=RELOJ_RANGO[k][1])x[k]=v;});
+    if(Object.keys(x).length){S.reloj[d.day]=x;hay=true;}
+  });
+  Object.keys(S.reloj).forEach(k=>{if(daysSince(k)>90)delete S.reloj[k];});
+  if(!hay)return;
+  /* healthLog guarda 24 puntos: si entrara un punto por día se perdería la historia de meses.
+     Va uno por semana, con la media de lo medido, y se actualiza mientras dura la semana. */
+  const lunes=fmt(weekDates(0)[0]),enSem=Object.keys(S.reloj).filter(k=>k>=lunes&&k<=hoy).sort();
+  if(enSem.length){
+    const med=c=>{const v=enSem.map(k=>S.reloj[k][c]).filter(x=>x>0);return v.length?_media(v):null;};
+    const ult=c=>{const v=enSem.map(k=>S.reloj[k][c]).filter(x=>x>0);return v.length?v[v.length-1]:null;};
+    const snap={};
+    const pon=(k,v,dec)=>{if(v!=null)snap[k]=dec?Math.round(v*10)/10:Math.round(v);};
+    pon('restingHR',med('restingHR'));pon('hrv',med('hrv'));pon('avgSleepH',med('sleepH'),1);pon('vo2max',ult('vo2max'),1);pon('bodyFat',ult('bodyFat'),1);
+    if(Object.keys(snap).length){
+      const fecha=enSem[enSem.length-1];
+      S.healthLog=(S.healthLog||[]).filter(x=>x.reloj!==lunes);
+      const ya=S.healthLog.find(x=>x.date===fecha);
+      if(ya)Object.assign(ya,snap);else S.healthLog.push(Object.assign({date:fecha,reloj:lunes},snap));
+      S.healthLog.sort((a,b)=>a.date.localeCompare(b.date));
+      if(S.healthLog.length>24)S.healthLog=S.healthLog.slice(-24);
+      const h=S.health=Object.assign({},S.health||{},snap);
+      h.date=fecha;h.upd=Object.assign({},h.upd||{});Object.keys(snap).forEach(k=>{h.upd[k]=fecha;});
+    }
+  }
+  // el peso de la báscula entra en su propio historial solo si ese día no lo apuntaste tú
+  Object.keys(S.reloj).forEach(k=>{const kg=S.reloj[k].weight;
+    if(kg&&!(S.weightLog||[]).some(w=>w.date===k))S.weightLog.push({date:k,kg});});
+  S.weightLog.sort((a,b)=>a.date<b.date?-1:1);
+  if(S.weightLog.length>120)S.weightLog=S.weightLog.slice(-120);
+}
+function relojTxt(){
+  const ks=Object.keys(S.reloj||{}).filter(k=>{const d=daysSince(k);return d>=0&&d<14;}).sort();
+  if(!ks.length)return '';
+  const f=k=>{const x=S.reloj[k];return `${k}: `+[x.hrv&&`HRV ${x.hrv} ms`,x.restingHR&&`FC reposo ${x.restingHR}`,x.sleepH&&`sueño ${x.sleepH} h`].filter(Boolean).join(', ');};
+  const l=ks.filter(k=>S.reloj[k].hrv||S.reloj[k].restingHR||S.reloj[k].sleepH).map(f);
+  return l.length?`\n\nDATOS DIARIOS DEL APPLE WATCH (medidos, últimos 14 días; mandan sobre los valores repetidos de arriba):\n- ${l.join('\n- ')}`:'';
+}
+
+/* --- pedir la semana --- */
+function pedirHTML(){
+  if(!atalayaOn())return '';
+  return `<div class="card" id="pedir-box" style="background:var(--surface2)">
+    <div class="fw6 mb-6">📡 Sin copiar ni pegar</div>
+    <p class="note mb-9">Envía el mensaje a Atalaya y pídeselo a Claude con una frase. El plan llega aquí y lo revisas antes de aplicarlo.</p>
+    <button class="btn btn-primary btn-block" id="pedir-btn" onclick="pedirPlanAtalaya()">1 · Pedir la semana a Claude</button>
+    <div id="pedir-msg" class="note mt-6" role="status"></div></div>
+    <p class="note mb-9">O, como hasta ahora, copiando el mensaje:</p>`;
+}
+async function pedirPlanAtalaya(){
+  const b=document.getElementById('pedir-btn'),m=document.getElementById('pedir-msg');
+  if(b){b.disabled=true;b.textContent='Enviando…';}
+  const app=/^https:/.test(location.protocol)?(location.origin+location.pathname).slice(0,300):'';
+  const ok=await atalayaSync({ask:{weekStart:fmt(weekDates(S.currentWeek)[0]),prompt:window._prompt||'',app}});
+  if(!document.getElementById('pedir-btn'))return;
+  b.disabled=false;b.textContent=ok?'✓ Enviado · volver a enviar':'1 · Pedir la semana a Claude';
+  m.innerHTML=ok?`<p class="mb-9">Ahora pega esta frase en Claude: <b>«${FRASE_CLAUDE}»</b>. Atalaya te avisará cuando el plan esté listo.</p>
+    <button class="btn btn-primary btn-block" onclick="abrirClaudeFrase()">2 · Copiar la frase y abrir Claude</button>`:esc(S.atalaya.error||'No se ha enviado.');
+}
+function abrirClaudeFrase(){
+  try{navigator.clipboard.writeText(FRASE_CLAUDE).catch(()=>{});}catch(e){}
+  window.open(_proyectoOk(S.claudeProyecto)?S.claudeProyecto:'https://claude.ai/new','_blank','noopener'); // en el mismo gesto: Safari no lo bloquea
+}
+/* --- recibir el plan --- */
+function _semanaDe(lunes){const d=daysBetween(fmt(weekDates(0)[0]),lunes);return d==null||d%7?null:d/7;}
+function renderPlanListo(){
+  const p=S.planRecibido,q=S.peticion;let h='';
+  if(p){
+    const off=_semanaDe(p.weekStart),pasada=off==null||off<0;
+    h=`<div class="card" style="border-color:var(--accent)"><div class="fw6">✨ Tu semana del ${esc(_fechaCorta(p.weekStart))} está lista</div>
+      <div class="note mt-6">${pasada?'Es de una semana que ya ha pasado.':`${p.plan.sesiones_ia.length} ${p.plan.sesiones_ia.length===1?'sesión':'sesiones'} de tu entrenador. Nada cambia hasta que la apliques.`}</div>
+      <div class="avisos-b">${pasada?'':'<button class="btn btn-sm btn-primary" onclick="revisarPlanRecibido()">Revisar y aplicar</button>'}<button class="btn btn-sm" onclick="descartarPlanRecibido()">Descartar</button></div></div>`;
+  }else if(q&&_semanaDe(q.weekStart)>=0)
+    h=`<div class="card"><div class="fw6">⏳ Esperando el plan del ${esc(_fechaCorta(q.weekStart))}</div>
+      <div class="note mt-6">Pídeselo a Claude con la frase «${FRASE_CLAUDE}».</div>
+      <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="abrirClaudeFrase()">Copiar la frase y abrir Claude</button><button class="btn btn-sm" onclick="atalayaSync()">Comprobar</button></div></div>`;
+  ['plan-listo','plan-listo2'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=h;});
+}
+function revisarPlanRecibido(){
+  const p=S.planRecibido;if(!p)return;
+  const off=_semanaDe(p.weekStart);if(off==null||off<0)return;
+  EXC.off=off;S.currentWeek=off;save();renderCal();
+  openBridge('adapt');
+  const inp=document.getElementById('bridge-in');if(!inp)return; // faltan datos del perfil: ya se ha avisado
+  inp.value=JSON.stringify(p.plan);window._deAtalaya=true;
+  previewBridge();
+}
+function descartarPlanRecibido(){
+  if(!confirm('¿Descartar este plan? No se ha aplicado nada.'))return;
+  S.planRecibido=null;save();renderPlanListo();
+}
+/* --- ajustes --- */
+function renderAtalaya(msg){
+  const el=document.getElementById('ata-body');if(!el)return;
+  const A=S.atalaya||{};
+  if(!atalayaOn()){
+    el.innerHTML=`<p class="note mb-9">Conecta tu Atalaya para pedir la semana a Claude sin copiar y pegar, y para recibir HRV, sueño y pulso del Apple Watch. Tu mensaje semanal y tus sesiones pasan por tu servidor de Atalaya; sin conectar, no sale nada.</p>
+      <div class="field"><label>Código de conexión (Atalaya → Settings → FitCoach → «For FitCoach»)</label>
+        <input type="password" id="ata-cod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#…"></div>
+      <button class="btn btn-primary btn-block" onclick="conectarAtalaya()">Conectar</button>
+      <div class="note mt-6" role="status">${esc(msg||'')}</div>`;
+    return;
+  }
+  const ks=Object.keys(S.reloj||{}).sort(),u=ks[ks.length-1];
+  el.innerHTML=`<p class="note mb-9">${A.error?`<b style="color:var(--warn)">${esc(A.error)}</b>`:`<b style="color:var(--accent)">Conectado</b>${A.lastAt?` · última vez ${esc(new Date(A.lastAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}`:''}`}</p>
+    <p class="note mb-9">${u?`Reloj: último dato del ${esc(_fechaCorta(u))} · ${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
+    <button class="btn btn-block" onclick="atalayaSync()">🔄 Sincronizar ahora</button>
+    <button class="btn btn-block mt-8" onclick="desconectarAtalaya()">Desconectar</button>`;
+}
+async function conectarAtalaya(){
+  const c=leerCodigoAtalaya((document.getElementById('ata-cod')||{}).value);
+  if(!c){renderAtalaya('Ese código no es válido. Cópialo entero desde Atalaya: empieza por https:// y lleva una #.');return;}
+  S.atalaya={url:c.url,key:c.key,lastAt:'',have:'',error:''};
+  if(await atalayaSync())return;
+  const e=S.atalaya.error||'No se ha podido conectar.';
+  S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};save();renderAtalaya(e);
+}
+function desconectarAtalaya(){
+  if(!confirm('¿Desconectar Atalaya? Los datos ya recibidos se quedan en el móvil.'))return;
+  S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};S.peticion=null;save();
+  clearInterval(_ataReloj);_ataReloj=null;renderAtalaya();renderPlanListo();
+}
+
 /* Service worker */
 if('serviceWorker' in navigator){
   try{
@@ -8622,6 +9063,9 @@ if('serviceWorker' in navigator){
 /* Arranque */
 loadProfile();renderDayChips();renderCal();renderProg();renderNutri();renderHealth();updateImportInfo();renderFsChips();renderMeso();
 setWeekHeader();
+renderAtalaya();
+atalayaSync({auto:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)atalayaSync({auto:true});});
 </script>
 
 </body>
