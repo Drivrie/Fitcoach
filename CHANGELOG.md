@@ -8,6 +8,19 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v103 · «Sincronizar ahora» responde
+
+**Por qué.** En el iPhone el botón parecía no funcionar. Sincronizaba, pero no cambiaba nada a la vista.
+
+- Al tocarlo pone «Sincronizando…» y después «✓ Sincronizado a las…» o el motivo del fallo. «Comprobar» también contesta.
+- La tarjeta enseña los valores del último día del reloj, no solo la fecha.
+- Una petición colgada se corta a los 20 s; antes podía dejar el botón sin respuesta hasta reabrir la app.
+
+**Comprobado.** 917 OK en las cinco zonas.
+
+**Pendiente en el iPhone**
+- Tocar el botón y ver la confirmación.
+
 ## v102 · Un solo botón para generar la semana
 
 **Por qué.** Con la v101 aún había que copiar una frase, abrir Claude y pegarla.

@@ -718,7 +718,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 102</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 103</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -8871,8 +8871,11 @@ async function _atalayaPedir(op){
   if(op.ask){body.ask=op.ask;if(op.run)body.run=true;}
   let arranque=null;
   let err='';
+  /* v103: iOS puede dejar una petición colgada al suspender la app; sin límite, _ataEnCurso no se soltaba
+     y el botón dejaba de responder hasta reabrirla. */
+  const corte=new AbortController(),reloj=setTimeout(()=>corte.abort(),ATA_ESPERA);
   try{
-    const r=await fetch(A.url+'/api/fitcoach/in/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+A.key},body:JSON.stringify(body)});
+    const r=await fetch(A.url+'/api/fitcoach/in/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+A.key},body:JSON.stringify(body),signal:corte.signal});
     const j=await r.json().catch(()=>null);
     if(S.atalaya!==A)return false; // se desconectó o se restauró una copia mientras tanto
     if(!r.ok||!j)err=r.status===401?'Atalaya no acepta la clave. Crea otra en Atalaya → Settings → FitCoach.':'Atalaya ha respondido con un error ('+r.status+').';
@@ -8890,12 +8893,27 @@ async function _atalayaPedir(op){
       if(op.run&&!(arranque&&arranque.started))A.motivo=(arranque&&arranque.error)||'Atalaya no ha podido arrancar a Claude.';else A.motivo='';
     }
   }catch(e){err='No se ha podido hablar con Atalaya. Comprueba la conexión; tus datos siguen en el móvil.';}
+  clearTimeout(reloj);
   if(S.atalaya!==A)return false;
   A.error=err;save();
-  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();pintarGenerar();
+  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();pintarGenerar();renderHealth();
   _vigilarPlan();
   return !err;
 }
+var ATA_ESPERA=20000;
+/* v103: antes el botón sincronizaba sin decir nada y parecía roto. Ahora se ve que trabaja y qué ha llegado. */
+async function sincronizarAhora(b){
+  const enAjustes=b.id==='ata-sync',txt=b.textContent;
+  b.disabled=true;b.textContent='Sincronizando…';
+  const ok=await atalayaSync({ya:true});
+  if(b.isConnected){b.disabled=false;b.textContent=txt;}
+  if(enAjustes){ // la tarjeta se ha vuelto a pintar: el mensaje va en la nueva
+    const m=document.getElementById('ata-msg');if(!m)return;
+    m.style.display='';m.textContent=ok?'✓ Sincronizado a las '+new Date().toLocaleTimeString('es-ES')+'.':'No se ha podido sincronizar. El motivo está arriba.';
+  }else if(!S.planRecibido)alert(ok?'Todavía no hay plan. Atalaya te avisará cuando esté.':(S.atalaya.error||'No se ha podido comprobar.'));
+}
+function _datosReloj(k){const x=S.reloj[k]||{};
+  return [x.hrv&&`HRV ${_nSer(x.hrv)} ms`,x.restingHR&&`pulso en reposo ${_nSer(x.restingHR)}`,x.sleepH&&`sueño ${_nSer(x.sleepH)} h`,x.vo2max&&`VO₂máx ${_nSer(x.vo2max)}`,x.weight&&`peso ${_nSer(x.weight)} kg`,x.bodyFat&&`grasa ${_nSer(x.bodyFat)} %`].filter(Boolean).join(', ');}
 // Con una petición hecha y la app a la vista, se mira cada 30 s si ha llegado el plan
 function _vigilarPlan(){
   const hace=S.peticion&&S.peticion.at?Date.now()-new Date(S.peticion.at).getTime():Infinity;
@@ -9012,11 +9030,11 @@ function renderPlanListo(){
     const min=_minEspera(),tarde=min>=15;
     h=`<div class="card"><div class="fw6">⏳ Claude está preparando tu semana del ${esc(_fechaCorta(q.weekStart))}</div>
       <div class="sess-m mt-6">${tarde?`Han pasado ${min} min, más de lo normal. Mira qué ha pasado en Claude o vuelve a pedirla.`:'Puedes cerrar la app. Atalaya te avisará y el plan aparecerá aquí para revisarlo.'}</div>
-      <div class="avisos-b">${q.url?`<a class="btn btn-sm nodec" href="${esc(q.url)}" target="_blank" rel="noopener">Ver a Claude</a>`:''}<button class="btn btn-sm" onclick="atalayaSync()">Comprobar</button><button class="btn btn-sm" onclick="olvidarPeticion()">Dejar de esperar</button></div></div>`;
+      <div class="avisos-b">${q.url?`<a class="btn btn-sm nodec" href="${esc(q.url)}" target="_blank" rel="noopener">Ver a Claude</a>`:''}<button class="btn btn-sm" onclick="sincronizarAhora(this)">Comprobar</button><button class="btn btn-sm" onclick="olvidarPeticion()">Dejar de esperar</button></div></div>`;
   }else if(q&&_semanaDe(q.weekStart)>=0)
     h=`<div class="card"><div class="fw6">⏳ Esperando el plan del ${esc(_fechaCorta(q.weekStart))}</div>
       <div class="note mt-6">Pídeselo a Claude con la frase «${FRASE_CLAUDE}».</div>
-      <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="abrirClaudeFrase()">Copiar la frase y abrir Claude</button><button class="btn btn-sm" onclick="atalayaSync()">Comprobar</button></div></div>`;
+      <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="abrirClaudeFrase()">Copiar la frase y abrir Claude</button><button class="btn btn-sm" onclick="sincronizarAhora(this)">Comprobar</button></div></div>`;
   ['plan-listo','plan-listo2'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=h;});
 }
 function olvidarPeticion(){S.peticion=null;save();renderPlanListo();}
@@ -9047,9 +9065,10 @@ function renderAtalaya(msg){
   }
   const ks=Object.keys(S.reloj||{}).sort(),u=ks[ks.length-1];
   el.innerHTML=`<p class="note mb-9">${A.error?`<b style="color:var(--warn)">${esc(A.error)}</b>`:`<b style="color:var(--accent)">Conectado</b>${A.lastAt?` · última vez ${esc(new Date(A.lastAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}`:''}`}</p>
-    <p class="note mb-9">${u?`Reloj: último dato del ${esc(_fechaCorta(u))} · ${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
+    <p class="note mb-9">${u?`Reloj, ${esc(_fechaCorta(u))}: ${esc(_datosReloj(u))}. ${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
     <p class="note mb-9">Semana con un botón: ${A.auto?'activada.':'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
-    <button class="btn btn-block" onclick="atalayaSync()">🔄 Sincronizar ahora</button>
+    <button class="btn btn-block" id="ata-sync" onclick="sincronizarAhora(this)">🔄 Sincronizar ahora</button>
+    <div class="note mt-6" id="ata-msg" role="status" style="display:none"></div>
     <button class="btn btn-block mt-8" onclick="desconectarAtalaya()">Desconectar</button>`;
 }
 async function conectarAtalaya(){

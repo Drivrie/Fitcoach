@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v102
-   Uso: node test-v102.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v103
+   Uso: node test-v103.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v102 M: versión en el pie',/FitCoach IA · versión 102</.test(HTML));
+    t('v88→v103 M: versión en el pie',/FitCoach IA · versión 103</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v102 M: la caché del service worker cambia de nombre',/fitcoach-v102/.test(fs.readFileSync(sw,'utf8')));
+      t('v103 M: la caché del service worker cambia de nombre',/fitcoach-v103/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2664,6 +2664,28 @@ async function seccion41(){
     t('v102 F: si Claude no arranca, dice por qué y deja la vía de la frase',/límite de uso/.test(doc(w,'gen-msg').textContent)&&/Copiar la frase/.test(doc(w,'plan-listo2').textContent)&&!doc(w,'gen-btn').disabled);
     w=mk(null,false);await w.generarSemana();
     t('v102 F: sin la tarea, el botón hace lo de siempre',w.__p.length===0&&!!doc(w,'copy-btn'));
+  }
+  // G. v103 · el botón de sincronizar responde
+  if(!boot(null).sincronizarAhora)t('v103: sincronizarAhora existe',false);
+  else{
+    const avisos=[];const w=boot(estadoRevision(),{ahora:AHORA});w.alert=m=>avisos.push(m);
+    w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:false};let suelta;
+    w.fetch=()=>new Promise(r=>{suelta=()=>r({ok:true,status:200,json:()=>Promise.resolve({at:'x',plan:null,health:[{day:'2026-12-09',hrv:49.2,restingHR:51}]})});});
+    w.tab('set');const b=doc(w,'ata-sync');w.sincronizarAhora(b);
+    t('v103 G: al tocar se ve que trabaja',b.disabled&&b.textContent==='Sincronizando…');
+    suelta();await new Promise(r=>setTimeout(r,30));
+    t('v103 G: al acabar lo confirma con la hora',/✓ Sincronizado a las/.test(doc(w,'ata-msg').textContent)&&!doc(w,'ata-sync').disabled);
+    t('v103 G: y enseña los datos del reloj',/HRV 49,2 ms, pulso en reposo 51/.test(doc(w,'ata-body').textContent));
+    w.fetch=()=>Promise.reject(new Error('red'));w.sincronizarAhora(doc(w,'ata-sync'));await new Promise(r=>setTimeout(r,30));
+    t('v103 G: sin red lo dice y se puede repetir',/No se ha podido/.test(doc(w,'ata-msg').textContent)&&!doc(w,'ata-sync').disabled);
+    w.ATA_ESPERA=20;w.fetch=(u,o)=>new Promise((_,no)=>o.signal.addEventListener('abort',()=>no(new Error('corte'))));
+    const r=await Promise.race([w.atalayaSync({ya:true}),new Promise(x=>setTimeout(()=>x('colgado'),1500))]);
+    t('v103 G: una petición colgada se corta y no bloquea el botón',r===false,String(r));
+    w.fetch=()=>Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({at:'x',plan:null,health:[]})});
+    w.S.peticion={weekStart:'2026-12-14',at:AHORA,auto:true,url:''};w.tab('plan');w.renderPlanListo();
+    await w.sincronizarAhora([...doc(w,'plan-listo2').querySelectorAll('button')].find(x=>x.textContent==='Comprobar'));
+    t('v103 G: «Comprobar» también contesta',avisos.some(m=>/Todavía no hay plan/.test(m)));
+    w.S.peticion=null;w._vigilarPlan();
   }
   // E. reloj
   {
