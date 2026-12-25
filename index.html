@@ -35,7 +35,9 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;
   background:var(--bg);color:var(--text);font-size:calc(15px*var(--fs));line-height:1.5;
-  padding-top:var(--safe-top);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+  padding-top:var(--safe-top);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;
+  /* v104: si la página es más corta que la pantalla (Más), iOS arrastra también la barra fija al tirar de ella */
+  min-height:calc(100vh + 1px)}
 .app{max-width:480px;margin:0 auto;padding-bottom:calc(76px + var(--safe-bot))}
 .header{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;
   position:sticky;top:0;background:rgba(15,20,25,.92);backdrop-filter:blur(12px);z-index:20;border-bottom:1px solid var(--border)}
@@ -718,7 +720,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 103</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 104</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -8793,6 +8795,8 @@ function avisosLista(){
     a.push({id:'recup',txt:`Tu recuperación ha empeorado esta semana: HRV ${Math.round(hv.dif)} % y pulso en reposo +${Math.round(fc.ult-fc.base)} frente a lo habitual en ti.`,b:'Revisar la semana',fn:'abrirRevision()'});
   const mo=molestiasRepetidas()[0];
   if(mo&&diasRevisables().length)a.push({id:'dolor-'+mo.zona,txt:`Has marcado molestias en ${mo.zona} ${mo.n} veces en 14 días.`,b:'Revisar la semana',fn:'abrirRevision()'});
+  const rl=Object.keys(S.reloj||{}).sort().pop(),rd=rl?daysSince(rl):null;
+  if(atalayaOn()&&rd!=null&&rd>=3)a.push({id:'reloj',txt:`El reloj lleva ${rd} días sin enviar datos. Puede que la automatización del Atajo no se esté ejecutando.`,b:'Ver la conexión',fn:'irAAtalaya()'});
   const te=tecnicaDudosa()[0];
   if(te)a.push({id:'tec-'+te.nombre,txt:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}». Así la carga no sube.`,b:'Preguntar a mi entrenador',
     preg:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}»: dime qué suele fallar, una consigna para corregirlo y una variante más fácil si hace falta.`});
@@ -8826,6 +8830,7 @@ function avisoHacer(i){
   const f=x.fn.match(/^(\w+)\((\d*)\)$/);if(f&&window[f[1]])window[f[1]](f[2]===''?undefined:+f[2]);
 }
 function avisoLuego(i){const x=_avisos[i];if(!x)return;S.avisosOff[x.id]=todayKey();save();renderAvisos();}
+function irAAtalaya(){tab('set');}
 function irAMedir(){tab('nutri');const e=document.getElementById('nq-cintura');if(e){try{e.scrollIntoView({block:'center'});}catch(_){}e.focus();}}
 function pintarInsight(){
   const e=document.getElementById('insight'),b=document.getElementById('insight-mas');if(!e||!b)return;
@@ -8882,6 +8887,7 @@ async function _atalayaPedir(op){
     else{
       A.lastAt=new Date().toISOString();
       mezclarReloj(j.health);
+      if(typeof j.healthAt==='string')A.relojAt=j.healthAt; // v104: cuándo llegó el último envío del Atajo
       A.auto=j.auto===true;
       arranque=j.run||null;
       const p=j.plan;
@@ -8912,6 +8918,7 @@ async function sincronizarAhora(b){
     m.style.display='';m.textContent=ok?'✓ Sincronizado a las '+new Date().toLocaleTimeString('es-ES')+'.':'No se ha podido sincronizar. El motivo está arriba.';
   }else if(!S.planRecibido)alert(ok?'Todavía no hay plan. Atalaya te avisará cuando esté.':(S.atalaya.error||'No se ha podido comprobar.'));
 }
+function _horaCorta(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});}
 function _datosReloj(k){const x=S.reloj[k]||{};
   return [x.hrv&&`HRV ${_nSer(x.hrv)} ms`,x.restingHR&&`pulso en reposo ${_nSer(x.restingHR)}`,x.sleepH&&`sueño ${_nSer(x.sleepH)} h`,x.vo2max&&`VO₂máx ${_nSer(x.vo2max)}`,x.weight&&`peso ${_nSer(x.weight)} kg`,x.bodyFat&&`grasa ${_nSer(x.bodyFat)} %`].filter(Boolean).join(', ');}
 // Con una petición hecha y la app a la vista, se mira cada 30 s si ha llegado el plan
@@ -9065,7 +9072,7 @@ function renderAtalaya(msg){
   }
   const ks=Object.keys(S.reloj||{}).sort(),u=ks[ks.length-1];
   el.innerHTML=`<p class="note mb-9">${A.error?`<b style="color:var(--warn)">${esc(A.error)}</b>`:`<b style="color:var(--accent)">Conectado</b>${A.lastAt?` · última vez ${esc(new Date(A.lastAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}`:''}`}</p>
-    <p class="note mb-9">${u?`Reloj, ${esc(_fechaCorta(u))}: ${esc(_datosReloj(u))}. ${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
+    <p class="note mb-9">${u?`Reloj, ${esc(_fechaCorta(u))}: ${esc(_datosReloj(u))}. ${A.relojAt?`Recibido el ${esc(_horaCorta(A.relojAt))}. `:''}${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
     <p class="note mb-9">Semana con un botón: ${A.auto?'activada.':'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
     <button class="btn btn-block" id="ata-sync" onclick="sincronizarAhora(this)">🔄 Sincronizar ahora</button>
     <div class="note mt-6" id="ata-msg" role="status" style="display:none"></div>

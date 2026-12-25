@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v103** · Última revisión: diciembre 2026
+**Versión actual: v104** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -220,7 +220,7 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
     a mano la frase y el copiar y pegar.
 
 ## Estado de los datos
-v102 añade `atalaya.auto` y `atalaya.motivo`, y `auto` y `url` en `peticion`.
+v104 añade `atalaya.relojAt` (ISO del último envío del Atajo). v102 añade `atalaya.auto` y `atalaya.motivo`, y `auto` y `url` en `peticion`.
 v101 añade `atalaya` `{url,key,lastAt,have,error}`, `peticion` `{weekStart,at}|null`, `planRecibido`
 `{weekStart,savedAt,plan}|null`, `reloj` `{fecha:{hrv,restingHR,sleepH,vo2max,weight,bodyFat}}`, `avisosOff`
 `{idAviso:fecha}` y `verificado:true` en registros de cardio confirmados por el usuario.

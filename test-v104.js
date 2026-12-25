@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v103
-   Uso: node test-v103.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v104
+   Uso: node test-v104.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v103 M: versión en el pie',/FitCoach IA · versión 103</.test(HTML));
+    t('v88→v104 M: versión en el pie',/FitCoach IA · versión 104</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v103 M: la caché del service worker cambia de nombre',/fitcoach-v103/.test(fs.readFileSync(sw,'utf8')));
+      t('v104 M: la caché del service worker cambia de nombre',/fitcoach-v104/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2686,6 +2686,20 @@ async function seccion41(){
     await w.sincronizarAhora([...doc(w,'plan-listo2').querySelectorAll('button')].find(x=>x.textContent==='Comprobar'));
     t('v103 G: «Comprobar» también contesta',avisos.some(m=>/Todavía no hay plan/.test(m)));
     w.S.peticion=null;w._vigilarPlan();
+  }
+  // H. v104 · saber si el Atajo se ejecuta
+  {
+    t('v104 H: la página nunca es más corta que la pantalla',/body\{[^}]*min-height:calc\(100vh \+ 1px\)/.test(HTML));
+    const w=boot(estadoRevision(),{ahora:AHORA});w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:false};
+    w.fetch=()=>Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({at:'x',plan:null,health:[{day:'2026-12-08',hrv:50}],healthAt:new Date('2026-12-08T23:00:00').toISOString()})});
+    w.tab('set');await w.atalayaSync({ya:true});
+    t('v104 H: dice cuándo llegó el último envío',/Recibido el 8\/12, 23:00/.test(doc(w,'ata-body').textContent),doc(w,'ata-body').textContent);
+    t('v104 H: con datos recientes no avisa',!w.avisosLista().some(x=>x.id==='reloj'));
+    w.S.reloj={'2026-12-05':{hrv:50}};
+    t('v104 H: si deja de llegar, avisa con su botón',w.avisosLista().some(x=>x.id==='reloj'&&/4 días/.test(x.txt)));
+    w._avisosTodos=true;w.renderAvisos();w.avisoHacer(w.avisosLista().findIndex(x=>x.id==='reloj'));
+    t('v104 H: y lleva a la conexión',w.document.querySelector('.screen.active').id==='s-set');
+    w.S.atalaya.key='';t('v104 H: sin conectar no avisa',!w.avisosLista().some(x=>x.id==='reloj'));
   }
   // E. reloj
   {

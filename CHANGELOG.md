@@ -8,6 +8,20 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v104 · Saber si el Atajo del reloj se ejecuta, y la barra de Más fija
+
+- Ajustes → Atalaya dice cuándo llegó el último envío del reloj («Recibido el 25/12, 23:00»). Necesita Atalaya con
+  `healthAt`; con una versión anterior no se muestra.
+- Si pasan 3 días sin datos, sale un aviso en Hoy.
+- En Más, la barra inferior se movía al tirar de la página: era la única pantalla más corta que el móvil y iOS
+  la arrastraba entera. Ahora la página siempre llena la pantalla.
+
+**Comprobado.** 923 OK en las cinco zonas.
+
+**Pendiente en el iPhone**
+- Que la barra de Más ya no se mueva (el rebote de iOS no se puede reproducir en el ordenador).
+- Que el Atajo de las 23:00 funcione con el móvil bloqueado.
+
 ## v103 · «Sincronizar ahora» responde
 
 **Por qué.** En el iPhone el botón parecía no funcionar. Sincronizaba, pero no cambiaba nada a la vista.
