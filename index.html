@@ -737,7 +737,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 105</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 106</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -8966,14 +8966,14 @@ async function sincronizarAhora(b){
 }
 function _horaCorta(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});}
 function _datosReloj(k){const x=S.reloj[k]||{};
-  return [x.hrv&&`HRV ${_nSer(x.hrv)} ms`,x.restingHR&&`pulso en reposo ${_nSer(x.restingHR)}`,x.sleepH&&`sueño ${_nSer(x.sleepH)} h`,x.vo2max&&`VO₂máx ${_nSer(x.vo2max)}`,x.weight&&`peso ${_nSer(x.weight)} kg`,x.bodyFat&&`grasa ${_nSer(x.bodyFat)} %`].filter(Boolean).join(', ');}
+  return [x.hrv&&`HRV ${_nSer(x.hrv)} ms`,x.restingHR&&`pulso en reposo ${_nSer(x.restingHR)}`,x.sleepH&&`sueño ${_nSer(x.sleepH)} h`,x.vo2max&&`VO₂máx ${_nSer(x.vo2max)}`,x.weight&&`peso ${_nSer(x.weight)} kg`,x.bodyFat&&`grasa ${_nSer(x.bodyFat)} %`,x.steps&&`${x.steps} pasos`,x.activeKcal&&`${x.activeKcal} kcal activas`].filter(Boolean).join(', ');}
 // Con una petición hecha y la app a la vista, se mira cada 30 s si ha llegado el plan
 function _vigilarPlan(){
   const hace=S.peticion&&S.peticion.at?Date.now()-new Date(S.peticion.at).getTime():Infinity;
   if(!S.peticion||hace>3600000){clearInterval(_ataReloj);_ataReloj=null;return;}
   if(!_ataReloj)_ataReloj=setInterval(()=>{if(!document.hidden)atalayaSync({auto:true});},30000);
 }
-const RELOJ_RANGO={hrv:[5,300],restingHR:[25,130],sleepH:[1,16],vo2max:[10,90],weight:[30,300],bodyFat:[3,70]};
+const RELOJ_RANGO={hrv:[5,300],restingHR:[25,130],sleepH:[1,16],vo2max:[10,90],weight:[30,300],bodyFat:[3,70],steps:[1,100000],activeKcal:[1,10000]}; // v106: pasos y energía, solo días completos
 function mezclarReloj(dias){
   if(!Array.isArray(dias))return;
   const hoy=todayKey();let hay=false;
@@ -8994,6 +8994,7 @@ function mezclarReloj(dias){
     const snap={};
     const pon=(k,v,dec)=>{if(v!=null)snap[k]=dec?Math.round(v*10)/10:Math.round(v);};
     pon('restingHR',med('restingHR'));pon('hrv',med('hrv'));pon('avgSleepH',med('sleepH'),1);pon('vo2max',ult('vo2max'),1);pon('bodyFat',ult('bodyFat'),1);
+    pon('avgSteps',med('steps'));pon('avgActiveKcal',med('activeKcal')); // v106
     if(Object.keys(snap).length){
       const fecha=enSem[enSem.length-1];
       S.healthLog=(S.healthLog||[]).filter(x=>x.reloj!==lunes);
@@ -9011,11 +9012,20 @@ function mezclarReloj(dias){
   S.weightLog.sort((a,b)=>a.date<b.date?-1:1);
   if(S.weightLog.length>120)S.weightLog=S.weightLog.slice(-120);
 }
+/* v106 · Qué datos llegan solos y cuáles no: así se ve qué falta en el Atajo y qué hay que seguir
+   apuntando a mano. El VO₂máx y la báscula no se miden cada día: se les da más margen. */
+const RELOJ_LISTA=[['hrv','HRV',7],['restingHR','pulso en reposo',7],['sleepH','sueño',7],['steps','pasos',7],['activeKcal','energía activa',7],['vo2max','VO₂máx',30],['weight','peso',30],['bodyFat','% de grasa',30]];
+function llegaTxt(){
+  if(!Object.keys(S.reloj||{}).length)return '';
+  const si=[],no=[];
+  RELOJ_LISTA.forEach(([k,l,d])=>(Object.keys(S.reloj).some(f=>S.reloj[f][k]>0&&daysSince(f)<=d)?si:no).push(l));
+  return `<p class="note mb-9">Llega solo: ${si.join(', ')||'nada todavía'}.${no.length?` <b>No llega: ${no.join(', ')}.</b> Añádelo al Atajo o apúntalo a mano.`:' No hace falta importar nada a mano, salvo la cintura.'}</p>`;
+}
 function relojTxt(){
   const ks=Object.keys(S.reloj||{}).filter(k=>{const d=daysSince(k);return d>=0&&d<14;}).sort();
   if(!ks.length)return '';
-  const f=k=>{const x=S.reloj[k];return `${k}: `+[x.hrv&&`HRV ${x.hrv} ms`,x.restingHR&&`FC reposo ${x.restingHR}`,x.sleepH&&`sueño ${x.sleepH} h`].filter(Boolean).join(', ');};
-  const l=ks.filter(k=>S.reloj[k].hrv||S.reloj[k].restingHR||S.reloj[k].sleepH).map(f);
+  const f=k=>{const x=S.reloj[k];return `${k}: `+[x.hrv&&`HRV ${x.hrv} ms`,x.restingHR&&`FC reposo ${x.restingHR}`,x.sleepH&&`sueño ${x.sleepH} h`,x.steps&&`${x.steps} pasos`,x.activeKcal&&`${x.activeKcal} kcal activas`].filter(Boolean).join(', ');};
+  const l=ks.filter(k=>S.reloj[k].hrv||S.reloj[k].restingHR||S.reloj[k].sleepH||S.reloj[k].steps||S.reloj[k].activeKcal).map(f);
   return l.length?`\n\nDATOS DIARIOS DEL APPLE WATCH (medidos, últimos 14 días; mandan sobre los valores repetidos de arriba):\n- ${l.join('\n- ')}`:'';
 }
 
@@ -9119,6 +9129,7 @@ function renderAtalaya(msg){
   const ks=Object.keys(S.reloj||{}).sort(),u=ks[ks.length-1];
   el.innerHTML=`<p class="note mb-9">${A.error?`<b style="color:var(--warn)">${esc(A.error)}</b>`:`<b style="color:var(--accent)">Conectado</b>${A.lastAt?` · última vez ${esc(new Date(A.lastAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}`:''}`}</p>
     <p class="note mb-9">${u?`Reloj, ${esc(_fechaCorta(u))}: ${esc(_datosReloj(u))}. ${A.relojAt?`Recibido el ${esc(_horaCorta(A.relojAt))}. `:''}${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
+    ${llegaTxt()}
     <p class="note mb-9">${ultimoEntrenoTxt()}</p>
     <p class="note mb-9">Semana con un botón: ${A.auto?'activada.':'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
     <button class="btn btn-block" id="ata-sync" onclick="sincronizarAhora(this)">🔄 Sincronizar ahora</button>
