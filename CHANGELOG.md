@@ -8,6 +8,35 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v105 · Guiar mejor, auditar cada bloque y entrenos del reloj
+
+**Por qué.** La auditoría de la v100 decía que la app planifica bien pero vigila y audita poco: 40 de 84 técnicas
+marcadas «dudosa» sin saber por qué, molestias sin seguimiento, bloques que acababan sin balance y carreras copiadas
+a mano (de ahí los 40,01 km).
+
+- **Entrenos del reloj.** Atalaya recibe los entrenos de un segundo Atajo y Hoy ofrece registrarlos: rellena duración,
+  distancia, kcal y pulso, y el usuario guarda. No se registra nada solo. Lo ya apuntado a mano ese día y del mismo tipo
+  no se ofrece. En la sesión de fuerza, tiempo, kcal y pulso también salen del reloj.
+- **Técnica dudosa.** Pregunta qué ha fallado, da una consigna, la recuerda la próxima vez y se lo cuenta a Claude.
+- **Series de aproximación** calculadas (50 % × 8 y 75 % × 4) con las mancuernas disponibles, solo en el primer
+  ejercicio pesado de cada mitad del cuerpo. Claude deja de escribirlas en el calentamiento.
+- **Molestias del 0 al 10.** Tras una articular, Hoy pregunta cada día. Con dos respuestas seguidas a 0 se da por pasada
+  y los ejercicios vuelven; con 7 o más, o si sube 3, propone revisar la semana y consultar a un profesional.
+- **Informe del bloque** en Progreso: qué funciona, qué no y qué cambiaría. Va en el mensaje, y al empezar bloque Claude
+  añade su balance (`mesociclo.balance_bloque`).
+- **Pruebas repetibles**: máximas repeticiones de un ejercicio, y 20 min a la misma velocidad comparando el pulso.
+- **Hoy** abre siempre por hoy; los avisos van plegados debajo del día. **Perfil** plegado, con un resumen en cada tarjeta.
+
+Los umbrales (50/75 %, 0-10, 2,5 %, 30 %…) y el protocolo de la carrera son convenciones de práctica, no límites validados.
+
+**Comprobado.** 968 OK en las cinco zonas; seis combinaciones de pantalla y letra sin errores ni desbordamiento;
+recorrido Atajo → Atalaya → FitCoach con datos simulados.
+
+**Pendiente en el iPhone**
+- El segundo Atajo (app Actions) y el sueño: nombres de las acciones, formato de fechas y permisos.
+- Registrar una carrera en cinta del reloj desde Hoy.
+- El reproductor con las series de aproximación y las opciones de técnica.
+
 ## v104 · Saber si el Atajo del reloj se ejecuta, y la barra de Más fija
 
 - Ajustes → Atalaya dice cuándo llegó el último envío del reloj («Recibido el 25/12, 23:00»). Necesita Atalaya con

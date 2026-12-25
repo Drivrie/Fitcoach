@@ -308,6 +308,13 @@ body{font-size:calc(15px*var(--fs))}
 .chip{min-height:44px}
 details.plg>summary{margin:-15px;padding:15px;min-height:44px;cursor:pointer;list-style:none}
 details.plg>summary::-webkit-details-marker{display:none}
+.prof-v{display:block;margin-top:3px;font-size:calc(12px*var(--fs));font-weight:400;color:var(--text2);text-transform:none;letter-spacing:0;line-height:1.35}
+.niv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.niv button{min-height:44px;min-width:0;padding:0;border-radius:11px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-size:calc(14px*var(--fs))}
+.niv button.sel{border-color:var(--accent);background:var(--bg);font-weight:700}
+.tec-f{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.tec-f .esf-b{flex:0 1 auto;height:auto;min-height:44px;padding:6px 12px}
+.inf-l{margin:4px 0 10px;padding-left:18px;font-size:calc(13px*var(--fs));line-height:1.5}
 details.plg>summary::after{content:'›';margin-left:auto;font-size:calc(18px*var(--fs));transition:transform .15s}
 details.plg[open]>summary::after{transform:rotate(90deg)}
 details.plg[open]>summary{margin-bottom:0}
@@ -338,15 +345,16 @@ details.plg[open]>summary{margin-bottom:0}
   <div id="s-cal" class="screen active">
     <div id="today-hero"></div>
     <div id="plan-listo"></div>
-    <div id="avisos"></div>
+    <div id="del-dia"></div>
     <div class="cal-grid" id="cal"></div>
-    <div class="legend">
+    <div class="legend" id="leyenda">
       <span><span class="d" style="background:var(--ai)"></span>Sesión IA</span>
       <span><span class="d" style="background:var(--ring-stand)"></span>Libre</span>
       <span><span class="d" style="background:var(--done)"></span>Completado</span>
     </div>
     <div id="day-panel"></div>
     <button class="btn btn-primary btn-block mt-6" onclick="openAdd()">＋ Añadir actividad libre</button>
+    <div id="avisos" class="mt-12"></div>
   </div>
 
   <!-- SESIÓN -->
@@ -395,6 +403,14 @@ details.plg[open]>summary{margin-bottom:0}
   <div id="s-prog" class="screen">
     <div class="stat-grid" id="stats"></div>
     <div class="card"><div class="card-t">🧭 ¿Voy bien?</div><div id="estado-obj"></div></div>
+    <details class="card plg" id="informe-card">
+      <summary class="card-t">🧾 Informe del bloque</summary>
+      <div id="informe-body"></div>
+    </details>
+    <details class="card plg" id="pruebas-card">
+      <summary class="card-t">🧪 Pruebas de fuerza y carrera</summary>
+      <div id="pruebas-body"></div>
+    </details>
     <details class="card plg">
       <summary class="card-t">🏆 Logros</summary>
       <div id="badges"></div>
@@ -450,8 +466,8 @@ details.plg[open]>summary{margin-bottom:0}
     <div class="install-banner" id="install-tip">
       <strong>📲 Instalar en iPhone:</strong> abre esta página en Safari → botón Compartir → "Añadir a pantalla de inicio". Se abrirá como app a pantalla completa y funcionará sin conexión.
     </div>
-    <div class="card">
-      <div class="card-t">Datos personales</div>
+    <details class="card plg" data-pv="datos">
+      <summary class="card-t"><span>Datos personales<span class="prof-v" id="pv-datos"></span></span></summary>
       <div class="row2">
         <div class="field"><label>Peso (kg)</label><input type="text" id="peso" placeholder="75" inputmode="decimal"></div>
         <div class="field"><label>Altura (cm)</label><input type="number" id="altura" placeholder="175" inputmode="numeric"></div>
@@ -465,17 +481,18 @@ details.plg[open]>summary{margin-bottom:0}
         <div class="stat"><div class="stat-v" id="b-tmb">—</div><div class="stat-l">TMB kcal</div></div>
         <div class="stat"><div class="stat-v" id="b-tdee">—</div><div class="stat-l">Gasto kcal</div></div>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-t">Estructura semanal</div>
+    </details>
+    <details class="card plg" data-pv="dias">
+      <summary class="card-t"><span>Estructura semanal<span class="prof-v" id="pv-dias"></span></span></summary>
       <label style="font-size:calc(11px*var(--fs));font-weight:600;color:#a99af9;text-transform:uppercase;letter-spacing:.5px">Días con sesión IA</label>
       <div id="ai-days" style="margin:6px 0 4px"></div>
       <p class="note" style="margin:0 0 12px;font-size:calc(11px*var(--fs))">Toca un día para alternar: <b>completo</b> (fuerza de ~50 min) → <b>·breve</b> (fuerza corta de 15-20 min para días con carrera, p. ej. martes y jueves) → quitar.</p>
       <label style="font-size:calc(11px*var(--fs));font-weight:600;color:#5ee0b0;text-transform:uppercase;letter-spacing:.5px">Días de entrenamiento libre</label>
       <div id="free-days" style="margin-top:6px"></div>
-    </div>
-    <div class="card">
-      <div class="card-t">Objetivo (puedes elegir varios)</div>
+    </details>
+    <details class="card plg" data-pv="obj">
+      <summary class="card-t"><span>Objetivo y metas<span class="prof-v" id="pv-obj"></span></span></summary>
+      <p class="note mb-6">Puedes elegir varios.</p>
       <div id="obj-chips" style="margin-bottom:4px"></div>
       <div id="obj-note" style="font-size:calc(12px*var(--fs));color:var(--text2);margin-top:6px"></div>
       <div class="fw6 mt-12 mb-6" style="font-size:calc(13px*var(--fs))">🎯 Metas con cifra (opcional)</div>
@@ -491,20 +508,20 @@ details.plg[open]>summary{margin-bottom:0}
         <div class="field flex1"><label>Fecha meta</label><input type="date" id="meta-fecha"></div>
       </div>
       <div class="field"><label>Otra meta (opcional)</label><input type="text" id="meta-nota" maxlength="200" placeholder="Ej: 10 dominadas seguidas, correr 10 km"></div>
-    </div>
-    <div class="card">
-      <div class="card-t">🩹 Limitaciones y lesiones</div>
+    </details>
+    <details class="card plg" data-pv="lim">
+      <summary class="card-t"><span>🩹 Limitaciones y lesiones<span class="prof-v" id="pv-lim"></span></span></summary>
       <p class="note mb-9">Si marcas una zona, el generador offline evita los ejercicios de mayor carga o impacto para esa zona, y se lo indicamos también a Claude en el mensaje semanal. Orientativo, no sustituye la valoración de un profesional; si hay dolor persistente o agudo, consúltalo antes de seguir entrenando esa zona.</p>
       <div id="limit-chips" style="margin-bottom:8px"></div>
       <div class="field"><label>Nota (opcional)</label><textarea id="limit-nota" placeholder="Ej: molestia en el hombro derecho al elevar por encima de la cabeza" class="u-mh60"></textarea></div>
-    </div>
-    <div class="card">
-      <div class="card-t">🍽️ Alimentación</div>
+    </details>
+    <details class="card plg" data-pv="dieta">
+      <summary class="card-t"><span>🍽️ Alimentación<span class="prof-v" id="pv-dieta"></span></span></summary>
       <p class="note mb-9">Alergias, intolerancias, lo que no comes y lo que no vas a cocinar. Sin esto el menú sale genérico. Ej: "sin lactosa; no como pescado; nada que lleve más de 15 min; desayuno siempre fuera de casa". La app no registra lo que comes: el menú es una propuesta orientativa, no un objetivo al gramo.</p>
       <div class="field"><label>Preferencias y restricciones (opcional)</label><textarea id="dieta-nota" placeholder="Ej: sin lactosa, vegetariano, no me gusta el pescado azul, presupuesto ajustado" class="u-mh60"></textarea></div>
-    </div>
-    <div class="card">
-      <div class="card-t">Configuración</div>
+    </details>
+    <details class="card plg" data-pv="conf">
+      <summary class="card-t"><span>Nivel, tiempo y material<span class="prof-v" id="pv-conf"></span></span></summary>
       <div class="field"><label>Nivel</label><select id="nivel">
         <option value="principiante">Principiante</option><option value="intermedio" selected>Intermedio</option><option value="avanzado">Avanzado</option>
       </select></div>
@@ -526,14 +543,14 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="equip-posible"></div>
         <input type="text" id="equip-posible-nota" class="mt-6" maxlength="200" placeholder="Ej: una kettlebell de 16 kg, acceso a un parque con barras">
       </div>
-    </div>
+    </details>
     <div class="card">
       <div class="card-t">🗓️ Planificar la semana</div>
       <p class="note mb-9">Lo de esta pantalla es tu <b>semana tipo</b> y no cambia de una semana a otra. Lo que es de una semana concreta —un día con menos tiempo u otro material, instrucciones para tu entrenador— y la generación del plan están en <b>Progreso</b>, junto a tus resultados.</p>
       <button class="btn btn-block" onclick="irAPlanificar()">Ir a planificar la semana →</button>
     </div>
-    <div class="card">
-      <div class="card-t">🗓️ Mesociclo</div>
+    <details class="card plg" data-pv="meso">
+      <summary class="card-t"><span>🗓️ Mesociclo<span class="prof-v" id="pv-meso"></span></span></summary>
       <p class="note mb-9">Tu entrenador (Claude) decide la fase del bloque según tu objetivo global y tu progreso, y la propone en cada adaptación semanal. La semana del programa se cuenta desde tu primer registro. Nunca hay semanas de descanso: si tus datos lo piden, lo que baja es el volumen (mismos días, un 40-50% menos de series), y tu entrenador te explica por qué.</p>
       <div id="meso-info" style="font-size:calc(13px*var(--fs));font-weight:600;margin-bottom:6px"></div>
       <div id="meso-focus-view" style="font-size:calc(13px*var(--fs));color:var(--text2);margin-bottom:10px"></div>
@@ -543,7 +560,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div class="field mt-8"><label>Semanas por bloque (orientativo; Claude puede ajustarlo)</label><select id="meso-len" onchange="saveMeso()">
           <option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></div>
       </details>
-    </div>
+    </details>
   </div>
 
   <!-- v74 · AJUSTES. Perfil se había convertido en un scroll de 15 tarjetas que mezclaba lo que se
@@ -720,7 +737,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 104</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 105</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -998,6 +1015,9 @@ function recentPainAreas(beforeKey,days){
     if(isNaN(d)||d<start7||d>cutoff)return;
     m.zonas.forEach(a=>{if(a!=='otra'&&a!=='ninguna')areas.add(a);});
   });
+  // v105: el seguimiento manda. Dos días seguidos a 0 la dan por pasada; 3 o más la mantiene viva.
+  (S.dolorSeg||[]).forEach(x=>{if(x.nivel>=3&&x.fecha>=fmt(start)&&x.fecha<=fmt(cutoff))areas.add(x.zona);});
+  areas.forEach(z=>{if(molestiaPasada(z,fmt(cutoff)))areas.delete(z);});
   return areas;
 }
 // unión de limitaciones persistentes del perfil + dolor reciente (14 días)
@@ -1225,6 +1245,10 @@ function initState(){
   if(!S.reloj||typeof S.reloj!=='object'||Array.isArray(S.reloj))S.reloj={};
   if(S.atalaya.auto===undefined)S.atalaya.auto=false; // v102: Atalaya puede arrancar a Claude
   if(!S.avisosOff||typeof S.avisosOff!=='object')S.avisosOff={};
+  // v105: entrenos del reloj por hora de inicio (y los que se ignoran), seguimiento de molestias, pruebas y bloques cerrados
+  if(!S.entrenos||typeof S.entrenos!=='object'||Array.isArray(S.entrenos))S.entrenos={};
+  if(!S.entrenosOff||typeof S.entrenosOff!=='object')S.entrenosOff={};
+  ['dolorSeg','pruebas','informes'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
   if(S.planRecibido===undefined)S.planRecibido=null;
   if(S.peticion===undefined)S.peticion=null;
   if(S.lastBackup===undefined)S.lastBackup=''; // v73: fecha de la última copia exportada
@@ -1934,6 +1958,7 @@ function tab(t){
   document.querySelector('.tabbar .t[data-s="'+(TAB_DE[t]||t)+'"]').classList.add('active');
   if(t==='prog'||t==='plan')renderProg();
   if(t==='cal')renderCal();
+  if(t==='prof')resumirPerfil(); // v105
   if(t==='nutri')renderNutri();
   if(t==='set'){renderDataStatus();renderAtalaya();}
   if(t!=='cal')window.scrollTo(0,0); // v74: el aviso de copia debe estar al día al entrar
@@ -2046,7 +2071,8 @@ function sundayRitualHtml(dates,todayKey){
 }
 
 function renderCal(){
-  renderTodayHero();renderAvisos();renderPlanListo();
+  renderTodayHero();renderAvisos();renderPlanListo();renderDelDia();
+  {const l=document.getElementById('leyenda');if(l)l.style.display=(S.history||[]).length>20?'none':'';} // v105
   const dates=weekDates(S.currentWeek);
   setWeekHeader();
   const today=fmt(new Date());
@@ -2697,6 +2723,7 @@ function showSess(key){
     <button class="btn btn-primary btn-block mt-12" onclick="preSesion('${key}')">▶ Empezar sesión guiada</button></div>`;
   if(sess.userNote)h+=`<div class="note mb-11" style="border-left:3px solid var(--accent)">💬 <b>Tu nota para esta sesión:</b> ${esc(sess.userNote)}</div>`;
   if(sess.warmup)h+=`<div class="note mb-11">🔥 <b>Calentamiento:</b> ${esc(sess.warmup)}</div>`;
+  h+=aproxNota(sess); // v105
   sess.exercises.forEach((ex,i)=>{
     if(isBlock(ex)){h+=blockCard(ex,i);return;}
     const errs=(ex.errores&&ex.errores.length?ex.errores:(ERRORS[figKey(ex.nombre)]||[]));
@@ -2756,7 +2783,7 @@ function toggleEx(i){document.getElementById('exb-'+i).classList.toggle('open')}
 
 /* --- LOG --- */
 function openLog(key,mode){
-  S.logKey=key;S.logMode=mode||'log';
+  S.logKey=key;S.logMode=mode||'log';_entrenoLog=null;
   const dates=weekDates(S.currentWeek).map(fmt);
   const idx=dates.indexOf(key);
   const isAdd=mode==='add';
@@ -2835,10 +2862,13 @@ function openLog(key,mode){
         <div class="pain-b sel" onclick="selPainKind(this)" data-k="muscular">💪 Muscular / agujetas</div>
         <div class="pain-b" onclick="selPainKind(this)" data-k="articular">⚠️ Articular o punzante</div>
       </div>
+      <div id="pain-niv" style="display:none"><div class="note mt-8">¿Cuánto, del 0 al 10? <span id="pain-niv-t"></span></div>
+        <div class="niv">${nivelesHTML('ponerNivel')}</div></div>
       <p class="note mt-6">La distinción importa: las agujetas son parte normal del entrenamiento y solo se anotan como contexto. Una molestia <b>articular o punzante</b> sí hace que el generador evite durante 14 días los ejercicios de más carga o impacto para esa zona, y se le señala a Claude para que adapte en vez de suprimir el movimiento.</p></div>
     ${resumenReal}
     <div class="field"><label style="display:flex;justify-content:space-between;align-items:center">Notas (pesos, series reales, sensaciones)${isAdd?'':`<button class="btn btn-xs" onclick="insertLoadTemplate('${key}')">${(()=>{const s=mainAISess(key);return (s&&s.sets&&s.sets.length)?'＋ Cargas reales':'＋ Plantilla cargas';})()}</button>`}</label>
       <textarea id="l-notes" data-crece autocapitalize="sentences" placeholder="${isAdd?'Ej: 7,1 km, 5:30/km, 412 kcal, FC media 152...':'Ej: goblet 16kg llegué a 12, press 16kg 3×10 justo...'}"></textarea></div>`;
+  if(!isAdd)rellenarFuerza(key); // v105
   openSheet('log-bg');
   if(window._blkNote){const ta=document.getElementById('l-notes');if(ta){ta.value=window._blkNote;_crecer(ta);}window._blkNote=null;}
   /* v95: desde la v59 las notas se rellenaban solas con una copia de las series y se ENFOCABAN: al
@@ -2850,7 +2880,8 @@ function openLog(key,mode){
 }
 function selFatiga(el){document.querySelectorAll('.fatiga-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
 function selOrden(el){document.querySelectorAll('.orden-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');} // v83
-function togglePain(el){el.classList.toggle('sel');}
+function togglePain(el){el.classList.toggle('sel');
+  const n=document.getElementById('pain-niv');if(n)n.style.display=document.querySelector('.pain-b.sel[data-a]')?'':'none';}
 function selPainKind(el){document.querySelectorAll('#pain-kind .pain-b').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
 /* Inserta en notas el esqueleto de cargas con los ejercicios de la sesión IA del día */
 function insertLoadTemplate(key){
@@ -2957,6 +2988,7 @@ function saveLog(){
   const pain=Array.from(document.querySelectorAll('.pain-b.sel')).map(el=>el.dataset.a).filter(Boolean);
   const painKindEl=document.querySelector('#pain-kind .pain-b.sel');
   const painKind=pain.length?((painKindEl&&painKindEl.dataset.k)||'muscular'):null; // v75
+  const nivEl=pain.length?document.querySelector('#pain-niv button.sel'):null; // v105
   const notes=document.getElementById('l-notes').value;
   if(!S.schedule[key])S.schedule[key]=[];
   // v83: orden respecto a la otra actividad del día y separación en horas
@@ -2965,6 +2997,8 @@ function saveLog(){
   const sepEl=document.getElementById('l-sep');
   const sepH=sepEl?String(sepEl.value||'').replace(',','.').trim():'';
   const log={...(raro?{verificado:true}:{}),type,duration:dur,distance:dist,kcal,hr,feeling:feel,fatiga,pain,painKind,notes,date:key};
+  if(nivEl)log.painNivel=+nivEl.dataset.n;
+  if(_entrenoLog)log.entreno=_entrenoLog; // v105: de qué entreno del reloj salió
   if(orden&&orden!=='unica'){log.orden=orden;if(sepH&&!isNaN(+sepH))log.sepH=+sepH;}
   const aiIdx=mainAIIdx(key);
   // v52: si el reproductor registró cargas serie a serie, viajan con el registro y el historial
@@ -3016,7 +3050,7 @@ function renderProg(){
     <div class="stat"><div class="stat-v">${pct}%</div><div class="stat-l">Adherencia</div></div>`;
   document.getElementById('insight').textContent=S.insight||'Registra sesiones para recibir análisis adaptativo.';
   avisoCortado('insight',S.insight); // v91
-  pintarInsight();renderEstado();renderPlanListo();pintarGenerar(); // v101
+  pintarInsight();renderEstado();renderInforme();renderPruebas();renderPlanListo();pintarGenerar(); // v101
   const bi=document.getElementById('baseline-in');if(bi&&document.activeElement!==bi)bi.value=S.baseline||'';
   const hl=document.getElementById('history');
   /* v73: se pintaban TODAS las sesiones en cada renderProg(), y renderProg se llama al registrar,
@@ -3652,7 +3686,7 @@ function complianceFor(key){
       const d=decisionProgresion(ex,ser,null,{prev:prv&&prv.e.series,tec:hecho.tec||null,nPrev:exposicionesPrevias(ex.nombre,key)});
       if(d&&d.texto)estado=d.texto;
     }
-    filas.push({nombre:ex.nombre,plan,real:real+esfDetalle(ser)+(hecho.tec?` · técnica ${hecho.tec==='ok'?'limpia':'dudosa'}`:''),estado});
+    filas.push({nombre:ex.nombre,plan,real:real+esfDetalle(ser)+(hecho.tec?` · técnica ${tecTxt(hecho)}`:''),estado});
   });
   return filas.length?{key,titulo:sess.title+(sess.cond?` [día con cambios: ${excTxt(sess.cond)}]`:''),filas}:null;
 }
@@ -4055,7 +4089,7 @@ ${coherenciaObjetivosTxt()}`;
     if(cmp)histTxt+='\n\nCUMPLIMIENTO REAL (lo que te pauté frente a lo que hice, últimas 3 semanas). Es la base de la progresión. La etiqueta entre corchetes al final de cada ejercicio es la DECISIÓN que sale de aplicar la regla de PROGRESIÓN a esos datos; la app la calcula con la fórmula de Epley y con mis escalones de carga reales: «sube a X kg y vuelve a la parte baja del rango», «misma carga una sesión más para confirmarlo», «misma carga y rango ampliado a A-B», «subida escalonada», «técnica dudosa → misma carga», «suma repeticiones», «consolidar», «mantener o bajar». «Tope abierto» en una serie = la última, que pude llevar por encima del tope hasta RIR 1; «técnica limpia/dudosa» = lo que marqué al terminar el ejercicio. Síguela salvo que tengas un motivo, y si te apartas dilo en "nota_progresion". El "esfuerzo por serie" es lo que marqué al cerrar CADA serie, en orden (s1, s2, s3…): «RIR n» = repeticiones que creo que me quedaban (3+ = tres o más); «a fallo técnico» = esa serie la llevé hasta no poder hacer otra repetición con buena técnica, así que sus repeticiones son un dato y no una estimación. En registros anteriores a la v88: fácil ≈ RIR 3 o más, justo ≈ RIR 1-2, al límite ≈ RIR 0; ojo, esas etiquetas antiguas venían premarcadas con la de la serie anterior y tienden a repetirse, así que dales menos peso que a un RIR numérico. Si una serie pone "sin marcar", no supongas nada de ella.\nAVISO SOBRE LAS UNIDADES: los kilos y las repeticiones que registro son NÚMEROS, sin unidad implícita. Su significado es el del campo "pautado" que acompaña a cada ejercicio: si pautaste "16 kg por mancuerna" y "8-10 por pierna", entonces "16 kg × 10" significa 16 kg en cada mano y 10 repeticiones POR PIERNA, no en total. Interpreta siempre el registro con esa referencia, y si en algún ejercicio no aparece el campo "pautado", dilo en "meta" en vez de suponer:\n'+cmp;
     const h=S.history.slice(0,38); // ~4 semanas completas con margen, a tu ritmo (hasta 9 ses./sem)
     histTxt+='\n\nHISTORIAL DE SESIONES COMPLETADAS (hasta ~4 semanas, más reciente primero; da más peso a la última semana para decidir la carga inmediata, y usa el conjunto para ver la trayectoria del mesociclo: si progreso, me estanco o acumulo fatiga):\n'+
-      (h.length?h.map(x=>`- ${x.key}: ${x.title}, ${x.duration}min${x.distance?' '+x.distance+'km':''}${x.kcal?' · '+x.kcal+' kcal':''}${x.hr?' · FC media '+x.hr:''}, esfuerzo ${x.feeling}${x.fatiga&&x.fatiga!=='normal'?' · llegaba '+x.fatiga:''}${x.pain&&x.pain.length?' · '+(x.painKind==='muscular'?'agujetas/molestia muscular en ':'molestia ARTICULAR en ')+x.pain.map(areaLabel).join('/'):''}${x.orden?' · esta actividad fue '+(x.orden==='antes'?'ANTES':'DESPUÉS')+' de la otra del día'+(x.sepH!=null?' ('+x.sepH+' h de separación)':' (separación sin anotar)'):''}. ${notasLibres(x)}${x.ajusteDia&&((x.ajusteDia.cambios||[]).length||(x.ajusteDia.rechazados||[]).length)?' AJUSTE DEL DÍA ('+(x.ajusteDia.fuente==='claude'?'revisado con Claude':'reglas de la app')+', llegaba '+x.ajusteDia.estado+(x.ajusteDia.dolor&&x.ajusteDia.dolor.length?', molestia '+x.ajusteDia.dolor.map(areaLabel).join('/'):'')+'): '+((x.ajusteDia.cambios||[]).length?'aplicado '+x.ajusteDia.cambios.map(c=>c.nombre+' ['+c.desc+']').join('; '):'nada aplicado')+((x.ajusteDia.rechazados||[]).length?'; rechacé '+x.ajusteDia.rechazados.map(c=>c.nombre+' ['+c.desc+']').join('; '):'')+'.':''}${revHist(x)}${cargasHist(x,cmpKeys)}`).join('\n'):'(ninguna registrada)');
+      (h.length?h.map(x=>`- ${x.key}: ${x.title}, ${x.duration}min${x.distance?' '+x.distance+'km':''}${x.kcal?' · '+x.kcal+' kcal':''}${x.hr?' · FC media '+x.hr:''}, esfuerzo ${x.feeling}${x.fatiga&&x.fatiga!=='normal'?' · llegaba '+x.fatiga:''}${x.pain&&x.pain.length?' · '+(x.painKind==='muscular'?'agujetas/molestia muscular en ':'molestia ARTICULAR en ')+x.pain.map(areaLabel).join('/')+(x.painNivel!=null?` (${x.painNivel}/10)`:''):''}${x.orden?' · esta actividad fue '+(x.orden==='antes'?'ANTES':'DESPUÉS')+' de la otra del día'+(x.sepH!=null?' ('+x.sepH+' h de separación)':' (separación sin anotar)'):''}. ${notasLibres(x)}${x.ajusteDia&&((x.ajusteDia.cambios||[]).length||(x.ajusteDia.rechazados||[]).length)?' AJUSTE DEL DÍA ('+(x.ajusteDia.fuente==='claude'?'revisado con Claude':'reglas de la app')+', llegaba '+x.ajusteDia.estado+(x.ajusteDia.dolor&&x.ajusteDia.dolor.length?', molestia '+x.ajusteDia.dolor.map(areaLabel).join('/'):'')+'): '+((x.ajusteDia.cambios||[]).length?'aplicado '+x.ajusteDia.cambios.map(c=>c.nombre+' ['+c.desc+']').join('; '):'nada aplicado')+((x.ajusteDia.rechazados||[]).length?'; rechacé '+x.ajusteDia.rechazados.map(c=>c.nombre+' ['+c.desc+']').join('; '):'')+'.':''}${revHist(x)}${cargasHist(x,cmpKeys)}`).join('\n'):'(ninguna registrada)');
     histTxt+=revisionesTxt(); // v95
   }
   // v75 · volumen semanal por grupo muscular, fuerza estimada, cardio y memoria del entrenador
@@ -4159,7 +4193,8 @@ ${coherenciaObjetivosTxt()}`;
 Cómo interpretarlo: lo que informa es el CAMBIO respecto a mi propia línea de base, no el valor absoluto ni compararme con nadie. FC en reposo al alza o HRV a la baja de forma sostenida sugieren fatiga acumulada o estrés → recorta volumen o aleja del fallo esa semana. Un sueño medio por debajo de ~7 h limita la recuperación → no subas volumen. Un VO2max estable o al alza indica que la base aeróbica aguanta más acondicionamiento; si cae mientras el volumen de carrera sube, algo no cuadra. Cautela: ${H.manual?'son valores que anoto a mano de vez en cuando':'son medias MENSUALES'}, así que son una señal lenta y de trazo grueso para decidir una semana concreta; úsalas junto a lo que yo haya registrado de fatiga y esfuerzo, que es información más fresca. Menciona en el análisis cualquier tendencia que veas. No hagas diagnósticos médicos ni interpretaciones clínicas: trátalo como contexto de entrenamiento.`;
     }
   }
-  healthTxt+=relojTxt(); // v101
+  healthTxt+=relojTxt()+seguimientoTxt(); // v101 · v105
+  if(mode==='adapt')healthTxt+=bloqueTxt();
 
   const FECHA_V92_TXT=S.v92Desde?_fechaCorta(S.v92Desde):'cambio de versión'; // v92
   const adaptRules=mode==='adapt'?`
@@ -4169,7 +4204,7 @@ REGLAS DE ADAPTACIÓN (basadas en evidencia):
   1. Primero REPETICIONES con la misma carga, hasta cerrar todas las series en el tope del rango (Plotkin 2022: progresar repeticiones y progresar carga dan resultados parecidos).
   2. La carga sube cuando sobran repeticiones por encima del tope, que es el criterio del ACSM 2009 (subir un 2-10% al poder hacer 1-2 repeticiones más de las pedidas): con un margen de 2 o más (medido en la última serie, que va con TOPE ABIERTO hasta RIR 1, o a fallo técnico; o declarado en todas las series) sube ya; con margen de 1, solo si la sesión anterior con esa carga también cerró el rango (regla «2 por 2» de la NSCA).
   3. Además, el salto tiene que CABER: con la carga nueva tengo que poder volver a la parte baja del rango con ~1 repetición de margen. Con mancuernas el escalón es fijo (2 kg sobre 12 kg es un 17%; sobre 30 kg, un 7%). Si no cabe, misma carga y rango ampliado por arriba, pero con TOPE: 15 repeticiones en multiarticulares y 20 en monoarticulares. Si el rango ya está en su tope, SUBIDA ESCALONADA: la carga nueva solo en la 1.ª serie y la anterior en el resto, con el campo "escalon":{"kg":22,"series":1}; cuando esa serie cierre el rango, pasa la 2.ª ("series":2), y así hasta todas.
-  4. TÉCNICA: en la última serie de cada ejercicio marco si la técnica fue la pautada en todas las series. Con técnica «dudosa» no se sube carga. En las dos primeras sesiones de un ejercicio la carga solo sube si marqué la técnica como limpia: al principio lo que mejora es la coordinación, y la carga no debe ir por delante de ella.
+  4. TÉCNICA: en la última serie de cada ejercicio marco si la técnica fue la pautada en todas las series. Con técnica «dudosa» no se sube carga, y entre paréntesis va lo que falló: usa ese dato para la consigna de la descripción y para elegir la variante. En las dos primeras sesiones de un ejercicio la carga solo sube si marqué la técnica como limpia: al principio lo que mejora es la coordinación, y la carga no debe ir por delante de ella.
   5. La semana en que sube una carga, MANTÉN EL MISMO RANGO de repeticiones y pide la parte baja: no cambies rango y carga a la vez (bajar de 10-16 a 6-10 al subir 2 kg mezcla dos variables y no se sabe qué funcionó). No subas en la misma semana más de la mitad de los ejercicios principales, ni uno que cargue una zona con molestia articular en los últimos 14 días.
   6. «Consolidar» (la mitad o más de las series a RIR 0) = misma carga y mismo rango una semana más, o una serie menos. «Por debajo del rango» = mantener o bajar, y revisar por qué. Sin carga más pesada: más repeticiones hasta el tope, tempo más lento, pausa o versión a una mano/pierna.
   Los topes 15/20, las «dos primeras sesiones», la subida escalonada y los puntos 5-6 son convenciones de práctica, no puntos de corte validados por un estudio.
@@ -4246,7 +4281,7 @@ ${reglaCardio}
 - CALORÍAS COMO RANGO, no como cifra cerrada: rellena "calorias_diarias" con el centro orientativo y además "calorias_min"/"calorias_max" (aprox. ±7%). Preséntalo como una estimación con margen, nunca como un objetivo exacto a cumplir al gramo.
 - Incluye SIEMPRE 2-3 "errores" comunes de técnica a evitar por cada ejercicio.
 - EQUILIBRIO DE PATRONES (además del reparto por grupos musculares): a lo largo de la semana cubre empuje horizontal, empuje vertical, tirón horizontal, tirón vertical, dominante de rodilla, dominante de cadera, core anti-extensión y core anti-rotación, y algún transporte cargado si hay material para ello. El volumen de TIRÓN debe ser al menos igual al de EMPUJE y nunca menor que la mitad: el desequilibrio hacia el empuje es la vía habitual a los problemas de hombro. Añade a cada ejercicio el campo "patron" con uno de estos valores exactos: empuje_horizontal, empuje_vertical, tiron_horizontal, tiron_vertical, rodilla, cadera, core_antiextension, core_antirrotacion, transporte, otro.
-- SERIES DE APROXIMACIÓN: en "calentamiento" incluye, además de la movilidad, las series de aproximación concretas del primer ejercicio pesado (p. ej. "2 series de aproximación: 50% × 8 y 75% × 4, sin llegar a fatigar"). No me hagas empezar en frío con la carga de trabajo.
+- SERIES DE APROXIMACIÓN: las calcula la app con mis cargas reales (50 % × 8 y 75 % × 4 del primer ejercicio pesado de cada mitad del cuerpo) y me guía al empezar. En "calentamiento" pon solo la movilidad y la activación, sin repetir esas series. Cuenta su tiempo en la sesión.
 - MÍNIMO AERÓBICO DE SALUD: en "recomendacion_cardio" suma los minutos aeróbicos que salen de mis días de cardio y compáralos con el mínimo de salud (150-300 min semanales de intensidad moderada, o 75-150 de intensidad vigorosa). Si me quedo corto, dímelo de forma explícita y propón cómo llegar sin comprometer la fuerza${diasCardio.length?'':' (como sugerencia opcional, sin ocupar mis días de descanso)'}, aunque yo no te lo haya pedido.
 ${dietaTxt}- AJUSTE CALÓRICO CON MI PESO REAL (ciclo cerrado): usa la serie de PESO REGISTRADO si la hay. Ritmos de referencia: pérdida de grasa 0,25-0,5% del peso corporal por semana; ganancia de músculo 0,25-0,5% por semana en principiantes e intermedios y más despacio en avanzados (Iraki 2019); mantenimiento o recomposición, peso estable y cintura a la baja. Usa el ritmo ya calculado en PESO Y CINTURA, no la diferencia entre dos pesajes sueltos. Si mi ritmo real se aparta del objetivo durante 2-3 semanas seguidas, mueve el rango de calorías en torno a un 10% en la dirección que toque y dilo ("subo/bajo X kcal porque llevas Y semanas a Z kg por semana"). Si no hay pesos suficientes para juzgarlo, dilo en vez de tocar las calorías a ciegas. Si mi objetivo incluye ganar músculo, no me pongas un déficit de más de ~500 kcal/día sobre mi gasto estimado: a partir de ahí el entrenamiento deja de sumar masa magra (Murphy y Koehler 2022); la app avisa si el plan lo supera.
 - PROTEÍNA: lo que manda es el TOTAL diario. Repartirla en 3-5 tomas de ~0,4 g/kg (Iraki 2019) es práctico, pero no hay un tope demostrado por toma (Trommelen 2023): no descartes una comida con mucha proteína ni me pidas comer más veces solo por repartir. Comprueba que el "menu_dia" suma el total.
@@ -4264,7 +4299,7 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, si
 {
   "semana_lunes":"${fmt(weekDates(S.currentWeek)[0])}",
   ${mode==='adapt'?'"analisis_progreso":"string 3-4 frases",':''}
-  "mesociclo":{"enfoque":"string: la fase que TÚ decides para este bloque según mi objetivo y progreso (p. ej. Acumulación de hipertrofia, Intensificación de fuerza, Recomposición, Descarga activa, Puesta a punto)","semanas_bloque":4,"semana_en_bloque":1,"justificacion":"string 1-2 frases de por qué esta fase ahora"},
+  "mesociclo":{"enfoque":"string: la fase que TÚ decides para este bloque según mi objetivo y progreso (p. ej. Acumulación de hipertrofia, Intensificación de fuerza, Recomposición, Descarga activa, Puesta a punto)","semanas_bloque":4,"semana_en_bloque":1,"justificacion":"string 1-2 frases de por qué esta fase ahora","balance_bloque":"string: SOLO si empieza un bloque nuevo (semana_en_bloque 1): qué funcionó en el anterior, qué no y qué cambias por ello, con mis datos; si no, vacío"},
   "sesiones_ia":[
     {"dia_codigo":"L","titulo":"string","meta":"string breve","calentamiento":"string","vuelta_calma":"string",
      "ejercicios":[
@@ -4830,6 +4865,7 @@ function applyBridgePlan(plan){
     if(!S.schedule[key].some(s=>s.type==='free'))S.schedule[key].push({type:'free',title:'Entrenamiento libre',meta:cleanMulti(plan.recomendacion_cardio,3000)||'Actividad libre',done:false});}); // v91: 500 cortaba
   if(plan.nutricion)S.nutri=cleanNutri(plan.nutricion); // v72
   if(plan.mesociclo){
+    cerrarBloque(plan.mesociclo,fmt(dates[0])); // v105: antes de mover el contador
     if(plan.mesociclo.enfoque)S.mesoFocus=cleanStr(plan.mesociclo.enfoque,200);
     if(plan.mesociclo.semanas_bloque)S.mesoLen=Math.max(1,Math.min(12,parseInt(plan.mesociclo.semanas_bloque)||S.mesoLen));
     // v88: el entrenador dice en qué semana del bloque cae la que planifica; la app se ajusta a él
@@ -6607,7 +6643,8 @@ function renderPlayer(){
         <div class="pl-rec-row" style="margin-top:6px;gap:6px">
           <button type="button" id="tec-ok" class="esf-b${P.tec==='ok'&&P.tecEx===P.exi?' esf-on':''}" onclick="setTec('ok')">✓ Limpia</button>
           <button type="button" id="tec-dudosa" class="esf-b${P.tec==='dudosa'&&P.tecEx===P.exi?' esf-on':''}" onclick="setTec('dudosa')">⚠ Dudosa</button>
-        </div>`:''}
+        </div>
+        <div id="tec-fallo">${tecFalloHTML()}</div>`:''}
         <div id="pl-msg" class="pl-cue" style="color:var(--warn);margin-top:6px"></div>
         ${last?`<div class="pl-cue" style="margin-top:6px;color:var(--ring-stand)">Última vez (${last.date}): ${esc(fmtSetsDetalladas(last))}</div>`:''}
       </div>`:'';
@@ -6622,6 +6659,8 @@ function renderPlayer(){
       ${aFallo?`<div class="pl-cue">Esta serie, hasta el fallo técnico${ex.tempo?' · tempo '+esc(ex.tempo):''}</div>`
         :abierta?`<div class="pl-cue">Esta serie, tope abierto: si sobran, sigue hasta dejar 1 en reserva${ex.tempo?' · tempo '+esc(ex.tempo):''}</div>`
         :(ex.rir||ex.rpe)?`<div class="pl-cue">Deja ${esc(ex.rir||ex.rpe)} reps en reserva (RIR)${ex.tempo?' · tempo '+esc(ex.tempo):''}</div>`:''}
+      ${P.set===1?aproxHTML():''}
+      ${consignaHTML(ex)}
       ${recHTML}
       <button class="btn btn-primary btn-block mt-12" onclick="finishSet()">${repSecs?'Iniciar ('+repSecs+'s)':'✓ Serie completada'}</button>
       ${P.sess.userNote?`<div class="pl-cue mt-12" style="color:var(--accent)">💬 ${esc(P.sess.userNote)}</div>`:''}
@@ -6668,6 +6707,8 @@ function setEsf(v){setRir({facil:3,justo:1,limite:0}[v]);}
    pero «dudosa» impide subir la carga y en un ejercicio nuevo hace falta «limpia» para subir. */
 function setTec(v){
   P.tec=(P.tec===v)?null:v;P.tecEx=P.exi;
+  if(P.tec!=='dudosa')P.tecF=[];
+  pintarTecFallo(); // v105
   ['ok','dudosa'].forEach(k=>{const b=document.getElementById('tec-'+k);if(b)b.className='esf-b'+(k===P.tec?' esf-on':'');});
 }
 function ponerObjetivo(){
@@ -6793,7 +6834,7 @@ function fmtSerieUna(x){
 }
 function fmtSetsDetalladas(e){
   const t=((e&&e.series)||[]).map(fmtSerieUna).join(' · ');
-  return t&&e.tec?t+` · técnica ${e.tec==='ok'?'limpia':'dudosa'}`:t; // v92
+  return t&&e.tec?t+` · técnica ${tecTxt(e)}`:t; // v92
 }
 /* Si la serie se registró antes de la v85 no lleva `pesoRef`; se toma del ejercicio de la sesión */
 function refSetsCon(e,exs){
@@ -6880,7 +6921,8 @@ function recordSet(ex){
   const ultimaS=P.set>=(+ex.series||1);
   if(!aFallo&&ultimaS&&serieAbierta(ex))serie.abierta=true; // v92
   if(ultimaS&&P.tec&&P.tecEx===P.exi)e.tec=P.tec;          // v92: técnica del ejercicio
-  if(ultimaS){P.tec=null;P.tecEx=null;}
+  if(e.tec==='dudosa'&&ultimaS&&(P.tecF||[]).length)e.tecFallo=P.tecF.slice(); // v105
+  if(ultimaS){P.tec=null;P.tecEx=null;P.tecF=[];}
   if(aFallo){serie.fallo=true;}                       // v88: el esfuerzo es 0 por definición
   else if(P.rir!=null){serie.rir=P.rir;serie.esf=rirAEsf(P.rir);} // v88 (esf se mantiene por compatibilidad)
   else if(P.esf)serie.esf=P.esf;
@@ -8799,7 +8841,9 @@ function avisosLista(){
   if(atalayaOn()&&rd!=null&&rd>=3)a.push({id:'reloj',txt:`El reloj lleva ${rd} días sin enviar datos. Puede que la automatización del Atajo no se esté ejecutando.`,b:'Ver la conexión',fn:'irAAtalaya()'});
   const te=tecnicaDudosa()[0];
   if(te)a.push({id:'tec-'+te.nombre,txt:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}». Así la carga no sube.`,b:'Preguntar a mi entrenador',
-    preg:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}»: dime qué suele fallar, una consigna para corregirlo y una variante más fácil si hace falta.`});
+    preg:`Técnica dudosa ${te.n} veces seguidas en «${te.nombre}»${fallosDe(te.nombre)}: dime por qué suele pasar, una consigna para corregirlo y una variante más fácil si hace falta.`});
+  const bq=bloqueDe(todayKey());
+  if(bq&&bq.semana===bq.len&&(S.history||[]).length>10&&!S.pruebas.some(x=>x.fecha>=bq.ini))a.push({id:'prueba-'+bq.ini,txt:'Última semana del bloque: buen momento para repetir tus pruebas de fuerza y carrera.',b:'Ver las pruebas',fn:'irAPruebas()'});
   const v=vo2Caida();
   if(v)a.push({id:'vo2-'+v.max.date,txt:`El VO₂máx ha bajado de ${_nSer(v.max.vo2max)} a ${_nSer(v.fin.vo2max)}. Puede ser falta de medición: el reloj solo lo calcula en exterior.`,b:'Preguntar a mi entrenador',
     preg:`El VO₂máx ha bajado de ${v.max.vo2max} a ${v.fin.vo2max}: valora si es real o si falta medirlo corriendo o andando en exterior, y propón cómo comprobarlo.`});
@@ -8813,9 +8857,11 @@ let _avisos=[];var _avisosTodos=false; // en Hoy, uno a la vista y el resto a un
 function renderAvisos(){
   const el=document.getElementById('avisos');if(!el)return;
   _avisos=S.currentWeek===0?avisosLista():[];
-  el.innerHTML=_avisos.length?`<div class="card"><div class="card-t">🔔 Requiere tu atención</div>${_avisos.slice(0,window._avisosTodos?3:1).map((x,i)=>`<div class="est-f"><div class="flex1">${esc(x.txt)}
+  const abierto=!!(el.querySelector('details')||{}).open;
+  // v105: Hoy es para lo de hoy; los avisos siguen, plegados y con su número
+  el.innerHTML=_avisos.length?`<details class="card plg"${abierto?' open':''}><summary class="card-t">🔔 Requiere tu atención (${_avisos.length})</summary>${_avisos.slice(0,window._avisosTodos?3:1).map((x,i)=>`<div class="est-f"><div class="flex1">${esc(x.txt)}
     <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="avisoHacer(${i})">${esc(x.b)}</button><button class="btn btn-sm" onclick="avisoLuego(${i})">Ahora no</button></div></div></div>`).join('')}
-    ${_avisos.length>1&&!window._avisosTodos?`<button class="btn btn-block btn-sm mt-8" onclick="_avisosTodos=true;renderAvisos()">Ver ${_avisos.length-1} más</button>`:''}</div>`:'';
+    ${_avisos.length>1&&!window._avisosTodos?`<button class="btn btn-block btn-sm mt-8" onclick="_avisosTodos=true;renderAvisos()">Ver ${_avisos.length-1} más</button>`:''}</details>`:'';
 }
 function avisoHacer(i){
   const x=_avisos[i];if(!x)return;
@@ -8886,7 +8932,7 @@ async function _atalayaPedir(op){
     if(!r.ok||!j)err=r.status===401?'Atalaya no acepta la clave. Crea otra en Atalaya → Settings → FitCoach.':'Atalaya ha respondido con un error ('+r.status+').';
     else{
       A.lastAt=new Date().toISOString();
-      mezclarReloj(j.health);
+      mezclarReloj(j.health);mezclarEntrenos(j.workouts);
       if(typeof j.healthAt==='string')A.relojAt=j.healthAt; // v104: cuándo llegó el último envío del Atajo
       A.auto=j.auto===true;
       arranque=j.run||null;
@@ -8902,7 +8948,7 @@ async function _atalayaPedir(op){
   clearTimeout(reloj);
   if(S.atalaya!==A)return false;
   A.error=err;save();
-  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();pintarGenerar();renderHealth();
+  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();renderDelDia();pintarGenerar();renderHealth();
   _vigilarPlan();
   return !err;
 }
@@ -9073,6 +9119,7 @@ function renderAtalaya(msg){
   const ks=Object.keys(S.reloj||{}).sort(),u=ks[ks.length-1];
   el.innerHTML=`<p class="note mb-9">${A.error?`<b style="color:var(--warn)">${esc(A.error)}</b>`:`<b style="color:var(--accent)">Conectado</b>${A.lastAt?` · última vez ${esc(new Date(A.lastAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}`:''}`}</p>
     <p class="note mb-9">${u?`Reloj, ${esc(_fechaCorta(u))}: ${esc(_datosReloj(u))}. ${A.relojAt?`Recibido el ${esc(_horaCorta(A.relojAt))}. `:''}${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
+    <p class="note mb-9">${ultimoEntrenoTxt()}</p>
     <p class="note mb-9">Semana con un botón: ${A.auto?'activada.':'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
     <button class="btn btn-block" id="ata-sync" onclick="sincronizarAhora(this)">🔄 Sincronizar ahora</button>
     <div class="note mt-6" id="ata-msg" role="status" style="display:none"></div>
@@ -9091,6 +9138,356 @@ function desconectarAtalaya(){
   S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};S.peticion=null;save();
   clearInterval(_ataReloj);_ataReloj=null;renderAtalaya();renderPlanListo();
 }
+
+/* ============================================================
+   v105 · GUIAR, AUDITAR Y ENTRENOS DEL RELOJ
+   Umbrales, porcentajes y protocolos de este bloque son convenciones de práctica de la app, no
+   puntos de corte clínicos ni validados por un estudio. Nada de esto diagnostica.
+   ============================================================ */
+/* --- Hoy abre por hoy --- */
+var _diaVisto='';
+function abrirPorHoy(){_diaVisto=todayKey();S.selDay=_diaVisto;S.currentWeek=0;}
+
+/* --- Técnica: qué ha fallado --- */
+const TEC_FALLOS=[
+  ['recorrido','Recorrido corto','Baja hasta donde controles y marca el mismo punto en todas las repeticiones.'],
+  ['compensa','Compenso con otra parte','Fija el tronco antes de cada repetición. Si aun así compensas, baja un escalón de carga.'],
+  ['rapido','Pierdo el ritmo','Cuenta 2 o 3 segundos en la bajada y no rebotes abajo.'],
+  ['equilibrio','Equilibrio','Apoya una mano o abre más los pies hasta que salga estable.'],
+  ['agarre','Agarre','Descansa el agarre entre series y no dejes que él decida el final.'],
+  ['molestia','Me molesta','Para si es un dolor punzante. Apúntalo al registrar la sesión para seguirlo.'],
+  ['nose','No lo sé','Grábate una serie de lado y compárala con la descripción del ejercicio.']];
+function tecTxt(e){
+  if(e.tec==='ok')return 'limpia';
+  const f=(e.tecFallo||[]).map(k=>(TEC_FALLOS.find(x=>x[0]===k)||[])[1]).filter(Boolean);
+  return 'dudosa'+(f.length?` (${f.join(', ').toLowerCase()})`:'');
+}
+function tecFalloHTML(){
+  if(P.tec!=='dudosa'||P.tecEx!==P.exi)return '';
+  const f=P.tecF||[],ult=TEC_FALLOS.find(x=>x[0]===f[f.length-1]);
+  return `<div class="pl-cue" style="margin-top:10px">¿Qué ha fallado? (opcional)</div><div class="tec-f">${TEC_FALLOS.map(([k,l])=>`<button type="button" class="esf-b${f.includes(k)?' esf-on':''}" onclick="ponerFallo('${k}')">${l}</button>`).join('')}</div>${ult?`<div class="pl-fallo">💡 ${ult[2]}</div>`:''}`;
+}
+function pintarTecFallo(){const e=document.getElementById('tec-fallo');if(e)e.innerHTML=tecFalloHTML();}
+function ponerFallo(k){const f=P.tecF=P.tecF||[],i=f.indexOf(k);if(i>=0)f.splice(i,1);else f.push(k);pintarTecFallo();}
+// En la siguiente sesión del ejercicio se recuerda lo que falló la última vez
+function consignaHTML(ex){
+  const u=ultimoRegistro(ex.nombre,P.key||todayKey());
+  if(P.set!==1||!u||u.e.tec!=='dudosa'||!(u.e.tecFallo||[]).length)return '';
+  const f=TEC_FALLOS.filter(x=>u.e.tecFallo.includes(x[0]));
+  return f.length?`<div class="pl-fallo">💡 La última vez: ${f.map(x=>x[1].toLowerCase()).join(', ')}. ${f[0][2]}</div>`:'';
+}
+function fallosDe(nombre){
+  const c={};
+  (S.history||[]).forEach(h=>{const d=daysSince(h.key);if(d==null||d<0||d>28)return;
+    (h.sets||[]).forEach(e=>{if(mismoEjercicio(e.nombre,nombre))(e.tecFallo||[]).forEach(k=>{c[k]=(c[k]||0)+1;});});});
+  const l=Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>(TEC_FALLOS.find(x=>x[0]===k)||[])[1]).filter(Boolean);
+  return l.length?` (falla: ${l.join(', ').toLowerCase()})`:'';
+}
+
+/* --- Series de aproximación --- */
+function _mitad(ex){return /cu[áa]driceps|gl[úu]teos|gemelos|cadera/.test(grupoDe(ex))?'inferior':'superior';}
+function aproximacion(ex){
+  if(!ex||isBlock(ex)||parseReps(ex.reps)||isBandExercise(ex)||esMonoarticular(ex))return null;
+  const kg=kgSerie(ex,1);if(!(kg>0))return null;
+  const t=_norm(ex.nombre+' '+(ex.peso||''));let aj;
+  if(/barra/.test(t)&&!/mancuerna/.test(t))aj=v=>Math.max(20,Math.round(v/2.5)*2.5);
+  else if(/kettlebell|pesa rusa/.test(t))aj=()=>0; // no hay otra más ligera de la que fiarse
+  else{const d=S.dumbbells||{},mi=+d.min||0,st=+d.step||1;aj=v=>v<mi-st/2?0:Math.round((mi+Math.max(0,Math.round((v-mi)/st))*st)*100)/100;}
+  const out=[];
+  [[.5,8],[.75,4]].forEach(([f,r])=>{const w=aj(kg*f);if(w>0&&w<kg&&!out.some(x=>x.kg===w))out.push({kg:w,reps:r});});
+  return out.length?out:[{kg:0,reps:6}];
+}
+// Solo el primer ejercicio pesado de cada mitad del cuerpo: el resto ya llega caliente
+function aproximaciones(sess){
+  const out={},visto={};
+  ((sess&&sess.exercises)||[]).forEach((ex,i)=>{const a=aproximacion(ex);if(!a)return;const m=_mitad(ex);if(visto[m])return;visto[m]=1;out[i]=a;});
+  return out;
+}
+function _aproxTxt(x){return x.kg?`${_nSer(x.kg)} kg × ${x.reps}`:`sin peso × ${x.reps}, despacio`;}
+function aproxNota(sess){
+  const a=aproximaciones(sess),k=Object.keys(a);if(!k.length)return '';
+  return `<div class="note mb-11">🪜 <b>Series de aproximación</b> (no cansan ni cuentan como series):${k.map(i=>`<br>${esc(sess.exercises[i].nombre)}: ${a[i].map(_aproxTxt).join(', luego ')}`).join('')}</div>`;
+}
+function aproxHTML(){
+  const a=aproximaciones(P.sess)[P.exi];if(!a)return '';
+  const h=(P.aprox=P.aprox||{})[P.exi]||[];
+  return `<div class="pl-fallo" id="pl-aprox">🪜 Antes, para entrar en calor (toca al terminar cada una):<div class="tec-f">${a.map((x,i)=>`<button type="button" class="esf-b${h[i]?' esf-on':''}" onclick="hechaAprox(${i})">${h[i]?'✓ ':''}${_aproxTxt(x)}</button>`).join('')}</div></div>`;
+}
+function hechaAprox(i){
+  const h=(P.aprox=P.aprox||{})[P.exi]=(P.aprox[P.exi]||[]);h[i]=!h[i];
+  const e=document.getElementById('pl-aprox');if(e)e.outerHTML=aproxHTML();
+}
+
+/* --- Molestias del 0 al 10 --- */
+function nivelesHTML(fn,arg){return Array.from({length:11},(_,n)=>`<button type="button" data-n="${n}" aria-label="${n} de 10" onclick="${fn}(${arg?`'${arg}',`:''}${n})">${n}</button>`).join('');}
+const _nivTxt=n=>n===0?'nada':n<=3?'leve':n<=6?'moderada':'fuerte';
+function ponerNivel(n){
+  document.querySelectorAll('#pain-niv button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===n));
+  const t=document.getElementById('pain-niv-t');if(t)t.textContent=`${n}: ${_nivTxt(n)}.`;
+}
+// Última vez que se declaró una molestia articular en esa zona, hasta una fecha
+function _ultimaMolestia(z,hasta){
+  let u=null;const ver=(f,n)=>{if(f&&f<=hasta&&(!u||f>u.fecha))u={fecha:f,nivel:n};};
+  (S.history||[]).forEach(h=>{if((h.pain||[]).includes(z)&&h.painKind!=='muscular'&&h.painNivel!==0)ver(h.key,h.painNivel==null?null:h.painNivel);});
+  (S.molestias||[]).forEach(m=>{if(m&&m.tipo!=='muscular'&&(m.zonas||[]).includes(z))ver(m.fecha,null);});
+  return u;
+}
+function _seguidas(z,desde,hasta){return (S.dolorSeg||[]).filter(x=>x.zona===z&&x.fecha>=desde&&x.fecha<=hasta).sort((a,b)=>a.fecha<b.fecha?-1:1);}
+function molestiaPasada(z,hasta){
+  const u=_ultimaMolestia(z,hasta);
+  const l=_seguidas(z,u?u.fecha:'0000',hasta).slice(-2);
+  return l.length===2&&l.every(x=>x.nivel===0);
+}
+function molestiasPorSeguir(){
+  const hoy=todayKey();
+  return PAIN_AREAS.map(a=>a[0]).filter(z=>z!=='otra').map(z=>{
+    const u=_ultimaMolestia(z,hoy);if(!u||molestiaPasada(z,hoy))return null;
+    const s=_seguidas(z,u.fecha,hoy).pop(),v=s||u;
+    const viva=(s&&s.nivel>0?s.fecha:u.fecha),d=daysBetween(viva,hoy);
+    return d>14||v.fecha>=hoy?null:{zona:z,fecha:v.fecha,nivel:v.nivel};
+  }).filter(Boolean);
+}
+function anotarMolestia(z,n){
+  const hoy=todayKey(),antes=molestiasPorSeguir().find(x=>x.zona===z);
+  S.dolorSeg=S.dolorSeg.filter(x=>!(x.zona===z&&x.fecha===hoy));
+  S.dolorSeg.push({fecha:hoy,zona:z,nivel:n});S.dolorSeg=S.dolorSeg.slice(-200);
+  save();renderDelDia();
+  const sube=antes&&antes.nivel!=null&&n-antes.nivel>=3;
+  if(n>=7||sube){
+    const t=`${areaLabel(z)}: ${n}/10${sube?`, antes ${antes.nivel}/10`:''}. Hoy no cargues esa zona. Si no baja en unos días, o si hay hinchazón, bloqueo o pérdida de fuerza, consulta a un profesional sanitario.`;
+    if(diasRevisables().length){if(confirm(t+' ¿Revisar ahora lo que queda de semana?'))abrirRevision();}else alert(t);
+  }
+}
+function seguimientoTxt(){
+  const hoy=todayKey(),l=(S.dolorSeg||[]).filter(x=>daysBetween(x.fecha,hoy)<=28);if(!l.length)return '';
+  const z=[...new Set(l.map(x=>x.zona))];
+  return '\n\nSEGUIMIENTO DE MOLESTIAS (0 = nada, 10 = lo peor; lo anoto cada día tras una molestia articular):\n'+z.map(k=>`- ${areaLabel(k)}: ${l.filter(x=>x.zona===k).map(x=>`${x.fecha} ${x.nivel}/10`).join(', ')}${molestiaPasada(k,hoy)?' → pasada (dos días a 0): reintroduce la carga poco a poco':''}`).join('\n')+'\nDe 1 a 2 se puede entrenar la zona vigilando; de 3 en adelante, o si sube, baja carga o cambia el ejercicio, y no diagnostiques.';
+}
+
+/* --- Entrenos del reloj --- */
+var _entrenoLog=null;
+function claseEntreno(t){
+  t=_norm(t||'');
+  if(/run|corr|carr|trot|treadmill|cinta/.test(t))return 'carrera';
+  if(/walk|camin|andar|paseo|hik|sender/.test(t))return 'caminata';
+  if(/strength|fuerza|pesas|weight|core|funcional|functional/.test(t))return 'fuerza';
+  if(/cycl|bici|cicl|bike/.test(t))return 'bici';
+  if(/swim|nata|nadar/.test(t))return 'natacion';
+  return 'otro';
+}
+function mezclarEntrenos(l){
+  if(!Array.isArray(l))return;
+  const hoy=todayKey(),r=(v,a,b)=>{const n=+v;return isFinite(n)&&n>=a&&n<=b?n:null;};
+  l.forEach(w=>{
+    if(!w||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(w.start||'')||w.start.slice(0,10)>hoy)return;
+    const min=r(w.min,1,1440);if(min==null)return;
+    const x={min,tipo:cleanStr(w.type||'',60)};
+    const km=r(w.km,.05,300),kcal=r(w.kcal,1,10000),hr=r(w.hr,40,230);
+    if(km!=null)x.km=km;if(kcal!=null)x.kcal=kcal;if(hr!=null)x.hr=hr;
+    S.entrenos[w.start]=x;
+  });
+  [S.entrenos,S.entrenosOff].forEach(o=>Object.keys(o).forEach(k=>{if(daysSince(k.slice(0,10))>60)delete o[k];}));
+}
+function _claseLog(h){const t=h.title||h.type||'';return /fuerza|sesi[oó]n ia/i.test(t)?'fuerza':claseEntreno(t);}
+/* Los del reloj que aún no están en el historial. Un registro hecho a mano cuenta como el mismo
+   entreno si es del mismo día y tipo, uno por uno: así no se ofrece dos veces lo ya apuntado. */
+function entrenosSinRegistrar(){
+  const usados=new Set((S.history||[]).map(h=>h.entreno).filter(Boolean)),mano={};
+  (S.history||[]).forEach(h=>{if(!h.entreno&&daysSince(h.key)<=60){const k=h.key+_claseLog(h);mano[k]=(mano[k]||0)+1;}});
+  return Object.keys(S.entrenos).sort().filter(id=>{
+    if(usados.has(id))return false;
+    const k=id.slice(0,10)+claseEntreno(S.entrenos[id].tipo);
+    if(mano[k]>0){mano[k]--;return false;}
+    return !S.entrenosOff[id];
+  });
+}
+function entrenoTxt(id){const x=S.entrenos[id];return [`${x.min} min`,x.km&&`${_nSer(x.km)} km`,x.kcal&&`${x.kcal} kcal`,x.hr&&`${x.hr} lpm`].filter(Boolean).join(' · ');}
+function _nombreEntreno(x){
+  const c=claseEntreno(x.tipo);
+  if(c==='carrera'){
+    if(/cinta|treadmill|indoor|interior/i.test(x.tipo))return 'Carrera en cinta';
+    const u=(S.history||[]).find(h=>tipoCardio(h)==='carrera');return u&&/cinta/i.test(u.title||'')?'Carrera en cinta':'Carrera';
+  }
+  return {caminata:'Caminata / Paseo',fuerza:'Fuerza libre',bici:'Bicicleta',natacion:'Natación'}[c]||'Otro';
+}
+function _rellenarLog(x){
+  const p=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=String(v).replace('.',',');};
+  p('l-dur',x.min);p('l-dist',x.km);
+  const n=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=Math.round(v);};n('l-kcal',x.kcal);n('l-hr',x.hr);
+  durHint();
+  document.getElementById('log-body').insertAdjacentHTML('afterbegin','<p class="note mb-9">⌚ Rellenado con tu reloj. Revísalo: la duración incluye las pausas.</p>');
+}
+function registrarEntreno(id){
+  const x=S.entrenos[id];if(!x)return;
+  const key=id.slice(0,10),off=_semanaDe(weekKeyOf(key));
+  if(off!=null&&off!==S.currentWeek){S.currentWeek=off;S.selDay=key;save();renderCal();}
+  openLog(key,'add');
+  const t=document.getElementById('l-type'),n=_nombreEntreno(x);
+  if([...t.options].some(o=>o.value===n))t.value=n;
+  _rellenarLog(x);_entrenoLog=id;
+}
+function ignorarEntreno(id){S.entrenosOff[id]=1;save();renderDelDia();}
+// Al registrar la sesión de fuerza del día, tiempo, kcal y pulso salen del reloj si están
+function rellenarFuerza(key){
+  if(!mainAISess(key))return;
+  const id=entrenosSinRegistrar().filter(k=>k.slice(0,10)===key&&claseEntreno(S.entrenos[k].tipo)==='fuerza').pop();
+  if(id){_rellenarLog(S.entrenos[id]);_entrenoLog=id;}
+}
+function ultimoEntrenoTxt(){
+  const id=Object.keys(S.entrenos||{}).sort().pop();
+  return id?`Último entreno del reloj: ${esc(S.entrenos[id].tipo||'entreno')}, ${esc(_fechaCorta(id.slice(0,10)))} ${id.slice(11)}. ${esc(entrenoTxt(id))}.`:'Entrenos del reloj: aún no ha llegado ninguno. Van en un segundo Atajo.';
+}
+function renderDelDia(){
+  const el=document.getElementById('del-dia');if(!el)return;
+  if(S.currentWeek!==0){el.innerHTML='';return;}
+  const hoy=todayKey();
+  let h=entrenosSinRegistrar().filter(id=>daysSince(id.slice(0,10))<=3&&!(claseEntreno(S.entrenos[id].tipo)==='fuerza'&&mainAISess(id.slice(0,10)))).slice(-2).map(id=>`<div class="card"><div class="fw6">⌚ ${esc(_nombreEntreno(S.entrenos[id]))}, ${id.slice(0,10)===hoy?'hoy':esc(_fechaCorta(id.slice(0,10)))} a las ${id.slice(11)}</div>
+    <div class="sess-m mt-6">${esc(entrenoTxt(id))}</div>
+    <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="registrarEntreno('${id}')">Registrar</button><button class="btn btn-sm" onclick="ignorarEntreno('${id}')">Ignorar</button></div></div>`).join('');
+  const m=molestiasPorSeguir()[0];
+  if(m)h+=`<div class="card"><div class="fw6">🩹 ${esc(areaLabel(m.zona))}: ¿cuánto te molesta hoy?</div>
+    <div class="sess-m mt-6">0 es nada y 10 lo peor. ${m.nivel!=null?`El ${esc(_fechaCorta(m.fecha))}: ${m.nivel}/10.`:`La anotaste el ${esc(_fechaCorta(m.fecha))}.`}</div>
+    <div class="niv">${nivelesHTML('anotarMolestia',m.zona)}</div></div>`;
+  el.innerHTML=h;
+}
+
+/* --- Bloques: límites, informe y cierre --- */
+function _mas(k,n){const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+function bloqueDe(key){
+  const lun=weekKeyOf(key),mi=lun&&mesoInfo(programWeekFor(lun),lun);if(!mi)return null;
+  const ini=_mas(lun,-7*(mi.wInBlock-1));
+  return {num:mi.block,semana:mi.wInBlock,len:mi.len,ini,fin:_mas(ini,mi.len*7-1),enfoque:mi.focus||''};
+}
+function cerrarBloque(m,lunes){
+  if(parseInt(m.semana_en_bloque)!==1)return;
+  const bal=cleanMulti(m.balance_bloque||'',3000),fin=_mas(lunes,-1);
+  const ya=S.informes.find(x=>x.fin===fin);
+  if(ya){if(bal)ya.balance=bal;return;} // el mismo plan aplicado otra vez
+  const b=bloqueDe(fin);if(!b||b.ini>fin)return;
+  S.informes.push({num:b.num,ini:b.ini,fin,enfoque:b.enfoque,balance:bal});
+  S.informes=S.informes.slice(-24);
+}
+/* Las cifras se calculan siempre del historial: corregir un registro corrige el informe. */
+function informeBloque(ini,fin){
+  const hoy=todayKey(),hasta=fin<hoy?fin:hoy,dentro=k=>k>=ini&&k<=hasta;
+  const H=(S.history||[]).filter(h=>dentro(h.key)),si=[],no=[],cambia=[];
+  let pl=0,he=0;
+  Object.keys(S.schedule||{}).forEach(k=>{if(!dentro(k)||k===hoy)return;(S.schedule[k]||[]).forEach(x=>{if(x.type!=='ai'||x.skippedBy==='revision')return;pl++;if(x.done)he++;});});
+  if(pl){const t=`${he} de ${pl} sesiones de fuerza hechas.`;if(he/pl>=.85)si.push(t);else{no.push(t);if(he/pl<.65)cambia.push('Menos días o sesiones más cortas: el plan no está cabiendo en tu semana.');}}
+  const sube=[],baja=[],igual=[];
+  exercisesWithLoggedSets(ini).forEach(n=>{const p=e1rmProgressionFor(n,ini),v=p.values.filter((_,i)=>p.dates[i]<=hasta);if(v.length<2)return;
+    const a=v[0],b=v[v.length-1],pc=(b-a)/a*100,t=`${n} (${_nSer(a)} → ${_nSer(b)} kg)`;(pc>=2.5?sube:pc<=-5?baja:igual).push(t);});
+  if(sube.length)si.push('Sube la fuerza estimada: '+sube.slice(0,5).join('; ')+'.');
+  if(baja.length){no.push('Baja: '+baja.slice(0,5).join('; ')+'.');cambia.push('Revisar carga, descanso y material de los ejercicios que bajan.');}
+  if(igual.length>sube.length&&igual.length>=2){no.push('Sin cambios: '+igual.slice(0,5).join('; ')+'.');cambia.push('Cambiar el estímulo de los que no se mueven: rango, serie extra o variante, uno cada vez.');}
+  const car=H.filter(h=>tipoCardio(h)==='carrera'&&!ritmoRaro(h));
+  if(car.length){const km=car.reduce((a,h)=>a+(toNum(h.distance)||0),0),min=car.reduce((a,h)=>a+minutosDe(h.duration),0);
+    si.push(`${car.length} ${car.length===1?'carrera':'carreras'}: ${_nSer(Math.round(km*10)/10)} km y ${Math.round(min)} min.`);}
+  const obj=S.profile.objetivos||[],dif=(l,c)=>{const v=(l||[]).filter(x=>dentro(x.date)&&+x[c]>0);return v.length<2?null:Math.round((v[v.length-1][c]-v[0][c])*10)/10;};
+  const w=dif(S.weightLog,'kg'),c=dif(S.waistLog,'cm');
+  if(c!=null)(c>0&&obj.includes('grasa')?no:si).push(`Cintura: ${c>0?'+':''}${_nSer(c)} cm${w!=null?`; peso: ${w>0?'+':''}${_nSer(w)} kg`:''}.`);
+  else{no.push(`Sin dos medidas de cintura: no se puede decir si has perdido grasa.${w!=null?` Peso: ${w>0?'+':''}${_nSer(w)} kg.`:''}`);cambia.push('Medir la cintura al empezar y al acabar el bloque.');}
+  const tec=[];H.forEach(h=>(h.sets||[]).forEach(e=>{if(e.tec)tec.push(e);}));
+  const du=tec.filter(e=>e.tec==='dudosa');
+  if(tec.length>=4){const pc=Math.round(du.length/tec.length*100),t=`Técnica dudosa en ${du.length} de ${tec.length} ejercicios marcados (${pc} %).`;
+    if(pc>=30){no.push(t);const f={};du.forEach(e=>(e.tecFallo||[]).forEach(k=>{f[k]=(f[k]||0)+1;}));const k=Object.keys(f).sort((a,b)=>f[b]-f[a])[0],x=TEC_FALLOS.find(y=>y[0]===k);
+      cambia.push('Consolidar la técnica antes de subir carga'+(x?`; lo que más falla es «${x[1].toLowerCase()}»`:'')+'.');}else si.push(t);}
+  const z={};H.forEach(h=>{if(h.painKind!=='muscular')(h.pain||[]).forEach(a=>{z[a]=(z[a]||0)+1;});});
+  if(Object.keys(z).length){no.push('Molestia articular: '+Object.keys(z).map(a=>`${areaLabel(a).toLowerCase()} (${z[a]} ${z[a]===1?'vez':'veces'})`).join(', ')+'.');if(Object.values(z).some(n=>n>=2))cambia.push('Otra variante para la zona que se repite.');}
+  S.pruebas.filter(x=>dentro(x.fecha)).forEach(x=>{const t=compararPrueba(x);(t.nivel==='mal'?no:si).push('Prueba: '+pruebaTxt(x)+(t.txt?` (${t.txt})`:'')+'.');});
+  return {hay:H.length>0,si,no,cambia,abierto:fin>=hoy};
+}
+function _informeTxt(r){return `Qué ha funcionado:\n${r.si.map(x=>'- '+x).join('\n')||'- (nada que destacar)'}\nQué no:\n${r.no.map(x=>'- '+x).join('\n')||'- (nada que destacar)'}\nPropuesta de la app:\n${r.cambia.map(x=>'- '+x).join('\n')||'- seguir igual'}`;}
+function renderInforme(){
+  const el=document.getElementById('informe-body');if(!el)return;
+  const act=bloqueDe(todayKey()),l=[];
+  if(act)l.push(Object.assign({actual:true},act));
+  (S.informes||[]).slice().reverse().slice(0,6).forEach(x=>{if(!act||x.ini!==act.ini)l.push(x);});
+  const lista=a=>`<ul class="inf-l">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  const h=l.map((b,i)=>{const r=informeBloque(b.ini,b.fin);if(!r.hay)return '';
+    const cab=`Bloque ${b.num}${b.actual?`, semana ${b.semana} de ${b.len}, en curso`:''} · ${_fechaCorta(b.ini)} a ${_fechaCorta(b.fin)}`;
+    const cu=`${b.enfoque?`<div class="note mb-9">${esc(b.enfoque)}</div>`:''}${r.si.length?'<b>✅ Qué funciona</b>'+lista(r.si):''}${r.no.length?'<b>⚠️ Qué no</b>'+lista(r.no):''}${r.cambia.length?'<b>🔁 Qué cambiaría</b>'+lista(r.cambia):''}${b.balance?`<b>🧑‍🏫 Balance de tu entrenador</b><div class="note mt-6" style="white-space:pre-wrap">${esc(b.balance)}</div>`:''}`;
+    return i?`<details class="mt-8"><summary style="min-height:44px;cursor:pointer">${esc(cab)}</summary>${cu}</details>`:`<div class="fw6 mb-6">${esc(cab)}</div>${cu}`;}).join('');
+  el.innerHTML=h?h+'<p class="note mt-8">Son reglas de la app sobre tus registros. Al empezar un bloque nuevo, tu entrenador recibe este informe y añade su balance.</p>':'<p class="note">Aún no hay sesiones registradas en este bloque.</p>';
+}
+function bloqueTxt(){
+  const lun=fmt(weekDates(S.currentWeek)[0]),b=bloqueDe(_mas(lun,-1));if(!b)return '';
+  const r=informeBloque(b.ini,b.fin);let t='';
+  if(r.hay)t+=`\n\nINFORME DEL BLOQUE ${b.num} (${b.ini} a ${b.fin}, semana ${b.semana} de ${b.len}; calculado por la app con mis registros):\n${_informeTxt(r)}\nSi con tu plan empieza un bloque nuevo, contrástalo con el resto de datos y escribe tu balance en "mesociclo.balance_bloque". Corrígelo si no estás de acuerdo.`;
+  if(S.pruebas.length)t+='\n\nPRUEBAS REPETIBLES (mismas condiciones cada vez):\n'+S.pruebas.slice(-12).map(x=>`- ${x.fecha}: ${pruebaTxt(x)}${(c=>c?` (${c})`:'')(compararPrueba(x).txt)}`).join('\n');
+  t+=`\n- PRUEBAS: en la última semana de cada bloque recuérdame en "sugerencias" repetir mis pruebas de la app: fuerza (máximas repeticiones limpias de un ejercicio, como primera serie de una sesión) y carrera (20 min a la misma velocidad en cinta, comparando el pulso medio). No añadas otras.`;
+  return t;
+}
+
+/* --- Pruebas repetibles --- */
+function pruebaTxt(x){return x.tipo==='fuerza'?`${x.nombre}, ${x.kg?_nSer(x.kg)+' kg × ':''}${x.reps} rep.`:`carrera de 20 min a ${_nSer(x.kmh)} km/h, ${x.hr} lpm`;}
+function compararPrueba(x){
+  const p=S.pruebas.filter(y=>y.tipo===x.tipo&&y.fecha<x.fecha&&(x.tipo!=='fuerza'||mismoEjercicio(y.nombre,x.nombre))).sort((a,b)=>a.fecha<b.fecha?-1:1).pop();
+  if(!p)return {txt:'',nivel:''};
+  const niv=d=>d>0?'ok':d<0?'mal':'',s=n=>(n>0?'+':'')+_nSer(n);
+  if(x.tipo==='carrera'){
+    if(p.kmh===x.kmh){const d=x.hr-p.hr;return {txt:`${s(d)} lpm a la misma velocidad que el ${_fechaCorta(p.fecha)}`,nivel:Math.abs(d)<=2?'':niv(-d)};}
+    const m=y=>y.kmh*1000/60/y.hr,d=Math.round((m(x)-m(p))/m(p)*1000)/10;
+    return {txt:`velocidad distinta; ${s(d)} % de metros por latido desde el ${_fechaCorta(p.fecha)}`,nivel:Math.abs(d)<2?'':niv(d)};
+  }
+  if((p.kg||0)===(x.kg||0)){const d=x.reps-p.reps;return {txt:`${s(d)} rep. desde el ${_fechaCorta(p.fecha)}`,nivel:niv(d)};}
+  const a=e1rm(p.kg,p.reps),b=e1rm(x.kg,x.reps);
+  if(a&&b){const d=Math.round((b-a)*10)/10;return {txt:`${s(d)} kg de 1RM estimado desde el ${_fechaCorta(p.fecha)}, con otra carga`,nivel:niv(d)};}
+  return {txt:`carga distinta a la del ${_fechaCorta(p.fecha)}: no se comparan`,nivel:''};
+}
+function renderPruebas(){
+  const el=document.getElementById('pruebas-body');if(!el||el.contains(document.activeElement))return;
+  const eq=S.profile.equipos||[],ult=t=>S.pruebas.filter(x=>x.tipo===t).slice(-1)[0],f=ult('fuerza'),c=ult('carrera');
+  const d=new Date();d.setDate(d.getDate()-42);
+  const ops=[...new Set([f&&f.nombre,'Flexiones',eq.some(x=>/dominada/i.test(x))&&'Dominadas',...exercisesWithLoggedSets(fmt(d)).slice(0,6)].filter(Boolean))];
+  el.innerHTML=`<p class="note mb-9">Repítelas en la última semana de cada bloque, con el mismo material, la misma hora y descansado. Si tienes una molestia, déjalas para otro día.</p>
+    <div class="fw6 mb-6">Fuerza</div>
+    <p class="note mb-9">Después de calentar, una sola serie: todas las repeticiones limpias que puedas. Para cuando la técnica empeore.</p>
+    <div class="field"><label>Ejercicio</label><select id="pr-ej">${ops.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>
+    <div class="row2"><div class="field"><label>Kilos (vacío: sin peso)</label><input type="text" id="pr-kg" inputmode="decimal" value="${f&&f.kg?_nSer(f.kg):''}"></div>
+      <div class="field"><label>Repeticiones</label><input type="number" id="pr-reps" inputmode="numeric"></div></div>
+    <button class="btn btn-block" onclick="guardarPrueba('fuerza')">Guardar la prueba de fuerza</button>
+    <div class="fw6 mb-6 mt-12">Carrera en cinta</div>
+    <p class="note mb-9">10 min suaves y 20 min a una velocidad que te deje hablar, siempre la misma y con la misma inclinación. Apunta el pulso medio de esos 20 min. Si baja a igual velocidad, vas mejor; el calor, el café o dormir mal lo suben.</p>
+    <div class="row2"><div class="field"><label>Velocidad (km/h)</label><input type="text" id="pr-kmh" inputmode="decimal" value="${c?_nSer(c.kmh):''}"></div>
+      <div class="field"><label>Pulso medio</label><input type="number" id="pr-hr" inputmode="numeric"></div></div>
+    <button class="btn btn-block" onclick="guardarPrueba('carrera')">Guardar la prueba de carrera</button>
+    <div id="pr-msg" class="note mt-6" role="status"></div>
+    ${S.pruebas.map((x,i)=>[x,i]).reverse().slice(0,12).map(([x,i])=>`<div class="est-f"><div class="flex1"><b>${esc(_fechaCorta(x.fecha))}</b> ${esc(pruebaTxt(x))}<div class="sess-m">${esc(compararPrueba(x).txt||'Primera vez: es tu referencia.')}</div></div><button class="btn btn-xs" onclick="borrarPrueba(${i})">Borrar</button></div>`).join('')}`;
+}
+function guardarPrueba(tipo){
+  const v=id=>toNum(String((document.getElementById(id)||{}).value||'').replace(',','.')),x={fecha:todayKey(),tipo};let err='';
+  if(tipo==='fuerza'){
+    x.nombre=document.getElementById('pr-ej').value;x.reps=Math.round(v('pr-reps'));const kg=v('pr-kg');if(kg>0)x.kg=kg;
+    if(!(x.reps>=1&&x.reps<=200)||x.kg>400)err='Escribe las repeticiones (de 1 a 200) y revisa los kilos.';
+  }else{x.kmh=v('pr-kmh');x.hr=Math.round(v('pr-hr'));if(!(x.kmh>=4&&x.kmh<=22)||!(x.hr>=60&&x.hr<=220))err='Escribe la velocidad (de 4 a 22 km/h) y el pulso medio (de 60 a 220).';}
+  if(err){document.getElementById('pr-msg').textContent=err;return;}
+  S.pruebas=S.pruebas.filter(y=>!(y.fecha===x.fecha&&y.tipo===tipo&&(tipo==='carrera'||y.nombre===x.nombre)));
+  S.pruebas.push(x);save();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  renderPruebas();renderInforme();renderAvisos();
+  const c=compararPrueba(x).txt;document.getElementById('pr-msg').textContent='✓ Guardada.'+(c?` ${c}.`:' Es tu referencia para la próxima.');
+}
+function borrarPrueba(i){if(!confirm('¿Borrar esta prueba?'))return;S.pruebas.splice(i,1);save();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();renderPruebas();renderInforme();}
+function irAPruebas(){tab('prog');const e=document.getElementById('pruebas-card');if(e){e.open=true;try{e.scrollIntoView();}catch(_){}}}
+
+/* --- Perfil: cada tarjeta plegada dice lo que contiene --- */
+function resumirPerfil(){
+  const p=S.profile,pon=(id,t)=>{const e=document.getElementById('pv-'+id);if(e)e.textContent=t;};
+  const corta=t=>{t=String(t||'').trim();return t.length>70?t.slice(0,68).trim()+'…':t;};
+  const sel=id=>[...document.querySelectorAll('#'+id+' .chip.sel')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(', ');
+  const falta=!(p.peso&&p.altura&&p.edad);
+  pon('datos',falta?'Faltan datos: complétalos para poder planificar':`${_nSer(p.peso)} kg · ${p.altura} cm · ${p.edad} años`);
+  if(falta)document.querySelector('[data-pv="datos"]').open=true;
+  pon('dias',[(S.aiDays||[]).length&&'Fuerza '+S.aiDays.join(' '),(S.briefDays||[]).length&&'breve '+S.briefDays.join(' '),(S.freeDays||[]).length&&'libre '+S.freeDays.join(' ')].filter(Boolean).join(' · ')||'Sin días marcados');
+  const m=p.metas||{},me=[m.peso&&_nSer(m.peso)+' kg',m.cintura&&'cintura '+_nSer(m.cintura)+' cm',m.grasa&&_nSer(m.grasa)+' % grasa',m.nota&&corta(m.nota)].filter(Boolean).join(', ');
+  pon('obj',(sel('obj-chips')||'Sin objetivo')+(me?' · metas: '+me:''));
+  pon('lim',(p.limitaciones||[]).filter(x=>x!=='ninguna').map(areaLabel).join(', ')||corta(p.limitacionesNota)||'Ninguna');
+  pon('dieta',corta(p.dietaNota)||'Sin restricciones anotadas');
+  pon('conf',`${p.nivel} · ${p.minutos} min · ${sel('equip-chips')||'sin material marcado'}`);
+  const b=bloqueDe(todayKey());pon('meso',b?`Bloque ${b.num}, semana ${b.semana} de ${b.len}${b.enfoque?' · '+corta(b.enfoque):''}`:'Empieza con tu primer registro');
+}
+['click','change'].forEach(t=>document.getElementById('s-prof').addEventListener(t,()=>setTimeout(resumirPerfil,0)));
 
 /* Service worker */
 if('serviceWorker' in navigator){
@@ -9129,11 +9526,12 @@ if('serviceWorker' in navigator){
 }
 
 /* Arranque */
+abrirPorHoy(); // v105
 loadProfile();renderDayChips();renderCal();renderProg();renderNutri();renderHealth();updateImportInfo();renderFsChips();renderMeso();
 setWeekHeader();
 renderAtalaya();
 atalayaSync({auto:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)atalayaSync({auto:true});});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(_diaVisto!==todayKey()){abrirPorHoy();renderCal();renderProg();}atalayaSync({auto:true});}});
 </script>
 
 </body>

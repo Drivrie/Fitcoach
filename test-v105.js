@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v104
-   Uso: node test-v104.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v105
+   Uso: node test-v105.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v104 M: versión en el pie',/FitCoach IA · versión 104</.test(HTML));
+    t('v88→v105 M: versión en el pie',/FitCoach IA · versión 105</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v104 M: la caché del service worker cambia de nombre',/fitcoach-v104/.test(fs.readFileSync(sw,'utf8')));
+      t('v105 M: la caché del service worker cambia de nombre',/fitcoach-v105/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2700,6 +2700,111 @@ async function seccion41(){
     w._avisosTodos=true;w.renderAvisos();w.avisoHacer(w.avisosLista().findIndex(x=>x.id==='reloj'));
     t('v104 H: y lleva a la conexión',w.document.querySelector('.screen.active').id==='s-set');
     w.S.atalaya.key='';t('v104 H: sin conectar no avisa',!w.avisosLista().some(x=>x.id==='reloj'));
+  }
+  // I. v105 · entrenos del reloj, molestias, técnica, aproximación, bloques y pruebas
+  if(!boot(null).mezclarEntrenos)t('v105: módulo presente',false);
+  else{
+    // entrenos
+    const e=estadoRevision();const w=boot(e,{ahora:AHORA});
+    w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:false};
+    const run={start:'2026-12-09T18:00',min:40,type:'Correr',km:7.01,kcal:412,hr:148};
+    w.fetch=()=>Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({at:'x',plan:null,health:[],healthAt:'',workouts:[run,{start:'mal',min:3},{start:'2026-12-20T10:00',min:30},{start:'2026-12-08T10:00',min:0},{start:'2026-12-08T11:00',min:30,type:'<b>Otro',km:9999,hr:500}]})});
+    await w.atalayaSync({ya:true});
+    t('v105 I: guarda los entrenos válidos y descarta lo imposible',Object.keys(w.S.entrenos).length===2&&w.S.entrenos['2026-12-08T11:00'].km===undefined&&w.S.entrenos['2026-12-08T11:00'].hr===undefined,JSON.stringify(w.S.entrenos));
+    const dia=()=>doc(w,'del-dia').textContent;
+    t('v105 I: Hoy ofrece la carrera con sus datos',/Carrera, hoy a las 18:00/.test(dia())&&/40 min · 7,01 km · 412 kcal · 148 lpm/.test(dia()),dia());
+    t('v105 I: no inyecta HTML del reloj',!doc(w,'del-dia').querySelector('b'));
+    const n=w.S.history.length;w.registrarEntreno(run.start);
+    t('v105 I: rellena el registro sin guardar nada',doc(w,'l-type').value==='Carrera'&&doc(w,'l-dur').value==='40'&&doc(w,'l-dist').value==='7,01'&&doc(w,'l-kcal').value==='412'&&doc(w,'l-hr').value==='148'&&w.S.history.length===n);
+    w.saveLog();
+    t('v105 I: al guardar queda enlazado y no se vuelve a ofrecer',w.S.history.length===n+1&&w.S.history.some(h=>h.entreno===run.start&&h.distance==='7.01')&&!/18:00/.test(dia()));
+    w.openLog('2026-12-10','add');w.saveLog();
+    t('v105 I: el siguiente registro no hereda el enlace',w.S.history.filter(h=>h.entreno).length===1);
+    w.ignorarEntreno('2026-12-08T11:00');t('v105 I: ignorar lo quita',!/11:00/.test(dia()));
+    w.S.history.unshift({key:'2026-12-07',title:'Carrera en cinta',duration:'40',distance:'7'});w.mezclarEntrenos([{start:'2026-12-07T09:00',min:41,type:'Running',km:7},{start:'2026-12-07T19:00',min:20,type:'Running',km:3}]);
+    t('v105 I: lo apuntado a mano no se ofrece; una segunda carrera sí',w.entrenosSinRegistrar().join()==='2026-12-07T19:00',w.entrenosSinRegistrar().join());
+    t('v105 I: respeta la cinta como tu última carrera',w._nombreEntreno({tipo:'Running'})==='Carrera en cinta');
+    // fuerza del reloj en la sesión del día
+    const kf=Object.keys(w.S.schedule).sort().find(k=>k<='2026-12-09'&&w.mainAISess(k));
+    w.mezclarEntrenos([{start:kf+'T07:00',min:48,type:'Traditional Strength Training',kcal:300,hr:112}]);
+    if(!w.S.history.some(h=>h.key===kf&&w._claseLog(h)==='fuerza')){w.openLog(kf);
+      t('v105 I: la fuerza del reloj rellena la sesión del día',doc(w,'l-dur').value==='48'&&doc(w,'l-hr').value==='112');}
+    else t('v105 I: la fuerza ya registrada no se ofrece',!w.entrenosSinRegistrar().includes(kf+'T07:00'));
+  }
+  if(boot(null).molestiasPorSeguir){
+    const base=()=>{const e=estadoRevision();e.history=[{key:'2026-12-08',title:'Fuerza (sesión IA)',type:'Fuerza (sesión IA)',pain:['hombro'],painKind:'articular',painNivel:5,sets:[]}];return e;};
+    const al=[];const w=boot(base(),{ahora:AHORA,alert:m=>al.push(m),confirm:m=>{al.push(m);return false;}});
+    t('v105 J: pregunta por la molestia de ayer',/Hombro: ¿cuánto te molesta hoy\?/.test(doc(w,'del-dia').textContent)&&/8\/12: 5\/10/.test(doc(w,'del-dia').textContent),doc(w,'del-dia').textContent);
+    w.anotarMolestia('hombro',2);
+    t('v105 J: la respuesta se guarda y la pregunta desaparece',w.S.dolorSeg.length===1&&!/Hombro/.test(doc(w,'del-dia').textContent)&&!al.length);
+    t('v105 J: va en el mensaje al entrenador',/SEGUIMIENTO DE MOLESTIAS/.test(w.buildPrompt('adapt'))&&/2026-12-09 2\/10/.test(w.buildPrompt('adapt'))&&/molestia ARTICULAR en Hombro \(5\/10\)/.test(w.buildPrompt('adapt')));
+    w.anotarMolestia('hombro',8);t('v105 J: un 8 avisa y remite a un profesional',/profesional sanitario/.test(al.join())&&w.S.dolorSeg.length===1);
+    const e2=base();e2.history[0].key='2026-12-05';e2.dolorSeg=[{fecha:'2026-12-07',zona:'hombro',nivel:0}];
+    const w2=boot(e2,{ahora:AHORA});
+    t('v105 J: un solo día a 0 no la da por pasada',w2.activeRiskAreas().has('hombro')&&w2.molestiasPorSeguir().length===1);
+    w2.anotarMolestia('hombro',0);
+    t('v105 J: dos días a 0 sí, y el ejercicio vuelve',!w2.activeRiskAreas().has('hombro')&&!w2.molestiasPorSeguir().length);
+    const e3=base();e3.history[0].painKind='muscular';t('v105 J: las agujetas no se siguen',!boot(e3,{ahora:AHORA}).molestiasPorSeguir().length);
+    // registro
+    w.openLog('2026-12-10','add');const b=w.document.querySelector('.pain-b[data-a="rodilla"]');
+    t('v105 J: el nivel solo sale al marcar una zona',doc(w,'pain-niv').style.display==='none');
+    w.togglePain(b);t('v105 J: y entonces sale',doc(w,'pain-niv').style.display==='');
+    w.ponerNivel(4);w.saveLog();t('v105 J: se guarda en el registro',w.S.history.some(h=>h.key==='2026-12-10'&&h.painNivel===4));
+    w.openLog('2026-12-11','add');w.saveLog();t('v105 J: sin molestia no hay nivel',w.S.history.some(h=>h.key==='2026-12-11'&&h.painNivel===undefined));
+  }
+  if(boot(null).aproximacion){
+    const w=boot(estadoRevision(),{ahora:AHORA});w.S.dumbbells={min:8,max:24,step:2};
+    const ex=(nombre,peso,musculos,x)=>Object.assign({nombre,peso,musculos,series:3,reps:'8-12',descanso_seg:90},x||{});
+    const j=x=>JSON.stringify(w.aproximacion(x));
+    t('v105 K: 50 % × 8 y 75 % × 4 con tus mancuernas',j(ex('Sentadilla goblet','20 kg','Cuádriceps'))==='[{"kg":10,"reps":8},{"kg":16,"reps":4}]',j(ex('Sentadilla goblet','20 kg','Cuádriceps')));
+    t('v105 K: nunca propone el peso de trabajo ni uno que no tienes',j(ex('Press con mancuernas','8 kg por mancuerna','Pectoral'))==='[{"kg":0,"reps":6}]');
+    t('v105 K: sin series para banda, tiempo, aislamiento o peso corporal',[ex('Remo con banda','banda media','Dorsal'),ex('Plancha','10 kg','Core',{reps:'40s'}),ex('Curl de bíceps','12 kg','Bíceps'),ex('Flexiones','solo peso corporal','Pectoral')].every(x=>w.aproximacion(x)===null));
+    const se={exercises:[ex('Sentadilla goblet','20 kg','Cuádriceps'),ex('Peso muerto rumano','20 kg por mancuerna','Isquios'),ex('Press con mancuernas','16 kg por mancuerna','Pectoral')]};
+    t('v105 K: solo el primero de cada mitad del cuerpo',Object.keys(w.aproximaciones(se)).join()==='0,2');
+    t('v105 K: el mensaje pide solo movilidad en el calentamiento',/SERIES DE APROXIMACIÓN: las calcula la app/.test(w.buildPrompt('adapt')));
+    // técnica
+    const k=Object.keys(w.S.schedule).sort().find(x=>x>='2026-12-09'&&w.mainAISess(x));const s0=w.mainAISess(k);s0.exercises=se.exercises;
+    w.showSess(k);t('v105 K: la sesión las enseña',/Series de aproximación/.test(doc(w,'sess-content').textContent)&&/10 kg × 8, luego 16 kg × 4/.test(doc(w,'sess-content').textContent));
+  }
+  if(boot(null).tecTxt){
+    const w=boot(estadoRevision(),{ahora:AHORA});
+    t('v105 L: la técnica dudosa dice qué falló',w.fmtSetsDetalladas({series:[{kg:10,reps:'8'}],tec:'dudosa',tecFallo:['recorrido','agarre']}).endsWith('técnica dudosa (recorrido corto, agarre)')&&w.tecTxt({tec:'dudosa'})==='dudosa'&&w.tecTxt({tec:'ok'})==='limpia');
+    w.S.history=[1,2].map(i=>({key:'2026-12-0'+(9-i),title:'F',type:'F',sets:[{nombre:'Remo con mancuerna',tec:'dudosa',tecFallo:['compensa'],series:[{kg:16,reps:'10'}]}]}));
+    t('v105 L: la pregunta al entrenador lo incluye',w.avisosLista().some(x=>/falla: compenso con otra parte/.test(x.preg||'')));
+  }
+  if(boot(null).informeBloque){
+    const e=estadoRevision();e.blockStart='2026-11-16';e.blockNum=3;e.mesoLen=4;e.mesoFocus='Acumulación';e.programStart='2026-09-07';
+    e.history=['2026-11-17','2026-11-24','2026-12-01','2026-12-08'].map((k,i)=>({key:k,title:'Fuerza (sesión IA)',type:'Fuerza (sesión IA)',duration:'45',sets:[{nombre:'Sentadilla goblet',tec:i%2?'ok':'dudosa',tecFallo:i%2?undefined:['recorrido'],series:[{kg:16+i,reps:'10'}]}]})).reverse().concat([...Array(8)].map((_,i)=>({key:'2026-10-0'+(9-i),title:'Paseo',duration:'30'})));
+    e.waistLog=[{date:'2026-11-17',cm:80},{date:'2026-12-08',cm:79}];
+    const w=boot(e,{ahora:AHORA});
+    const b=w.bloqueDe('2026-12-09');t('v105 M: límites del bloque',b.num===3&&b.semana===4&&b.ini==='2026-11-16'&&b.fin==='2026-12-13',JSON.stringify(b));
+    const r=w.informeBloque(b.ini,b.fin);
+    t('v105 M: dice qué funciona',/Sentadilla goblet \(21,3 → 25,3 kg\)/.test(r.si.join())&&/Cintura: -1 cm/.test(r.si.join()),JSON.stringify(r));
+    t('v105 M: y qué cambiar, con la causa',/2 de 4 ejercicios marcados \(50 %\)/.test(r.no.join())&&/lo que más falla es «recorrido corto»/.test(r.cambia.join()));
+    w.tab('prog');t('v105 M: se ve en Progreso',/Bloque 3, semana 4 de 4, en curso/.test(doc(w,'informe-body').textContent));
+    t('v105 M: última semana sin pruebas → aviso',w.avisosLista().some(x=>x.id==='prueba-2026-11-16'));
+    w.S.currentWeek=1;const p=w.buildPrompt('adapt');
+    t('v105 M: el entrenador recibe el informe y devuelve su balance',/INFORME DEL BLOQUE 3 \(2026-11-16 a 2026-12-13/.test(p)&&/"balance_bloque"/.test(p));
+    const m={semana_en_bloque:1,balance_bloque:'La fuerza sube.\nMenos volumen.'};
+    w.cerrarBloque(m,'2026-12-14');w.S.blockStart='2026-12-14';w.S.blockNum=4;w.cerrarBloque(Object.assign({},m,{balance_bloque:'Otro'}),'2026-12-14');
+    t('v105 M: al empezar bloque se cierra el anterior, una vez',w.S.informes.length===1&&w.S.informes[0].num===3&&w.S.informes[0].fin==='2026-12-13'&&w.S.informes[0].enfoque==='Acumulación'&&w.S.informes[0].balance==='Otro',JSON.stringify(w.S.informes));
+    w.cerrarBloque({semana_en_bloque:2},'2026-12-21');t('v105 M: a mitad de bloque no cierra nada',w.S.informes.length===1);
+    // pruebas
+    w.S.currentWeek=0;w.S.pruebas=[{fecha:'2026-11-10',tipo:'fuerza',nombre:'Flexiones',reps:12},{fecha:'2026-11-10',tipo:'carrera',kmh:9,hr:150}];w.renderPruebas();
+    doc(w,'pr-ej').value='Flexiones';doc(w,'pr-reps').value='15';w.guardarPrueba('fuerza');
+    t('v105 M: compara la prueba de fuerza',w.S.pruebas.length===3&&/\+3 rep\. desde el 10\/11/.test(doc(w,'pr-msg').textContent),doc(w,'pr-msg').textContent);
+    doc(w,'pr-kmh').value='9';doc(w,'pr-hr').value='144';w.guardarPrueba('carrera');
+    t('v105 M: menos pulso a igual velocidad es mejor',w.compararPrueba(w.S.pruebas[3]).nivel==='ok'&&/-6 lpm/.test(doc(w,'pr-msg').textContent));
+    doc(w,'pr-hr').value='20';w.guardarPrueba('carrera');t('v105 M: rechaza datos imposibles',w.S.pruebas.length===4&&/Escribe la velocidad/.test(doc(w,'pr-msg').textContent));
+    t('v105 M: con la prueba hecha no hay aviso y va en el mensaje',!w.avisosLista().some(x=>/^prueba/.test(x.id))&&/PRUEBAS REPETIBLES/.test(w.buildPrompt('adapt')));
+  }
+  if(boot(null).resumirPerfil){
+    const e=estadoRevision();e.selDay='2026-11-02';e.currentWeek=3;const w=boot(e,{ahora:AHORA});
+    t('v105 N: la app abre por hoy',w.S.selDay==='2026-12-09'&&w.S.currentWeek===0&&/9/.test(doc(w,'day-panel').textContent));
+    w.tab('prof');
+    t('v105 N: Perfil plegado dice lo que contiene',w.document.querySelectorAll('#s-prof details.plg').length===7&&/kg · .* cm · .* años/.test(doc(w,'pv-datos').textContent)&&/Fuerza/.test(doc(w,'pv-dias').textContent)&&/min · /.test(doc(w,'pv-conf').textContent),doc(w,'pv-datos').textContent);
+    const v=boot(null);v.tab('prof');t('v105 N: sin datos, Perfil abre por lo que falta',v.document.querySelector('[data-pv="datos"]').open);
+    t('v105 N: los avisos van plegados y debajo del día',/id="day-panel"[\s\S]*id="avisos"/.test(HTML));
   }
   // E. reloj
   {
