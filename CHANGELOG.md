@@ -8,6 +8,23 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v102 · Un solo botón para generar la semana
+
+**Por qué.** Con la v101 aún había que copiar una frase, abrir Claude y pegarla.
+
+- En Plan, «✨ Generar mi semana» envía la semana elegida, los cambios por día y las instrucciones a Atalaya, que
+  arranca la tarea programada de Claude del usuario. Usa su suscripción, no la API de pago; la app no llama a
+  ningún dominio de Anthropic.
+- Una tarjeta avisa de que Claude está en ello, con enlace para verlo. Al llegar el plan: «Revisar y aplicar».
+- Al aplicarlo, Atalaya recibe sola la semana nueva (ahora se envían la semana en curso y la siguiente).
+- Si Claude no arranca (límite de uso, token, pausa) se dice el motivo, y si pasan 15 min también. Copiar y pegar
+  sigue debajo. Sin la tarea configurada, el botón hace lo mismo que en la v101.
+
+**Comprobado.** 911 OK en las cinco zonas; contra la v101 falla solo en lo nuevo.
+
+**Pendiente en el iPhone**
+- El arranque real de la tarea de Claude y cuánto tarda en dejar el plan.
+
 ## v101 · Vigilar y conectar: ¿voy bien?, avisos con acción, Atalaya y Apple Watch
 
 **Por qué.** La auditoría de la v100 vio que la app detectaba problemas pero los dejaba dentro de textos largos,

@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v101
-   Uso: node test-v101.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v102
+   Uso: node test-v102.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v101 M: versión en el pie',/FitCoach IA · versión 101</.test(HTML));
+    t('v88→v102 M: versión en el pie',/FitCoach IA · versión 102</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v101 M: la caché del service worker cambia de nombre',/fitcoach-v101/.test(fs.readFileSync(sw,'utf8')));
+      t('v102 M: la caché del service worker cambia de nombre',/fitcoach-v102/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2625,6 +2625,7 @@ async function seccion41(){
     // pegar a mano no borra el plan recibido
     w.S.planRecibido={weekStart:'2026-12-14',savedAt:'z',plan};w.openBridge('adapt');doc(w,'bridge-in').value=JSON.stringify(plan);w.previewBridge();w.confirmBridge();
     t('v101 D: un plan pegado a mano no descarta el recibido',!!w.S.planRecibido);
+    await new Promise(r=>setTimeout(r,30)); // deja salir los envíos de después de aplicar
     w.S.planRecibido.weekStart='2026-11-30';w.renderPlanListo();
     t('v101 D: un plan de una semana pasada no se puede aplicar',!/Revisar y aplicar/.test(doc(w,'plan-listo').textContent));
     // errores
@@ -2634,6 +2635,35 @@ async function seccion41(){
     t('v101 D: sin red falla sin perder nada',(await w.atalayaSync())===false&&/siguen en el móvil/.test(w.S.atalaya.error)&&JSON.stringify(w.S.history)===h0);
     w=mk(vacio);w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:''};w.openLog('2026-12-09');doc(w,'l-dur').value='40';w.saveLog();await new Promise(r=>setTimeout(r,30));
     t('v101 D: guardar una sesión la envía sola',w.__p.length===1&&w.__p[0].b.week.find(x=>x.date==='2026-12-09').done===true);
+  }
+  // F. v102 · un solo botón
+  if(!boot(null).generarSemana)t('v102: generarSemana existe',false);
+  else{
+    const plan={semana_lunes:'2026-12-14',sesiones_ia:[{dia_codigo:'L',titulo:'Nueva A',meta:'m',ejercicios:[{nombre:'Sentadilla goblet',series:3,reps:'8-12',descanso_seg:60,rir:'1-2',peso:'14 kg por mancuerna',descripcion:'d',errores:['a','b'],patron:'rodilla'}]}]};
+    const mk=(run,auto)=>{const w=boot(estadoRevision(),{ahora:AHORA});w.__p=[];w.__r={at:AHORA_ISO,auto:auto!==false,run,plan:null,health:[]};
+      w.fetch=(u,o)=>{const b=JSON.parse(o.body);w.__p.push(b);return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(Object.assign({},w.__r,{run:b.run?run:null}))});};
+      w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:auto!==false};w.tab('plan');return w;};
+    const AHORA_ISO=new Date(AHORA).toISOString();
+    const abierta=w=>doc(w,'bridge-bg').classList.contains('show')||doc(w,'bridge-bg').classList.contains('open');
+    let w=mk({started:true,session:'https://claude.ai/code/session_1',error:''});
+    t('v102 F: con la tarea puesta, el botón genera y copiar queda debajo',/Generar mi semana/.test(doc(w,'gen-btn').textContent)&&doc(w,'gen-mano').style.display==='');
+    w.S.weekNote='';doc(w,'week-note').value='nada de saltos';
+    const antes=JSON.stringify(w.S.schedule);
+    await w.generarSemana();
+    const p=w.__p[0];
+    t('v102 F: un toque envía la semana elegida con lo seleccionado y arranca a Claude',w.__p.length===1&&p.run===true&&p.ask.weekStart==='2026-12-14'&&/nada de saltos/.test(p.ask.prompt));
+    t('v102 F: sin abrir el puente ni cambiar nada',!abierta(w)&&JSON.stringify(w.S.schedule)===antes);
+    t('v102 F: espera visible, con enlace a Claude',/preparando tu semana del 14\/12/.test(doc(w,'plan-listo2').textContent)&&/session_1/.test(doc(w,'plan-listo2').innerHTML));
+    w.S.peticion.at=new Date(new Date(AHORA).getTime()-20*60000).toISOString();w.renderPlanListo();
+    t('v102 F: si tarda, lo dice',/Han pasado 20 min/.test(doc(w,'plan-listo2').textContent));
+    w.__r.plan={weekStart:'2026-12-14',savedAt:'z',plan};await w.atalayaSync();
+    t('v102 F: llega y se revisa antes de aplicar',/está lista/.test(doc(w,'plan-listo2').textContent)&&JSON.stringify(w.S.schedule)===antes);
+    w.__r.plan=null;w.revisarPlanRecibido();const n=w.__p.length;w.confirmBridge();await new Promise(r=>setTimeout(r,30));
+    t('v102 F: al aplicar, Atalaya recibe también la semana nueva',w.__p.length===n+1&&w.__p[n].week.some(x=>x.date==='2026-12-14'&&x.title==='Nueva A')&&w.__p[n].week.some(x=>x.date==='2026-12-07'));
+    w=mk({started:false,session:'',error:'Has llegado al límite de uso de Claude. Prueba más tarde.'});await w.generarSemana();
+    t('v102 F: si Claude no arranca, dice por qué y deja la vía de la frase',/límite de uso/.test(doc(w,'gen-msg').textContent)&&/Copiar la frase/.test(doc(w,'plan-listo2').textContent)&&!doc(w,'gen-btn').disabled);
+    w=mk(null,false);await w.generarSemana();
+    t('v102 F: sin la tarea, el botón hace lo de siempre',w.__p.length===0&&!!doc(w,'copy-btn'));
   }
   // E. reloj
   {

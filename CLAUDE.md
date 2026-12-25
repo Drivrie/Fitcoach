@@ -13,7 +13,7 @@ gana el código y se corrigen los dos documentos.
 - `sw.js`: service worker. Documento en *network-first* (offline cae a caché); resto *cache-first*.
 - `manifest.json`, `icon-192.png`, `icon-512.png`: PWA instalable.
 - `README.md`: qué es la app, instalación, uso, datos y desarrollo. Corto; no lleva historial.
-- `CHANGELOG.md` (~2.650 líneas): **historial por versión** (v6…v101), de la más reciente a la más
+- `CHANGELOG.md` (~2.650 líneas): **historial por versión** (v6…v102), de la más reciente a la más
   antigua. Es la memoria del proyecto: antes de tocar una función, busca su versión
   (`grep -n "^## v" CHANGELOG.md`) para entender por qué está así.
 - Todo va **plano en la raíz**. No crear subcarpetas (el subidor web de GitHub falla con carpetas).
@@ -38,6 +38,8 @@ gana el código y se corrigen los dos documentos.
 - Opcional. `S.atalaya={url,key,…}`; la clave es un secreto: fuera de las copias (`copiaSinSecretos`).
 - Una sola llamada, `POST <url>/api/fitcoach/in/sync` (`atalayaSync`). El otro lado está en el repositorio
   de Atalaya (`apps/core/src/http/fitcoach.ts`): si cambia el formato, se cambian los dos.
+- «Generar mi semana» (v102) manda `run:true`: Atalaya arranca la tarea programada de Claude del usuario
+  (gasta de su plan, no de la API de pago). La app sigue sin llamar a ningún dominio de Anthropic.
 - Un plan recibido **nunca se aplica solo**: `S.planRecibido` → vista previa → el usuario aplica.
 
 ## Flujo de trabajo (desde la v94)
@@ -62,7 +64,7 @@ Las versiones y revisiones se hacen aquí, en Claude Code; ya no en un chat de p
   «Pendiente en el iPhone» con lo que no se puede comprobar aquí.
 
 ## Cómo probar
-Arnés: `test-vNN.js` (hoy `test-v101.js`), DOM real con jsdom y `fake-indexeddb` para el espejo. Cubre arranque limpio y con usuario
+Arnés: `test-vNN.js` (hoy `test-v102.js`), DOM real con jsdom y `fake-indexeddb` para el espejo. Cubre arranque limpio y con usuario
 veterano, persistencia campo a campo y regresión de todas las versiones anteriores.
 
 ```bash
@@ -72,11 +74,11 @@ npm install
 npm test
 ```
 `npm test` lo ejecuta en las cinco zonas horarias (Europe/Madrid, UTC, America/Santiago,
-Australia/Sydney, Pacific/Kiritimati). Resultado esperado en v101 sin copia real: **902 OK, 0 fallos**
+Australia/Sydney, Pacific/Kiritimati). Resultado esperado en v102 sin copia real: **911 OK, 0 fallos**
 en cada una (con la copia real se añaden sus 26 comprobaciones).
 
-- Una sola zona: `TZ=Europe/Madrid node test-v101.js`.
-- Con la copia real del usuario: `FITCOACH_BACKUP=/ruta/copia.json node test-v101.js`. La copia son
+- Una sola zona: `TZ=Europe/Madrid node test-v102.js`.
+- Con la copia real del usuario: `FITCOACH_BACKUP=/ruta/copia.json node test-v102.js`. La copia son
   datos personales: **nunca al repositorio** (está en `.gitignore`).
 - Contraste: ejecutar el arnés nuevo contra la versión anterior (`node test-vNN.js ruta/index-anterior.html`);
   debe fallar exactamente donde se ha corregido algo.

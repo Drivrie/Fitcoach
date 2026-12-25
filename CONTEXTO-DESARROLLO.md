@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v101** · Última revisión: diciembre 2026
+**Versión actual: v102** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -216,7 +216,11 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
 53. **El reloj no llena `healthLog` (v101).** Un punto por semana (`reloj:<lunes>`); el detalle diario va en
     `S.reloj` (90 días). El peso anotado a mano manda sobre el de la báscula.
 
+54. **Un botón, y siempre una salida (v102).** Si Claude no arranca o tarda más de 15 min, se dice por qué y siguen
+    a mano la frase y el copiar y pegar.
+
 ## Estado de los datos
+v102 añade `atalaya.auto` y `atalaya.motivo`, y `auto` y `url` en `peticion`.
 v101 añade `atalaya` `{url,key,lastAt,have,error}`, `peticion` `{weekStart,at}|null`, `planRecibido`
 `{weekStart,savedAt,plan}|null`, `reloj` `{fecha:{hrv,restingHR,sleepH,vo2max,weight,bodyFat}}`, `avisosOff`
 `{idAviso:fecha}` y `verificado:true` en registros de cardio confirmados por el usuario.

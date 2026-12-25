@@ -376,9 +376,11 @@ details.plg[open]>summary{margin-bottom:0}
       <div id="week-note-hint" class="note mt-6"></div>
       <div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">4 · Generar el plan</div>
       <div id="plan-aviso"></div>
-      <button class="btn btn-primary btn-block" onclick="planificarConClaude()">✨ Generar con Claude (recomendado)</button>
+      <button class="btn btn-primary btn-block" onclick="generarSemana()" id="gen-btn">✨ Generar con Claude (recomendado)</button>
+      <div id="gen-msg" class="note mt-6" role="status" style="display:none"></div>
+      <button class="btn btn-block mt-8" id="gen-mano" onclick="planificarConClaude()" style="display:none">📋 Hacerlo a mano: copiar y pegar</button>
       <button class="btn btn-block mt-8" onclick="planificarOffline()">⚡ Generar sin conexión</button>
-      <p class="note mt-9"><b>Con Claude</b> tu entrenador recibe todo lo que la app sabe de ti: lo pautado frente a lo hecho, cargas serie a serie, volumen, fuerza estimada, cardio, marcadores, los cambios de cada día y tus instrucciones. Gratis con tu plan, copiando y pegando. <b>Sin conexión</b> es el recambio: respeta los días, el tiempo y el material de cada día, pero no lee tus instrucciones ni interpreta tu estado.</p>
+      <p class="note mt-9"><b>Con Claude</b> tu entrenador recibe todo lo que la app sabe de ti: lo pautado frente a lo hecho, cargas serie a serie, volumen, fuerza estimada, cardio, marcadores, los cambios de cada día y tus instrucciones. Incluido en tu plan de Claude. <b>Sin conexión</b> es el recambio: respeta los días, el tiempo y el material de cada día, pero no lee tus instrucciones ni interpreta tu estado.</p>
     </div>
     <div class="card">
       <div class="card-t">🧠 Análisis del entrenador</div>
@@ -716,7 +718,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 101</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 102</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -1219,6 +1221,7 @@ function initState(){
   // v101: conexión con Atalaya (url y clave, solo en este dispositivo), datos del reloj por día y avisos aplazados
   if(!S.atalaya||typeof S.atalaya!=='object')S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};
   if(!S.reloj||typeof S.reloj!=='object'||Array.isArray(S.reloj))S.reloj={};
+  if(S.atalaya.auto===undefined)S.atalaya.auto=false; // v102: Atalaya puede arrancar a Claude
   if(!S.avisosOff||typeof S.avisosOff!=='object')S.avisosOff={};
   if(S.planRecibido===undefined)S.planRecibido=null;
   if(S.peticion===undefined)S.peticion=null;
@@ -3011,7 +3014,7 @@ function renderProg(){
     <div class="stat"><div class="stat-v">${pct}%</div><div class="stat-l">Adherencia</div></div>`;
   document.getElementById('insight').textContent=S.insight||'Registra sesiones para recibir análisis adaptativo.';
   avisoCortado('insight',S.insight); // v91
-  pintarInsight();renderEstado();renderPlanListo(); // v101
+  pintarInsight();renderEstado();renderPlanListo();pintarGenerar(); // v101
   const bi=document.getElementById('baseline-in');if(bi&&document.activeElement!==bi)bi.value=S.baseline||'';
   const hl=document.getElementById('history');
   /* v73: se pintaban TODAS las sesiones en cada renderProg(), y renderProg se llama al registrar,
@@ -4790,6 +4793,7 @@ function confirmBridge(){
   applyBridgePlan(window._pendingPlan);
   window._aceptarMetas=false;
   if(window._deAtalaya){S.planRecibido=null;S.peticion=null;window._deAtalaya=false;save();renderCal();renderPlanListo();} // v101
+  setTimeout(()=>atalayaSync({auto:true,ya:true}),0); // v102: Atalaya recibe la semana aplicada
   window._pendingPlan=null;window._bridgeRaw='';
 }
 // Aplica un plan ya parseado y validado (antes era el cuerpo de applyBridge)
@@ -8844,8 +8848,8 @@ function leerCodigoAtalaya(v){
   const m=String(v||'').trim().match(/^(https:\/\/[a-z0-9.-]+(?::\d+)?)\/?#([a-f0-9]{48})$/i);
   return m?{url:m[1].toLowerCase(),key:m[2].toLowerCase()}:null;
 }
-function semanaParaAtalaya(){
-  return weekDates(0).map(fmt).map(k=>{
+function semanaParaAtalaya(){ // la semana en curso y la siguiente, ya planificada o no
+  return weekDates(0).concat(weekDates(1)).map(fmt).map(k=>{
     const l=sesionesDelDia(k);if(!l.length)return null;
     return {date:k,title:l.map(x=>x.title||'Sesión').join(' + ').slice(0,120),done:l.every(x=>!!x.done)};
   }).filter(Boolean);
@@ -8864,7 +8868,8 @@ function atalayaSync(op){
 }
 async function _atalayaPedir(op){
   const A=S.atalaya,body={have:A.have||'',week:semanaParaAtalaya()};
-  if(op.ask)body.ask=op.ask;
+  if(op.ask){body.ask=op.ask;if(op.run)body.run=true;}
+  let arranque=null;
   let err='';
   try{
     const r=await fetch(A.url+'/api/fitcoach/in/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+A.key},body:JSON.stringify(body)});
@@ -8874,17 +8879,20 @@ async function _atalayaPedir(op){
     else{
       A.lastAt=new Date().toISOString();
       mezclarReloj(j.health);
+      A.auto=j.auto===true;
+      arranque=j.run||null;
       const p=j.plan;
       if(p&&p.plan&&Array.isArray(p.plan.sesiones_ia)&&/^\d{4}-\d{2}-\d{2}$/.test(p.weekStart||'')){
         S.planRecibido={weekStart:p.weekStart,savedAt:String(p.savedAt||''),plan:p.plan};
         A.have=String(p.savedAt||'');S.peticion=null;
       }
-      if(op.ask)S.peticion={weekStart:op.ask.weekStart,at:j.at||''};
+      if(op.ask)S.peticion={weekStart:op.ask.weekStart,at:j.at||'',auto:!!(arranque&&arranque.started),url:arranque&&/^https:\/\/claude\.ai\//.test(arranque.session||'')?arranque.session:''};
+      if(op.run&&!(arranque&&arranque.started))A.motivo=(arranque&&arranque.error)||'Atalaya no ha podido arrancar a Claude.';else A.motivo='';
     }
   }catch(e){err='No se ha podido hablar con Atalaya. Comprueba la conexión; tus datos siguen en el móvil.';}
   if(S.atalaya!==A)return false;
   A.error=err;save();
-  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();
+  renderAtalaya();renderPlanListo();renderEstado();renderAvisos();pintarGenerar();
   _vigilarPlan();
   return !err;
 }
@@ -8964,6 +8972,33 @@ function abrirClaudeFrase(){
   try{navigator.clipboard.writeText(FRASE_CLAUDE).catch(()=>{});}catch(e){}
   window.open(_proyectoOk(S.claudeProyecto)?S.claudeProyecto:'https://claude.ai/new','_blank','noopener'); // en el mismo gesto: Safari no lo bloquea
 }
+/* v102 · Un solo botón. Con la tarea de Claude puesta en Atalaya: generar, esperar, revisar y aplicar.
+   Si algo falla se dice por qué y queda a un toque la vía de siempre. */
+function pintarGenerar(){
+  const b=document.getElementById('gen-btn'),a=document.getElementById('gen-mano');if(!b||!a)return;
+  const auto=atalayaOn()&&S.atalaya.auto;
+  if(!b.disabled)b.textContent=auto?'✨ Generar mi semana':'✨ Generar con Claude (recomendado)';
+  a.style.display=auto?'':'none';
+}
+async function generarSemana(){
+  if(!atalayaOn()||!S.atalaya.auto){planificarConClaude();return;}
+  saveProfile();
+  if(!S.profile.peso||!S.profile.altura||!S.profile.edad){alert('Completa tus datos en Perfil primero (peso, altura y edad).');return;}
+  const off=_semanaPlan();
+  if(S.peticion&&S.peticion.auto&&_semanaDe(S.peticion.weekStart)===off&&_minEspera()<15&&!confirm('Claude ya está preparando esa semana. ¿Pedirla otra vez con los cambios de ahora?'))return;
+  _irASemanaPlan();
+  const b=document.getElementById('gen-btn'),m=document.getElementById('gen-msg');
+  const di=t=>{m.style.display=t?'':'none';m.textContent=t;};
+  b.disabled=true;b.textContent='Enviando…';di('');
+  const hay=(S.history&&S.history.length)||(S.baseline&&S.baseline.trim());
+  S.bridgeMode=hay?'adapt':'new';
+  const app=/^https:/.test(location.protocol)?(location.origin+location.pathname).slice(0,300):'';
+  const ok=await atalayaSync({run:true,ask:{weekStart:fmt(weekDates(off)[0]),prompt:buildPrompt(S.bridgeMode),app}});
+  b.disabled=false;pintarGenerar();
+  if(ok&&S.peticion&&S.peticion.auto){di('');tab('plan');return;} // la tarjeta de espera queda arriba
+  di(ok?`${S.atalaya.motivo} El mensaje ya está en Atalaya: también puedes pedírselo tú a Claude con la frase de arriba.`:(S.atalaya.error||'No se ha enviado.'));
+}
+function _minEspera(){const t=S.peticion&&S.peticion.at?new Date(S.peticion.at).getTime():0;return t?Math.max(0,Math.floor((Date.now()-t)/60000)):0;}
 /* --- recibir el plan --- */
 function _semanaDe(lunes){const d=daysBetween(fmt(weekDates(0)[0]),lunes);return d==null||d%7?null:d/7;}
 function renderPlanListo(){
@@ -8973,12 +9008,18 @@ function renderPlanListo(){
     h=`<div class="card" style="border-color:var(--accent)"><div class="fw6">✨ Tu semana del ${esc(_fechaCorta(p.weekStart))} está lista</div>
       <div class="note mt-6">${pasada?'Es de una semana que ya ha pasado.':`${p.plan.sesiones_ia.length} ${p.plan.sesiones_ia.length===1?'sesión':'sesiones'} de tu entrenador. Nada cambia hasta que la apliques.`}</div>
       <div class="avisos-b">${pasada?'':'<button class="btn btn-sm btn-primary" onclick="revisarPlanRecibido()">Revisar y aplicar</button>'}<button class="btn btn-sm" onclick="descartarPlanRecibido()">Descartar</button></div></div>`;
+  }else if(q&&q.auto&&_semanaDe(q.weekStart)>=0){
+    const min=_minEspera(),tarde=min>=15;
+    h=`<div class="card"><div class="fw6">⏳ Claude está preparando tu semana del ${esc(_fechaCorta(q.weekStart))}</div>
+      <div class="sess-m mt-6">${tarde?`Han pasado ${min} min, más de lo normal. Mira qué ha pasado en Claude o vuelve a pedirla.`:'Puedes cerrar la app. Atalaya te avisará y el plan aparecerá aquí para revisarlo.'}</div>
+      <div class="avisos-b">${q.url?`<a class="btn btn-sm nodec" href="${esc(q.url)}" target="_blank" rel="noopener">Ver a Claude</a>`:''}<button class="btn btn-sm" onclick="atalayaSync()">Comprobar</button><button class="btn btn-sm" onclick="olvidarPeticion()">Dejar de esperar</button></div></div>`;
   }else if(q&&_semanaDe(q.weekStart)>=0)
     h=`<div class="card"><div class="fw6">⏳ Esperando el plan del ${esc(_fechaCorta(q.weekStart))}</div>
       <div class="note mt-6">Pídeselo a Claude con la frase «${FRASE_CLAUDE}».</div>
       <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="abrirClaudeFrase()">Copiar la frase y abrir Claude</button><button class="btn btn-sm" onclick="atalayaSync()">Comprobar</button></div></div>`;
   ['plan-listo','plan-listo2'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=h;});
 }
+function olvidarPeticion(){S.peticion=null;save();renderPlanListo();}
 function revisarPlanRecibido(){
   const p=S.planRecibido;if(!p)return;
   const off=_semanaDe(p.weekStart);if(off==null||off<0)return;
@@ -9007,6 +9048,7 @@ function renderAtalaya(msg){
   const ks=Object.keys(S.reloj||{}).sort(),u=ks[ks.length-1];
   el.innerHTML=`<p class="note mb-9">${A.error?`<b style="color:var(--warn)">${esc(A.error)}</b>`:`<b style="color:var(--accent)">Conectado</b>${A.lastAt?` · última vez ${esc(new Date(A.lastAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}`:''}`}</p>
     <p class="note mb-9">${u?`Reloj: último dato del ${esc(_fechaCorta(u))} · ${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
+    <p class="note mb-9">Semana con un botón: ${A.auto?'activada.':'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
     <button class="btn btn-block" onclick="atalayaSync()">🔄 Sincronizar ahora</button>
     <button class="btn btn-block mt-8" onclick="desconectarAtalaya()">Desconectar</button>`;
 }
