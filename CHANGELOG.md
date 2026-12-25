@@ -8,6 +8,20 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v108 · Los km de la cinta y «Traer del reloj»
+
+**Por qué.** En cinta el reloj estima la distancia por la zancada: 8,51 y 8,09 km frente a 7,21 y 6,63 apuntados por el
+usuario desde la cinta (15 y 17/12). Y al acabar la fuerza en el reproductor no quedaba claro si copiar los datos a mano.
+
+- Al registrar una carrera en cinta llegan tiempo, kcal y pulso; los km quedan vacíos, con la estimación a la vista, y
+  se pregunta antes de guardar sin ellos. Al aire libre se usan los del reloj.
+- El registro abierto tiene «⌚ Traer del reloj»: sincroniza al momento y rellena, sin borrar notas ni sensaciones.
+
+**Comprobado.** 989 OK en las cinco zonas; contra la v107 falla solo en lo nuevo.
+
+**Pendiente en el iPhone**
+- Terminar una sesión, ejecutar el Atajo, volver a la app y tocar «Traer del reloj».
+
 ## v107 · El % de grasa a mano no se pierde
 
 **Por qué.** La báscula del usuario no está conectada a Salud. Si apuntaba la grasa el mismo día que llegaba algo del

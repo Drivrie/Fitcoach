@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v107** · Última revisión: diciembre 2026
+**Versión actual: v108** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -220,6 +220,7 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
     a mano la frase y el copiar y pegar.
 55. **Un entreno del reloj nunca se registra solo (v105).** Rellena el formulario y lo guarda el usuario. El registro lleva
     `entreno` (la hora de inicio) para no ofrecerlo dos veces; lo apuntado a mano del mismo día y tipo cuenta como el mismo.
+    En cinta los km no se rellenan (v108): el reloj los estima y mezclar fuentes falsea el ritmo.
 56. **El informe del bloque se calcula al verlo (v105).** `S.informes` guarda solo los límites y el balance de Claude, no
     las cifras: corregir un registro corrige el informe.
 
