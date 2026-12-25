@@ -53,7 +53,7 @@ La app valida y sanea lo que llega antes de aplicarlo y avisa de lo que no cumpl
 igualmente.
 
 ### Importar datos de Apple Salud
-**Ajustes → Importar datos de Salud.** Acepta:
+Con el Atajo de Atalaya activo no hace falta: los marcadores llegan solos. Sin él, **Ajustes → Apple Health** acepta:
 - el `export.xml` nativo (Salud → foto de perfil → *Exportar todos los datos de salud*), que puede ser
   muy grande; o
 - un JSON de los últimos 30 días (Health Auto Export, Health Export Kit o el formato simple que se
@@ -120,4 +120,4 @@ Para publicar desde cero: en el repositorio, **Settings → Pages → Deploy fro
 (root)**. GitHub Pages da HTTPS, que la PWA necesita.
 
 ## Changelog
-Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v108**.
+Ver [`CHANGELOG.md`](CHANGELOG.md). Versión actual: **v109**.
