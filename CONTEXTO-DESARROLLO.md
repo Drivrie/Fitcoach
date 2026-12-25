@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v100** · Última revisión: diciembre 2026
+**Versión actual: v101** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -10,7 +10,7 @@ y actualiza este archivo en la misma versión.
 ## Qué es
 
 PWA de entrenamiento personal en **un solo archivo HTML**, desplegada en GitHub Pages, que funciona
-sin conexión y no tiene servidor. Claude actúa de entrenador a través de un "puente" de copiar y
+sin conexión y no necesita servidor (desde la v101 puede conectarse al Atalaya del usuario). Claude actúa de entrenador a través de un "puente" de copiar y
 pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta el JSON del plan.
 
 ## Archivos del repositorio (estructura PLANA, sin subcarpetas)
@@ -209,8 +209,18 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
 50. **Las metas del usuario mandan (v100).** Claude propone metas en `metas_propuestas` cuando no hay,
    o cuando las suyas se desvían; nunca se aplican sin aceptarlas. Una meta escrita o retocada por el
    usuario lleva `origen:'usuario'` y Claude no la sustituye. Las cifras se sanean antes de guardarse.
+51. **Un plan recibido de Atalaya no se aplica solo (v101).** Pasa por la misma vista previa que el pegado.
+    Sin conexión configurada no sale ninguna petición, y la clave no viaja en ninguna copia.
+52. **Los avisos de Hoy tienen acción y se cierran al resolver la causa (v101).** Como mucho tres, y uno a
+    la vista. Sus umbrales son reglas de la app, no límites clínicos; sin datos, gris, nunca un color.
+53. **El reloj no llena `healthLog` (v101).** Un punto por semana (`reloj:<lunes>`); el detalle diario va en
+    `S.reloj` (90 días). El peso anotado a mano manda sobre el de la báscula.
 
 ## Estado de los datos
+v101 añade `atalaya` `{url,key,lastAt,have,error}`, `peticion` `{weekStart,at}|null`, `planRecibido`
+`{weekStart,savedAt,plan}|null`, `reloj` `{fecha:{hrv,restingHR,sleepH,vo2max,weight,bodyFat}}`, `avisosOff`
+`{idAviso:fecha}` y `verificado:true` en registros de cardio confirmados por el usuario.
+
 
 Todo cuelga de `S`, persistido en `localStorage` bajo la clave `'fitcoach'`.
 
@@ -264,14 +274,14 @@ Seis pantallas: Calendario, Sesión, Progreso, Nutrición, **Perfil** (lo que de
 semana TIPO: lo estable) y **Ajustes** (lo que configura la app). Los identificadores de los campos no
 cambian aunque una tarjeta cambie de pantalla.
 
-**Planificar la semana tiene UNA sola puerta (v90):** la tarjeta `#plan-card` de Progreso (semana →
+**Planificar la semana tiene UNA sola puerta (v90):** la tarjeta `#plan-card` de Plan (en Progreso hasta la v100) (semana →
 cambios por día → nota → generar con Claude o sin conexión). Lo que es de una semana concreta vive
 ahí, no en Perfil. Cualquier otro acceso (atajo del Calendario, enlace de Perfil) lleva a esa tarjeta
 con `irAPlanificar()`; no se vuelve a poner un botón que abra el mensaje directamente.
 
 ## Flujo del domingo (probado en el arnés)
 
-Progreso → Planificar la semana: elegir la semana (próxima por defecto) → cambios en días concretos →
+Plan → Planificar la semana: elegir la semana (próxima por defecto) → cambios en días concretos →
 instrucciones → «Generar con Claude» → copiar el mensaje → pegar el JSON → revisar la vista previa →
 aplicar. La semana tipo (reparto de días, minutos, material) se ajusta en Perfil solo cuando cambia
 de forma estable.
@@ -304,7 +314,7 @@ entregaban aparte (`README-v92.md`, `README-v93.md`). Con el repositorio ya no a
 
 **Regresión visual:** Playwright con Chromium, cargando una copia real en `localStorage` antes de
 abrir la página, a 375×812 y 390×844 y con tamaños de letra 100%, 130% y 145%. Se comprueban errores
-de JavaScript y desbordes laterales en las seis pestañas, la revisión previa y el reproductor. Lo que
+de JavaScript y desbordes laterales en las cinco pestañas, Perfil, Ajustes, Sesión, la revisión previa y el reproductor. Lo que
 no se puede comprobar así (teclado de iOS, fuentes de emoji, safe areas) se anota en el CHANGELOG como
 «pendiente en el iPhone».
 

@@ -8,6 +8,38 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v101 · Vigilar y conectar: ¿voy bien?, avisos con acción, Atalaya y Apple Watch
+
+**Por qué.** La auditoría de la v100 vio que la app detectaba problemas pero los dejaba dentro de textos largos,
+que parte de los datos con los que vigila no servían y que pedir la semana seguía siendo copiar y pegar.
+
+**Vigilar**
+- Progreso empieza por «¿Voy bien?»: constancia, fuerza, cintura, peso, cardio, recuperación y molestias, con
+  color y texto. Son reglas de la app, no un diagnóstico. Sin datos suficientes sale gris.
+- Hoy muestra «Requiere tu atención»: hasta tres avisos (uno a la vista), cada uno con su botón y «Ahora no»
+  (7 días). Se cierran al resolver la causa.
+- Un ritmo imposible se pregunta al guardar, y los ya guardados se corrigen en historial y agenda a la vez.
+
+**Conectar** (opcional, Más → Ajustes → Atalaya)
+- «Pedir la semana a Claude» deja el mensaje en el servidor Atalaya del usuario; Claude lo lee con su conector y
+  deja el plan; la app lo recoge y ofrece «Revisar y aplicar». Copiar y pegar sigue funcionando.
+- Recibe HRV, pulso en reposo y sueño del Apple Watch por un Atajo. Entran en el panel y en el mensaje.
+- La clave no viaja en las copias. Sin conectar no sale ninguna petición. No se llama a ninguna API de IA.
+
+**Más sencilla**
+- Cinco pestañas: Hoy, Plan, Progreso, Nutrición y Más. La planificación pasa de Progreso a Plan.
+- El detalle de Progreso va plegado, el análisis largo se resume, «Completado» es verde y no rojo, y los
+  botones miden al menos 44 px.
+
+**Comprobado.** Arnés: 902 OK en las cinco zonas; contra la v100 falla solo en lo cambiado. Con navegador, las
+dos aplicaciones reales hablando entre ellas: Atajo simulado, petición íntegra, plan guardado, revisado y aplicado.
+Sin desbordes a 375 y 390 px con letra al 100, 130 y 145 %.
+
+**Pendiente en el iPhone**
+- El Atajo de Salud: nombres exactos de las acciones, unidades y si la automatización corre sola.
+- Que «Copiar la frase y abrir Claude» abra la app de Claude con la frase copiada.
+- Que la app instalada recoja el plan al volver a ella.
+
 ## v100: el entrenador propone las metas
 
 ### De dónde sale
