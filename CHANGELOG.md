@@ -8,6 +8,20 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v107 · El % de grasa a mano no se pierde
+
+**Por qué.** La báscula del usuario no está conectada a Salud. Si apuntaba la grasa el mismo día que llegaba algo del
+reloj, la siguiente sincronización rehacía el punto de la semana y la borraba de la evolución (el último valor se conservaba).
+
+- Lo apuntado a mano se queda, con su fecha, y sigue habiendo un solo punto del reloj por semana.
+- Peso, grasa y cintura se apuntan juntos en Nutrición.
+- Ajustes → Atalaya separa lo que falta en el Atajo de lo que va a mano.
+
+**Comprobado.** 979 OK en las cinco zonas.
+
+**Pendiente en el iPhone**
+- Apuntar las tres medidas y sincronizar.
+
 ## v106 · Los datos de Salud llegan solos
 
 **Por qué.** Cada semana se apuntaban a mano en «Apple Health» las medias de Salud. Con Atalaya ya llegaban casi todas;

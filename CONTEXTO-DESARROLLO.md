@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v106** · Última revisión: diciembre 2026
+**Versión actual: v107** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.

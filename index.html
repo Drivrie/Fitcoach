@@ -737,7 +737,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 106</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 107</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -7867,7 +7867,9 @@ function guardarPesoRapido(){
   const kg=toNum((document.getElementById('nq-peso')||{}).value||'');
   const cm=toNum((document.getElementById('nq-cintura')||{}).value||'');
   const msg=document.getElementById('nq-msg');
-  if((isNaN(kg)||kg<=0)&&(isNaN(cm)||cm<=0)){if(msg)msg.textContent='Escribe al menos el peso o la cintura.';return;}
+  const gr=toNum((document.getElementById('nq-grasa')||{}).value||''); // v107
+  if(gr>0&&(gr<3||gr>70)){if(msg)msg.textContent='Revisa el % de grasa: debe estar entre 3 y 70.';return;}
+  if((isNaN(kg)||kg<=0)&&(isNaN(cm)||cm<=0)&&!(gr>0)){if(msg)msg.textContent='Escribe al menos el peso, la grasa o la cintura.';return;}
   if(!isNaN(kg)&&kg>0){
     S.profile.peso=String(kg);
     logWeightSnapshot(String(kg));
@@ -7880,6 +7882,10 @@ function guardarPesoRapido(){
     S.waistLog.sort((a,b)=>a.date<b.date?-1:1);
     if(S.waistLog.length>60)S.waistLog=S.waistLog.slice(-60);
   }
+  if(gr>0){
+    const h=S.health=Object.assign({},S.health||{});h.bodyFat=+gr.toFixed(1);h.date=todayKey();
+    h.upd=Object.assign({},h.upd||{},{bodyFat:h.date});logHealthSnapshot(h,['bodyFat']);renderHealth();
+  }
   save();renderNutri();
 }
 function pesoRapidoHTML(){
@@ -7887,10 +7893,11 @@ function pesoRapidoHTML(){
   const cin=(S.waistLog||[]).slice(-1)[0];
   const cin0=(S.waistLog||[])[0];
   return `<div class="card mt-12">
-    <div class="card-t">⚖️ Peso y cintura</div>
+    <div class="card-t">⚖️ Peso, grasa y cintura</div>
     <p class="note mb-9">En ayunas, tras ir al baño, 2-3 veces por semana y <b>con decimales</b>. La cintura, una vez al mes, a la altura del ombligo y sin meter tripa: con el peso estable es lo único que dice si la recomposición funciona.</p>
     <div class="flexrow gap8">
       <div class="field flex1"><label>Peso (kg)</label><input type="text" id="nq-peso" inputmode="decimal" placeholder="${ult?esc(_nSer(ult.kg)):'64,5'}"></div>
+      <div class="field flex1"><label>Grasa (%)</label><input type="text" id="nq-grasa" inputmode="decimal" placeholder="${S.health&&S.health.bodyFat?esc(_nSer(S.health.bodyFat)):'opcional'}"></div>
       <div class="field flex1"><label>Cintura (cm)</label><input type="text" id="nq-cintura" inputmode="decimal" placeholder="${cin?esc(_nSer(cin.cm)):'opcional'}"></div>
     </div>
     <button class="btn btn-block" onclick="guardarPesoRapido()">Guardar medición</button>
@@ -8997,9 +9004,15 @@ function mezclarReloj(dias){
     pon('avgSteps',med('steps'));pon('avgActiveKcal',med('activeKcal')); // v106
     if(Object.keys(snap).length){
       const fecha=enSem[enSem.length-1];
-      S.healthLog=(S.healthLog||[]).filter(x=>x.reloj!==lunes);
+      /* v107: lo apuntado a mano el mismo día (el % de grasa de una báscula sin conexión) comparte punto con
+         el reloj y se borraba al rehacerlo. Lo que el reloj no trae se queda, con su fecha. */
+      S.healthLog=(S.healthLog||[]).map(x=>{
+        if(x.reloj!==lunes)return x;
+        const resto={};Object.keys(x).forEach(k=>{if(k!=='date'&&k!=='reloj'&&snap[k]==null&&x[k]!=null)resto[k]=x[k];});
+        return Object.keys(resto).length?Object.assign({date:x.date},resto):null;
+      }).filter(Boolean);
       const ya=S.healthLog.find(x=>x.date===fecha);
-      if(ya)Object.assign(ya,snap);else S.healthLog.push(Object.assign({date:fecha,reloj:lunes},snap));
+      if(ya)Object.assign(ya,{reloj:lunes},snap);else S.healthLog.push(Object.assign({date:fecha,reloj:lunes},snap));
       S.healthLog.sort((a,b)=>a.date.localeCompare(b.date));
       if(S.healthLog.length>24)S.healthLog=S.healthLog.slice(-24);
       const h=S.health=Object.assign({},S.health||{},snap);
@@ -9017,9 +9030,10 @@ function mezclarReloj(dias){
 const RELOJ_LISTA=[['hrv','HRV',7],['restingHR','pulso en reposo',7],['sleepH','sueño',7],['steps','pasos',7],['activeKcal','energía activa',7],['vo2max','VO₂máx',30],['weight','peso',30],['bodyFat','% de grasa',30]];
 function llegaTxt(){
   if(!Object.keys(S.reloj||{}).length)return '';
-  const si=[],no=[];
-  RELOJ_LISTA.forEach(([k,l,d])=>(Object.keys(S.reloj).some(f=>S.reloj[f][k]>0&&daysSince(f)<=d)?si:no).push(l));
-  return `<p class="note mb-9">Llega solo: ${si.join(', ')||'nada todavía'}.${no.length?` <b>No llega: ${no.join(', ')}.</b> Añádelo al Atajo o apúntalo a mano.`:' No hace falta importar nada a mano, salvo la cintura.'}</p>`;
+  const si=[],no=[],mano=[];
+  RELOJ_LISTA.forEach(([k,l,d])=>(Object.keys(S.reloj).some(f=>S.reloj[f][k]>0&&daysSince(f)<=d)?si:k==='weight'||k==='bodyFat'?mano:no).push(l)); // v107: la báscula puede no estar en Salud
+  mano.push('cintura');
+  return `<p class="note mb-9">Llega solo: ${si.join(', ')||'nada todavía'}.${no.length?` <b>No llega: ${no.join(', ')}.</b> Añádelo al Atajo.`:' No hace falta importar nada más.'} A mano, en Nutrición: ${mano.join(', ')}.</p>`;
 }
 function relojTxt(){
   const ks=Object.keys(S.reloj||{}).filter(k=>{const d=daysSince(k);return d>=0&&d<14;}).sort();
