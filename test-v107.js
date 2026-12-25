@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v106
-   Uso: node test-v106.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v107
+   Uso: node test-v107.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v106 M: versión en el pie',/FitCoach IA · versión 106</.test(HTML));
+    t('v88→v107 M: versión en el pie',/FitCoach IA · versión 107</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v106 M: la caché del service worker cambia de nombre',/fitcoach-v106/.test(fs.readFileSync(sw,'utf8')));
+      t('v107 M: la caché del service worker cambia de nombre',/fitcoach-v107/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2815,11 +2815,29 @@ async function seccion41(){
     t('v106 O: descarta pasos imposibles',!(w.S.reloj['2026-12-06']||{}).steps);
     const p=w.buildPrompt('adapt');
     t('v106 O: el entrenador recibe el dato diario y la media',/2026-12-08: 11000 pasos, 600 kcal activas/.test(p)&&/media 10000 pasos\/día/.test(p));
-    t('v106 O: dice qué llega y qué falta',/Llega solo: HRV, pasos, energía activa\. <b>No llega: pulso en reposo, sueño, VO₂máx, peso, % de grasa/.test(w.llegaTxt()),w.llegaTxt());
+    t('v106 O: dice qué llega y qué falta',/Llega solo: HRV, pasos, energía activa\. <b>No llega: pulso en reposo, sueño, VO₂máx\.<\/b>/.test(w.llegaTxt()),w.llegaTxt());
     w.mezclarReloj([{day:'2026-12-09',hrv:50,restingHR:50,sleepH:7,vo2max:40,weight:65,bodyFat:18}]);
-    t('v106 O: con todo, ya no hay que importar',/No hace falta importar/.test(w.llegaTxt()));
+    t('v106 O: con todo, ya no hay que importar',/No hace falta importar nada más/.test(w.llegaTxt()));
     w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:false};w.renderAtalaya();
     t('v106 O: se ve en Ajustes',/Llega solo/.test(doc(w,'ata-body').textContent));
+  }
+  // P. v107 · la báscula sin conexión: lo apuntado a mano no se pierde al sincronizar
+  if(!boot(null).document.getElementById('s-nutri')||!/nq-grasa/.test(HTML))t('v107: módulo presente',false);
+  else{
+    const e=estadoRevision();e.healthLog=[];const w=boot(e,{ahora:AHORA});const hoy='2026-12-09';
+    w.mezclarReloj([{day:hoy,hrv:49,restingHR:51}]);w.tab('nutri');
+    const pon=(a,b,c)=>{doc(w,'nq-peso').value=a;doc(w,'nq-grasa').value=b;doc(w,'nq-cintura').value=c;w.guardarPesoRapido();};
+    pon('64,8','18,5','79');
+    t('v107 P: peso, grasa y cintura en un solo paso',w.S.health.bodyFat===18.5&&w.S.weightLog.some(x=>x.date===hoy&&x.kg===64.8)&&w.S.waistLog.some(x=>x.date===hoy&&x.cm===79),JSON.stringify(w.S.health));
+    const grasas=()=>w.S.healthLog.filter(x=>x.bodyFat).map(x=>x.date+':'+x.bodyFat).join();
+    w.mezclarReloj([{day:hoy,hrv:50,restingHR:52}]);w.mezclarReloj([{day:hoy,hrv:50,restingHR:52}]);
+    t('v107 P: sincronizar el mismo día no borra la grasa ni duplica',grasas()===hoy+':18.5'&&w.S.healthLog.length===1&&w.S.healthLog[0].hrv===50,JSON.stringify(w.S.healthLog));
+    w.S.reloj['2026-12-10']={hrv:60};const w2=boot(w.S,{ahora:'2026-12-10T10:00:00'});
+    w2.mezclarReloj([{day:'2026-12-10',hrv:60,restingHR:50}]);
+    t('v107 P: al día siguiente la grasa conserva su fecha y hay un solo punto del reloj',w2.S.healthLog.filter(x=>x.bodyFat).map(x=>x.date).join()===hoy&&w2.S.healthLog.filter(x=>x.hrv).length===1,JSON.stringify(w2.S.healthLog));
+    const n=w.S.healthLog.length;w.tab('nutri');pon('','90','');
+    t('v107 P: rechaza una grasa imposible',w.S.health.bodyFat===18.5&&w.S.healthLog.length===n&&/entre 3 y 70/.test(doc(w,'nq-msg').textContent));
+    t('v107 P: dice qué va a mano',/A mano, en Nutrición: peso, % de grasa, cintura/.test(w.llegaTxt()));
   }
   // E. reloj
   {
