@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v107
-   Uso: node test-v107.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v108
+   Uso: node test-v108.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v107 M: versión en el pie',/FitCoach IA · versión 107</.test(HTML));
+    t('v88→v108 M: versión en el pie',/FitCoach IA · versión 108</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v107 M: la caché del service worker cambia de nombre',/fitcoach-v107/.test(fs.readFileSync(sw,'utf8')));
+      t('v108 M: la caché del service worker cambia de nombre',/fitcoach-v108/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2838,6 +2838,36 @@ async function seccion41(){
     const n=w.S.healthLog.length;w.tab('nutri');pon('','90','');
     t('v107 P: rechaza una grasa imposible',w.S.health.bodyFat===18.5&&w.S.healthLog.length===n&&/entre 3 y 70/.test(doc(w,'nq-msg').textContent));
     t('v107 P: dice qué va a mano',/A mano, en Nutrición: peso, % de grasa, cintura/.test(w.llegaTxt()));
+  }
+  // Q. v108 · km de la cinta y traer los datos con el registro abierto
+  if(!boot(null).traerReloj)t('v108: módulo presente',false);
+  else{
+    const e=estadoRevision();e.history=[{key:'2026-12-02',title:'Carrera en cinta',type:'Carrera en cinta',duration:'40',distance:'7'}];
+    const preg=[];let si=false;const w=boot(e,{ahora:AHORA,confirm:m=>{preg.push(m);return si;}});
+    w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:false};
+    let llega=[];w.fetch=()=>Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({at:'x',plan:null,health:[],healthAt:'',workouts:llega})});
+    const v=id=>doc(w,id).value,nota=()=>doc(w,'l-reloj-nota').textContent;
+    llega=[{start:'2026-12-09T07:00',min:43,type:'Running',km:8.51,kcal:402,hr:133}];await w.atalayaSync({ya:true});
+    t('v108 Q: Hoy avisa de que los km son del reloj',/8,51 km .*estimados por el reloj/.test(doc(w,'del-dia').textContent));
+    w.registrarEntreno('2026-12-09T07:00');
+    t('v108 Q: en cinta no da por buenos los km del reloj',v('l-type')==='Carrera en cinta'&&v('l-dist')===''&&v('l-kcal')==='402'&&/km de la cinta \(el reloj estima 8,51\)/.test(nota()),nota());
+    const n=w.S.history.length;w.saveLog();
+    t('v108 Q: pregunta antes de guardar sin km',w.S.history.length===n&&/km de la cinta/.test(preg.join()));
+    doc(w,'l-type').value='Carrera';w.ajustarCinta();const fuera=v('l-dist');doc(w,'l-type').value='Carrera en cinta';w.ajustarCinta();
+    t('v108 Q: al aire libre sí usa los del reloj, y se corrige al cambiar el tipo',fuera==='8,51'&&v('l-dist')==='');
+    doc(w,'l-dist').value='7,21';w.ajustarCinta();doc(w,'l-dur').value='40,02';w.saveLog();
+    t('v108 Q: guarda los km de la cinta',w.S.history.some(h=>h.entreno==='2026-12-09T07:00'&&h.distance==='7.21'&&h.duration==='40:02'),JSON.stringify(w.S.history[0]));
+    // fuerza: el entreno llega con el registro ya abierto
+    const k=Object.keys(w.S.schedule).sort().find(x=>x<='2026-12-09'&&w.mainAISess(x)&&!w.S.history.some(h=>h.key===x&&w._claseLog(h)==='fuerza'));
+    t('v108 Q: hay sesión de fuerza para probar',!!k);
+    w.openLog(k);llega=[];const b=doc(w,'l-reloj');await w.traerReloj(b);
+    t('v108 Q: si no ha llegado, lo dice y deja escribir',/Ejecuta el Atajo/.test(nota())&&!b.disabled&&v('l-dur')==='',nota());
+    doc(w,'l-notes').value='mis notas';
+    llega=[{start:k+'T08:40',min:49,type:'Traditional Strength Training',kcal:170,hr:82}];await w.traerReloj(b);
+    t('v108 Q: al llegar rellena sin perder lo escrito',v('l-dur')==='49'&&v('l-kcal')==='170'&&v('l-hr')==='82'&&v('l-notes')==='mis notas');
+    w.saveLog();
+    t('v108 Q: queda enlazado y no se vuelve a ofrecer',w.S.history.some(h=>h.entreno===k+'T08:40')&&!w.entrenosSinRegistrar().includes(k+'T08:40'));
+    w.S.atalaya.key='';w.openLog(k);t('v108 Q: sin Atalaya no hay botón',!doc(w,'l-reloj'));
   }
   // E. reloj
   {

@@ -737,7 +737,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 107</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 108</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -2832,7 +2832,9 @@ function openLog(key,mode){
     : `<option>Fuerza (sesión IA)</option><option>Carrera</option><option>Carrera en cinta</option><option>Caminata / Paseo</option><option>Bicicleta</option><option>Natación</option><option>HIIT</option><option>Yoga / Movilidad</option><option>Otro</option>`;
   document.getElementById('log-body').innerHTML=`
     ${dayPicker}
-    <div class="field"><label>Tipo</label><select id="l-type">${typeOpts}</select></div>
+    <div class="field"><label>Tipo</label><select id="l-type" onchange="ajustarCinta()">${typeOpts}</select></div>
+    ${atalayaOn()?`<button class="btn btn-block mb-9" id="l-reloj" onclick="traerReloj(this)">⌚ Traer del reloj</button>`:''}
+    <div id="l-reloj-nota" class="note mb-9" aria-live="polite" style="display:none"></div>
     <div class="row2">
       <div class="field"><label>Duración (min o min,seg)</label><input type="text" id="l-dur" placeholder="40 ó 40,30" inputmode="decimal" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="next" oninput="durHint()"><div id="l-dur-hint" class="note mt-6" aria-live="polite"></div></div>
       <div class="field"><label>Distancia (km)</label><input type="text" id="l-dist" placeholder="7,34 (opcional)" inputmode="decimal" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="next"></div>
@@ -2977,6 +2979,8 @@ function saveLog(){
   if(dur===null){alert('Duración: escribe minutos ("37"), minutos y segundos ("37,02") o horas, minutos y segundos ("1,05,30").');return;}
   let dist=normDistancia(document.getElementById('l-dist').value);
   if(dist===null){alert('Distancia: escribe los km como "7" o "7,34".');return;}
+  // v108: en cinta los km los pone la cinta, no la estimación del reloj
+  if(_entrenoLog&&!dist&&esCintaLog()&&(S.entrenos[_entrenoLog]||{}).km&&!confirm('Faltan los km de la cinta. ¿Guardar sin distancia?'))return;
   // v101: una distancia imposible para ese tiempo falsea km, ritmos y lo que lee el entrenador
   const raro=ritmoRaro({title:type,duration:dur,distance:dist});
   if(raro&&!confirm(raro+' ¿Es correcto? Pulsa Cancelar para corregirlo.'))return;
@@ -9335,12 +9339,34 @@ function _nombreEntreno(x){
   }
   return {caminata:'Caminata / Paseo',fuerza:'Fuerza libre',bici:'Bicicleta',natacion:'Natación'}[c]||'Otro';
 }
+function esCintaLog(){return (document.getElementById('l-type')||{}).value==='Carrera en cinta';}
+function _notaReloj(t){const e=document.getElementById('l-reloj-nota');if(e){e.textContent=t;e.style.display=t?'':'none';}}
 function _rellenarLog(x){
   const p=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=String(v).replace('.',',');};
-  p('l-dur',x.min);p('l-dist',x.km);
+  p('l-dur',x.min);
   const n=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=Math.round(v);};n('l-kcal',x.kcal);n('l-hr',x.hr);
-  durHint();
-  document.getElementById('log-body').insertAdjacentHTML('afterbegin','<p class="note mb-9">⌚ Rellenado con tu reloj. Revísalo: la duración incluye las pausas.</p>');
+  durHint();ajustarCinta(x);
+}
+/* v108 · En cinta el reloj estima la distancia por la zancada: 18 y 22 % más que la cinta en las dos
+   carreras comparadas. Mezclar las dos fuentes parecería una mejora, así que ahí no se rellena. */
+function ajustarCinta(x){
+  x=x&&x.min?x:S.entrenos[_entrenoLog];
+  const d=document.getElementById('l-dist');if(!d||!x)return;
+  const km=x.km?String(x.km).replace('.',','):'',cinta=esCintaLog();
+  if(cinta){if(d.value===km)d.value='';}else if(!d.value)d.value=km;
+  d.placeholder=cinta?'los de la cinta':'7,34 (opcional)';
+  _notaReloj('⌚ Rellenado con tu reloj. '+(cinta?`Pon los km de la cinta${km?` (el reloj estima ${km})`:''} y, si hubo pausas, sus minutos.`:'Revísalo: la duración incluye las pausas.'));
+}
+/* v108 · Pide a Atalaya lo último y rellena el formulario abierto, sin salir de él. */
+async function traerReloj(b){
+  const txt=b.textContent;b.disabled=true;b.textContent='Buscando…';
+  const ok=await atalayaSync({ya:true});
+  if(!b.isConnected)return;
+  b.disabled=false;b.textContent=txt;
+  const key=(document.getElementById('l-day')||{}).value||S.logKey,tipo=document.getElementById('l-type').value;
+  const id=entrenosSinRegistrar().filter(k=>k.slice(0,10)===key&&claseEntreno(S.entrenos[k].tipo)===claseEntreno(tipo)).pop();
+  if(id){_entrenoLog=id;_rellenarLog(S.entrenos[id]);return;}
+  _notaReloj(ok?'No ha llegado ningún entreno de ese día y tipo. Ejecuta el Atajo «Entrenos a Atalaya» y vuelve a tocar el botón, o escribe los datos a mano.':(S.atalaya&&S.atalaya.error)||'No se ha podido hablar con Atalaya. Escribe los datos a mano.');
 }
 function registrarEntreno(id){
   const x=S.entrenos[id];if(!x)return;
@@ -9367,7 +9393,7 @@ function renderDelDia(){
   if(S.currentWeek!==0){el.innerHTML='';return;}
   const hoy=todayKey();
   let h=entrenosSinRegistrar().filter(id=>daysSince(id.slice(0,10))<=3&&!(claseEntreno(S.entrenos[id].tipo)==='fuerza'&&mainAISess(id.slice(0,10)))).slice(-2).map(id=>`<div class="card"><div class="fw6">⌚ ${esc(_nombreEntreno(S.entrenos[id]))}, ${id.slice(0,10)===hoy?'hoy':esc(_fechaCorta(id.slice(0,10)))} a las ${id.slice(11)}</div>
-    <div class="sess-m mt-6">${esc(entrenoTxt(id))}</div>
+    <div class="sess-m mt-6">${esc(entrenoTxt(id))}${S.entrenos[id].km&&_nombreEntreno(S.entrenos[id])==='Carrera en cinta'?' (km estimados por el reloj)':''}</div>
     <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="registrarEntreno('${id}')">Registrar</button><button class="btn btn-sm" onclick="ignorarEntreno('${id}')">Ignorar</button></div></div>`).join('');
   const m=molestiasPorSeguir()[0];
   if(m)h+=`<div class="card"><div class="fw6">🩹 ${esc(areaLabel(m.zona))}: ¿cuánto te molesta hoy?</div>
