@@ -17,6 +17,9 @@ reloj, la siguiente sincronización rehacía el punto de la semana y la borraba 
 - Peso, grasa y cintura se apuntan juntos en Nutrición.
 - Ajustes → Atalaya separa lo que falta en el Atajo de lo que va a mano.
 
+**Corrección sobre la v106.** «Agrupar por: día» no evita contar dos veces: suma iPhone y reloj (entre 1,3 y 1,9 veces
+el total de Salud, comparado en el iPhone). El Atajo debe filtrar además por origen, solo el Apple Watch.
+
 **Comprobado.** 979 OK en las cinco zonas.
 
 **Pendiente en el iPhone**
