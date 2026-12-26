@@ -8,6 +8,27 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v110 · Medias y tendencias de referencia con los datos del reloj
+
+**Por qué.** El Atajo manda lo necesario, pero la app lo aprovechaba mal: los pasos y la energía del domingo llegan el lunes
+y su semana ya no se recalculaba; el historial admitía 24 registros y cada semana borraba el más antiguo; Claude no recibía
+la comparación con la línea de base; y un solo día contaba como media semanal en las tendencias.
+
+- `S.relojSem` (aditivo): medias semanales del reloj por lunes, con los días medidos. Dos años. Se rehacen todas las semanas
+  que aún tienen sus días guardados (90 días).
+- `S.healthLog` queda para lo apuntado a mano y pasa de 24 a 104 registros. Los puntos del reloj de la v101 a la v109 pasan a
+  `relojSem`; lo escrito a mano en ellos se conserva.
+- Una semana con menos de 3 días medidos se enseña, pero no entra en flechas, gráficas ni en la trayectoria del mensaje.
+  Mientras la semana en curso no llega a 3 días, el valor vigente es el de la última que sí los tiene.
+- El mensaje a Claude lleva «MI REFERENCIA PERSONAL»: últimos 7 días frente a los 28 anteriores, con los días medidos.
+- Un dato antiguo del reloj no pisa uno escrito a mano más nuevo.
+- Los 3 días y los 7 de base son convenciones de la app, no cifras de un estudio.
+
+**Comprobado.** 1014 OK en las cinco zonas; contra la v109 falla solo en lo nuevo.
+
+**Pendiente en el iPhone**
+- Un lunes o martes, Marcadores de estado debe enseñar la semana anterior completa: «media de 7 días (sem. …)».
+
 ## v109 · Los marcadores dicen de dónde salen
 
 **Por qué.** «Apple Health» seguía mostrando la última importación a mano (20/12) y pidiendo medias mensuales, aunque el
