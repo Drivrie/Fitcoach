@@ -1,5 +1,5 @@
-/* Arnés de pruebas FitCoach IA · v109
-   Uso: node test-v109.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
+/* Arnés de pruebas FitCoach IA · v110
+   Uso: node test-v110.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
    v92: secciones 9 y 24-D marcan la técnica como limpia en los casos que prueban la subida con
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v109 M: versión en el pie',/FitCoach IA · versión 109</.test(HTML));
+    t('v88→v110 M: versión en el pie',/FitCoach IA · versión 110</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v109 M: la caché del service worker cambia de nombre',/fitcoach-v109/.test(fs.readFileSync(sw,'utf8')));
+      t('v110 M: la caché del service worker cambia de nombre',/fitcoach-v110/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2811,7 +2811,7 @@ async function seccion41(){
   else{
     const w=boot(estadoRevision(),{ahora:AHORA});
     w.mezclarReloj([{day:'2026-12-07',steps:9000,activeKcal:500},{day:'2026-12-08',steps:11000,activeKcal:600},{day:'2026-12-09',hrv:50},{day:'2026-12-06',steps:999999}]);
-    t('v106 O: la media de la semana va a los marcadores',w.S.health.avgSteps===10000&&w.S.health.avgActiveKcal===550&&w.S.healthLog.slice(-1)[0].avgSteps===10000,JSON.stringify(w.S.health));
+    t('v106 O: la media de la semana va a los marcadores',w.S.health.avgSteps===10000&&w.S.health.avgActiveKcal===550&&((w.S.relojSem||{})['2026-12-07']||{n:{}}).avgSteps===10000,JSON.stringify(w.S.health));
     t('v106 O: descarta pasos imposibles',!(w.S.reloj['2026-12-06']||{}).steps);
     const p=w.buildPrompt('adapt');
     t('v106 O: el entrenador recibe el dato diario y la media',/2026-12-08: 11000 pasos, 600 kcal activas/.test(p)&&/media 10000 pasos\/día/.test(p));
@@ -2831,10 +2831,10 @@ async function seccion41(){
     t('v107 P: peso, grasa y cintura en un solo paso',w.S.health.bodyFat===18.5&&w.S.weightLog.some(x=>x.date===hoy&&x.kg===64.8)&&w.S.waistLog.some(x=>x.date===hoy&&x.cm===79),JSON.stringify(w.S.health));
     const grasas=()=>w.S.healthLog.filter(x=>x.bodyFat).map(x=>x.date+':'+x.bodyFat).join();
     w.mezclarReloj([{day:hoy,hrv:50,restingHR:52}]);w.mezclarReloj([{day:hoy,hrv:50,restingHR:52}]);
-    t('v107 P: sincronizar el mismo día no borra la grasa ni duplica',grasas()===hoy+':18.5'&&w.S.healthLog.length===1&&w.S.healthLog[0].hrv===50,JSON.stringify(w.S.healthLog));
+    t('v107 P: sincronizar el mismo día no borra la grasa ni duplica',grasas()===hoy+':18.5'&&w.S.healthLog.length===1&&((w.S.relojSem||{})['2026-12-07']||{n:{}}).hrv===50,JSON.stringify(w.S.healthLog));
     w.S.reloj['2026-12-10']={hrv:60};const w2=boot(w.S,{ahora:'2026-12-10T10:00:00'});
     w2.mezclarReloj([{day:'2026-12-10',hrv:60,restingHR:50}]);
-    t('v107 P: al día siguiente la grasa conserva su fecha y hay un solo punto del reloj',w2.S.healthLog.filter(x=>x.bodyFat).map(x=>x.date).join()===hoy&&w2.S.healthLog.filter(x=>x.hrv).length===1,JSON.stringify(w2.S.healthLog));
+    t('v107 P: al día siguiente la grasa conserva su fecha y hay un solo punto del reloj',w2.S.healthLog.filter(x=>x.bodyFat).map(x=>x.date).join()===hoy&&Object.keys(w2.S.relojSem||{}).join()==='2026-12-07'&&!w2.S.healthLog.some(x=>x.hrv),JSON.stringify(w2.S.healthLog));
     const n=w.S.healthLog.length;w.tab('nutri');pon('','90','');
     t('v107 P: rechaza una grasa imposible',w.S.health.bodyFat===18.5&&w.S.healthLog.length===n&&/entre 3 y 70/.test(doc(w,'nq-msg').textContent));
     t('v107 P: dice qué va a mano',/A mano, en Nutrición: peso, % de grasa, cintura/.test(w.llegaTxt()));
@@ -2887,8 +2887,8 @@ async function seccion41(){
     t('v109 R: el VO₂máx sí se compara con el anterior',w._anterior('vo2max')===38);
     const pr=w.buildPrompt('adapt');
     t('v109 R: Claude recibe origen y días',/media 6500 pasos\/día \[reloj: media de 2 días de la semana del 2026-12-07\]/.test(pr)&&/sueño medio 6\.5 h\/noche \[reloj: media de 1 día/.test(pr));
-    t('v109 R: Claude recibe las dos series separadas',/Pasos\/día: medias SEMANALES del reloj: 2026-12-09 6500 \| antes, medias MENSUALES a mano: .*2026-12-06 14400/.test(pr)&&/NO son comparables/.test(pr)&&!/introducidos a mano por mí/.test(pr));
-    t('v109 R: el valor arrastrado sigue señalado',/HRV: medias SEMANALES del reloj: 2026-12-09 48 ms \| antes: 44 ms idéntico en 5 registros/.test(pr));
+    t('v109 R: Claude recibe las dos series separadas',/Pasos\/día: medias SEMANALES del reloj \(fecha = lunes\): aún ninguna semana con 3 días medidos \| antes, medias MENSUALES a mano: .*2026-12-06 14400/.test(pr)&&/NO son comparables/.test(pr)&&!/introducidos a mano por mí/.test(pr));
+    t('v109 R: el valor arrastrado sigue señalado',/HRV: medias SEMANALES del reloj \(fecha = lunes\): aún ninguna[^|]* \| antes: 44 ms idéntico en 5 registros/.test(pr));
     w.S.health.org=undefined;w.mezclarReloj([{day:'2026-12-09',hrv:48,restingHR:52,sleepH:6.5}]);
     t('v109 R: los datos ya guardados se etiquetan al sincronizar',w.S.health.org.hrv==='reloj');
     doc(w,'nq-grasa').value='18,5';w.guardarPesoRapido();
@@ -2896,10 +2896,41 @@ async function seccion41(){
     w.renderMarkerCharts();t('v109 R: la gráfica avisa del cambio de fuente',/6500 es la media de esta semana en el reloj/.test(tx('marker-charts')));
     // segunda semana: ya hay con qué comparar
     const w2=boot(w.S,{ahora:'2026-12-16T10:00:00'});
-    w2.mezclarReloj([{day:'2026-12-14',steps:8000},{day:'2026-12-15',steps:9000}]);w2.renderHealth();w2.renderMarkerCharts();
+    w2.mezclarReloj([{day:'2026-12-13',steps:6500},{day:'2026-12-14',steps:8000},{day:'2026-12-15',steps:9000}]);
+    t('v110 S: con 2 días sigue mandando la semana anterior',w2.S.health.avgSteps===6500&&w2.origenMarcador('avgSteps').lun==='2026-12-07'&&w2._anterior('avgSteps')===null,JSON.stringify(w2.S.health));
+    w2.mezclarReloj([{day:'2026-12-16',steps:8500}]);w2.renderHealth();w2.renderMarkerCharts();
     t('v109 R: la segunda semana se compara con la primera',w2._anterior('avgSteps')===6500&&/8500 ?▲2000|8\.500 ▲2000/.test(doc(w2,'health-markers').textContent),doc(w2,'health-markers').textContent.slice(0,400));
     const w3=boot(w.S,{ahora:'2026-12-30T10:00:00'});
     t('v109 R: si el Atajo deja de llegar, vuelve la vía manual',!w3.saludAuto()&&doc(w3,'h-manual').open&&doc(w3,'h-auto').textContent==='');
+  }
+  // S. v110 · semanas cerradas, historial y referencia
+  if(!boot(null).semanasFiables)t('v110: módulo presente',false);
+  else{
+    const e=estadoRevision();e.healthLog=[];for(let i=0;i<24;i++){const d=new Date(2026,5,28+i*7);e.healthLog.push({date:d.toLocaleDateString('sv'),hrv:44,vo2max:41});}
+    e.healthLog[23]={date:'2026-12-06',reloj:'2026-11-30',hrv:49,avgSteps:9000,bodyFat:18.2};
+    e.reloj={'2026-12-04':{steps:9000,hrv:49}};
+    const w=boot(e,{ahora:'2026-12-07T09:00:00'});
+    t('v110 S: cargar no toca el historial',w.S.healthLog.length===24&&JSON.stringify(w.S.relojSem)==='{}');
+    w.mezclarReloj([{day:'2026-12-05',steps:9000},{day:'2026-12-06',steps:3000}]);
+    t('v110 S: el domingo que llega el lunes entra en su semana',w.S.relojSem['2026-11-30'].avgSteps===7000&&w.S.relojSem['2026-11-30'].n.avgSteps===3,JSON.stringify(w.S.relojSem));
+    t('v110 S: la grasa a mano se queda y la semana sale del historial manual',JSON.stringify(w.S.healthLog[23])==='{"date":"2026-12-06","bodyFat":18.2}'&&w.S.healthLog[0].date==='2026-06-28');
+    w.logHealthSnapshot({date:'2026-12-07',vo2max:40},['vo2max']);
+    t('v110 S: un registro más no borra el más antiguo',w.S.healthLog.length===25&&w.S.healthLog[0].date==='2026-06-28');
+    // 5 semanas de datos: la referencia va en el mensaje
+    const dias=[];for(let i=34;i>=0;i--){const d=new Date(2026,11,9-i);dias.push({day:w.ymd(d),hrv:i<7?40:50,restingHR:i<7?58:50,steps:i?8000:undefined});}
+    const w2=boot(estadoRevision(),{ahora:AHORA});w2.mezclarReloj(dias);const p2=w2.buildPrompt('adapt');
+    t('v110 S: Claude recibe la referencia de 7 y 28 días',/HRV: 40 ms \(7 días\) frente a 50 ms \(28 días\), -20 %/.test(p2)&&/Pulso en reposo: 58 lpm \(7 días\) frente a 50 lpm/.test(p2)&&!/Sueño: menos/.test(p2));
+    t('v110 S: y las semanas por su lunes',/HRV: medias SEMANALES del reloj \(fecha = lunes\): .*2026-11-30 \d+ ms → 2026-12-07 40 ms/.test(p2));
+    const w3=boot(estadoRevision(),{ahora:AHORA});w3.mezclarReloj(dias.slice(-4));const p3=w3.buildPrompt('adapt');
+    t('v110 S: sin base no hay subida ni bajada',/HRV: 40 ms \(4 días\)\. Aún sin referencia \(0 de 7/.test(p3));
+    // semanas de más de 90 días: se conservan aunque ya no estén sus días
+    const w4=boot(w2.S,{ahora:'2027-04-20T10:00:00'});w4.mezclarReloj([{day:'2027-04-19',hrv:45}]);
+    t('v110 S: las semanas antiguas sobreviven a sus días',!w4.S.reloj['2026-12-09']&&w4.S.relojSem['2026-12-07'].hrv===40&&w4.S.relojSem['2026-12-07'].n.hrv===3);
+    w4.S.relojSem={};for(let i=0;i<110;i++){const d=new Date(2025,0,6+i*7);w4.S.relojSem[w4.ymd(d)]={n:{hrv:7},dia:{hrv:w4.ymd(d)},hrv:50};}
+    w4.mezclarReloj([{day:'2027-04-19',hrv:45}]);t('v110 S: dos años como mucho',Object.keys(w4.S.relojSem).length===104&&!!w4.S.relojSem['2027-04-19']);
+    // lo escrito a mano después manda
+    const w5=boot(estadoRevision(),{ahora:AHORA});w5.S.health={hrv:60,date:'2026-12-09',upd:{hrv:'2026-12-09'}};w5.mezclarReloj([{day:'2026-12-01',hrv:40},{day:'2026-12-02',hrv:40},{day:'2026-12-03',hrv:40}]);
+    t('v110 S: un dato viejo del reloj no pisa uno a mano más nuevo',w5.S.health.hrv===60);
   }
   // E. reloj
   {
@@ -2909,9 +2940,9 @@ async function seccion41(){
     dias[dias.length-1].weight=65.2;dias[dias.length-2].weight=70;dias.push({day:'2026-12-20',hrv:99},{day:'mal',hrv:1},{day:'2026-12-03',hrv:9999});
     w.mezclarReloj(dias);
     t('v101 E: guarda los días y descarta futuros e imposibles',!w.S.reloj['2026-12-20']&&w.S.reloj['2026-12-03'].hrv===40&&Object.keys(w.S.reloj).length===35);
-    t('v101 E: un solo punto por semana en la evolución',w.S.healthLog.length===2&&w.S.healthLog[1].reloj==='2026-12-07'&&w.S.healthLog[1].hrv===40,JSON.stringify(w.S.healthLog));
+    t('v101 E: un solo punto por semana en la evolución',w.S.healthLog.length===1&&((w.S.relojSem||{})['2026-12-07']||{n:{}}).hrv===40&&((w.S.relojSem||{})['2026-12-07']||{n:{}}).n.hrv===3,JSON.stringify(w.S.relojSem));
     w.mezclarReloj(dias);
-    t('v101 E: repetir la sincronización no duplica',w.S.healthLog.length===2&&w.S.weightLog.length===2);
+    t('v101 E: repetir la sincronización no duplica',w.S.healthLog.length===1&&w.S.weightLog.length===2);
     t('v101 E: el peso apuntado a mano manda',w.S.weightLog.find(x=>x.date==='2026-12-08').kg===64.9&&w.S.weightLog.find(x=>x.date==='2026-12-09').kg===65.2);
     const r=w.estadoObjetivo().find(x=>x.area==='Recuperación');
     t('v101 E: detecta peor recuperación frente a tu base',r.nivel==='mal'&&/HRV 40 ms/.test(r.txt),JSON.stringify(r));
