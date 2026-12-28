@@ -8,6 +8,28 @@ Hasta la v94 este historial vivía dentro de `README.md`; se trasladó aquí sin
 No tienen entrada propia v1-v5, v8, v10, v12-v14, v20 y v33: sus cambios no se documentaron por
 separado.
 
+## v111 · Todo lo que se pide a Claude, con un toque; tiempos con segundos
+
+**Por qué.** Solo la semana se generaba con un botón: revisar la semana, modificar o generar una sesión, la revisión de antes
+de entrenar y las correcciones seguían con copiar y pegar. La vista previa avisaba de una silla que el plan decía
+no usar («sin necesitar silla»). Y las duraciones se redondeaban al minuto.
+
+- **Un toque en todas.** La app envía la petición a Atalaya, se puede cerrar, Atalaya avisa y en Hoy y Plan aparece «Revisar
+  y aplicar». Nada se aplica solo. Copiar y pegar queda en «Hacerlo a mano», y es la única vía si Atalaya no lo admite.
+- `S.peticionIA` (aditivo): la petición en curso, con sus opciones, y la respuesta. Va aparte de la semana. La respuesta solo
+  se acepta si su `id` coincide; caduca si el entreno ya está hecho o ha pasado.
+- Las correcciones reenvían la petición original con la respuesta anterior y sus fallos.
+- **Mobiliario.** Una mención negada ya no avisa; «sin levantarte de la silla» o «no apoyes los pies en el banco» sí.
+- **Segundos.** El entreno del reloj (`entrenos[].seg`), la sesión guiada y lo importado guardan «37:35». Si el Atajo no manda
+  los segundos, el registro lo dice. El ritmo ya no puede dar «5:60».
+
+**Comprobado.** 1060 OK en las cinco zonas; contra la v110 falla solo en lo nuevo. Recorrido completo de las cuatro peticiones
+contra el servidor de Atalaya, con la respuesta de Claude simulada, en dos tamaños y tres tamaños de letra.
+
+**Pendiente en el iPhone**
+- Una petición real de cada tipo, con la app cerrada, y que el aviso de Atalaya llegue.
+- Que el Atajo de entrenos mande los segundos tras cambiar el formato de fecha.
+
 ## v110 · Medias y tendencias de referencia con los datos del reloj
 
 **Por qué.** El Atajo manda lo necesario, pero la app lo aprovechaba mal: los pasos y la energía del domingo llegan el lunes
