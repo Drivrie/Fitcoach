@@ -1,6 +1,6 @@
 # FitCoach IA · contexto de desarrollo
 
-**Versión actual: v110** · Última revisión: diciembre 2026
+**Versión actual: v111** · Última revisión: diciembre 2026
 
 Este archivo se lee ANTES de tocar nada. Si algo aquí contradice al código, gana el código: avísalo
 y actualiza este archivo en la misma versión.
@@ -223,8 +223,12 @@ pegar: la app genera un prompt, el usuario lo pega en Claude, y pega de vuelta e
     En cinta los km no se rellenan (v108): el reloj los estima y mezclar fuentes falsea el ritmo.
 56. **El informe del bloque se calcula al verlo (v105).** `S.informes` guarda solo los límites y el balance de Claude, no
     las cifras: corregir un registro corrige el informe.
+57. **Toda petición a Claude sigue el mismo camino (v111).** `pedirIA` → Atalaya → `S.peticionIA.resp` → revisar → aplicar, con
+    las mismas validaciones que lo pegado a mano. Una petición nueva a Claude se añade a `IA_TIPOS` y al otro lado (`dayAsk`).
+    Los tiempos se guardan con segundos (`durDeMin`), nunca redondeados al minuto.
 
 ## Estado de los datos
+v111 añade `peticionIA` `{id,tipo,ctx,prompt,at,url,resp}|null`, `atalaya.ia|haveIA|hechoIA` y `entrenos[].seg`.
 v105 añade `entrenos` `{"AAAA-MM-DDTHH:MM":{min,tipo,km,kcal,hr}}` (60 días), `entrenosOff`, `dolorSeg` `[{fecha,zona,nivel}]`,
 `pruebas` `[{fecha,tipo,nombre,kg,reps|kmh,hr}]`, `informes` `[{num,ini,fin,enfoque,balance}]`; en el historial `painNivel` y `entreno`; en cada
 ejercicio registrado `tecFallo` `[códigos]`.

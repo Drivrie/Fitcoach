@@ -1,4 +1,4 @@
-/* Arnés de pruebas FitCoach IA · v110
+/* Arnés de pruebas FitCoach IA · v111
    Uso: node test-v110.js [ruta-index.html]   (FITCOACH_BACKUP=ruta para incluir la copia real)
    Se ejecuta en Europe/Madrid, UTC, America/Santiago, Australia/Sydney y Pacific/Kiritimati.
    Secciones 24-30: cada una falla contra la versión anterior a la suya. Ese es el contraste.
@@ -1354,7 +1354,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
 
   // --- M. visual y versión ---------------------------------------------------------------------------------------
   {
-    t('v88→v110 M: versión en el pie',/FitCoach IA · versión 110</.test(HTML));
+    t('v88→v111 M: versión en el pie',/FitCoach IA · versión 111</.test(HTML));
     t('v88 M: texto negro sobre el botón verde',/\.btn-primary\{[^}]*color:#000\}/.test(HTML));
     t('v88 M: texto terciario con contraste suficiente',/--text3:#98989f/.test(HTML));
     const tb=HTML.slice(HTML.indexOf('<div class="tabbar">'),HTML.indexOf('<!-- LOG SHEET -->'));
@@ -1369,7 +1369,7 @@ if(!boot(null).decisionProgresion){ t('v88: decisionProgresion existe',false); }
     t('v88 M: los textos pequeños escalan con el tamaño de letra',fijos<=3,String(fijos));
     const sw=path.join(path.dirname(path.resolve(FILE)),'sw.js');
     if(path.basename(FILE)==='index.html'&&fs.existsSync(sw))
-      t('v110 M: la caché del service worker cambia de nombre',/fitcoach-v110/.test(fs.readFileSync(sw,'utf8')));
+      t('v111 M: la caché del service worker cambia de nombre',/fitcoach-v111/.test(fs.readFileSync(sw,'utf8')));
   }
 
   // --- N. copia real del usuario (solo si está disponible en esta máquina) -----------------------------------------
@@ -2931,6 +2931,123 @@ async function seccion41(){
     // lo escrito a mano después manda
     const w5=boot(estadoRevision(),{ahora:AHORA});w5.S.health={hrv:60,date:'2026-12-09',upd:{hrv:'2026-12-09'}};w5.mezclarReloj([{day:'2026-12-01',hrv:40},{day:'2026-12-02',hrv:40},{day:'2026-12-03',hrv:40}]);
     t('v110 S: un dato viejo del reloj no pisa uno a mano más nuevo',w5.S.health.hrv===60);
+  }
+  // T. v111 · mobiliario negado, segundos y todas las peticiones a Claude con un toque
+  {
+    const w=boot(estadoRevision(),{ahora:AHORA});const m=w._mueblesEn;
+    const no=['trabaja los isquios en posición alargada sin necesitar silla','porque no tienes marcada ninguna silla.','las flexiones bajan al suelo: no hay silla y las anteriores salían dudosas','Usa el suelo en lugar del sofá, sin silla ni banco','en vez de una silla, la pared'];
+    const si=['talón apoyado en una silla','sin levantarte de la silla','no hay prisa: sube al escalón','no apoyes los pies en el banco','sin silla; con los pies en el sofá'];
+    no.forEach(x=>t('v111 T: no es usar un mueble: '+x.slice(0,40),m(x)===null,String(m(x))));
+    si.forEach(x=>t('v111 T: sí lo usa: '+x.slice(0,40),!!m(x)));
+  }
+  if(!boot(null).pedirIA)t('v111: pedirIA existe',false);
+  else{
+    // segundos
+    let w=boot(estadoRevision(),{ahora:AHORA});
+    w.mezclarEntrenos([{start:'2026-12-09T07:00',min:38,sec:2255,type:'Indoor Running',km:8,kcal:400,hr:140},{start:'2026-12-08T07:00',min:40,type:'Running',km:7},{start:'2026-12-07T07:00',min:40,sec:9999,type:'Running'}]);
+    t('v111 T: el entreno guarda y enseña los segundos',w.S.entrenos['2026-12-09T07:00'].seg===2255&&/^37:35 min/.test(w.entrenoTxt('2026-12-09T07:00'))&&/^40 min/.test(w.entrenoTxt('2026-12-08T07:00')));
+    t('v111 T: unos segundos que no cuadran se descartan',w.S.entrenos['2026-12-07T07:00'].seg===undefined);
+    w.registrarEntreno('2026-12-09T07:00');
+    t('v111 T: el registro se rellena con los segundos',doc(w,'l-dur').value==='37:35'&&/37 min 35 s/.test(doc(w,'l-dur-hint').textContent)&&!/no ha mandado los segundos/.test(doc(w,'l-reloj-nota').textContent),doc(w,'l-dur').value);
+    doc(w,'l-dist').value='7';w.saveLog();
+    t('v111 T: y se guardan así en el historial',w.S.history.some(h=>h.duration==='37:35'&&h.entreno==='2026-12-09T07:00'));
+    t('v111 T: el ritmo nunca da 60 segundos',w.durDeMin(5.995)==='6'&&w.durDeMin(37+35/60)==='37:35'&&w.durDeMin(40)==='40');
+    const n=w.S.history.length;w.importWorkoutsArr([{date:'2026-12-06',type:'Running',duration:37.583,distance:7.014}],0);
+    const imp=w.S.history.find(h=>h.imported);
+    t('v111 T: lo importado tampoco se redondea',imp&&imp.duration==='37:35'&&imp.distance==='7.01',JSON.stringify(imp));
+    w.importWorkoutsArr([{date:'2026-12-06',type:'Running',duration:37.583,distance:7.014}],0);
+    t('v111 T: ni se duplica al repetir',w.S.history.length===n+1);
+
+    // peticiones
+    const KIN=['review','modify','extra','today'];
+    const mk=(o)=>{const w=boot(estadoRevision(),{ahora:AHORA});w.__p=[];w.__a=[];w.__r=Object.assign({at:new Date(AHORA).toISOString(),auto:true,kinds:KIN,plan:null,answer:null,health:[],start:{started:true,session:'https://claude.ai/code/session_9',error:''}},o||{});
+      w.alert=x=>w.__a.push(x);w.confirm=()=>true;
+      w.fetch=(u,q)=>{const b=JSON.parse(q.body);w.__p.push(b);return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(Object.assign({},w.__r,{run:b.run?w.__r.start:null}))});};
+      w.S.atalaya={url:URL_,key:KEY,lastAt:'',have:'',error:'',auto:true,ia:true};return w;};
+    const pausa=()=>new Promise(r=>setTimeout(r,30));
+    const listo=w=>doc(w,'plan-listo').textContent;
+    const ver=(w,id)=>doc(w,id).classList.contains('show');
+    const llega=async(w,data)=>{w.__r.answer={id:w.S.peticionIA.id,kind:'x',savedAt:'2026-12-09T09:30:00.000Z',data};await w.atalayaSync({ya:true});w.__r.answer=null;};
+    const SES={titulo:'Sesión de Claude',meta:'corta',calentamiento:'c',vuelta_calma:'v',ejercicios:[{nombre:'Sentadilla goblet',series:3,reps:'8-12',descanso_seg:60,rir:'1-2',peso:'14 kg una sola mancuerna',descripcion:'d',errores:['a','b'],patron:'rodilla'}]};
+
+    // revisar la semana
+    w=mk();w.abrirRevision();w.revZona('hombro');doc(w,'rev-nota').value='me molesta al empujar';
+    const dias=[...w.eval('REV').dias],antes=JSON.stringify(w.S.schedule);
+    await w.revConClaude();await pausa();
+    let p=w.__p[0];
+    t('v111 T: revisar la semana se envía con un toque',w.__p.length===1&&p.run===true&&p.dayAsk.kind==='review'&&p.dayAsk.weekStart==='2026-12-07'&&/me molesta al empujar/.test(p.dayAsk.prompt)&&!p.ask,JSON.stringify(p).slice(0,200));
+    t('v111 T: cierra la hoja y queda a la espera',!ver(w,'rev-bg')&&/preparando la revisión de tu semana/.test(listo(w))&&/cerrar la app/.test(listo(w))&&JSON.stringify(w.S.schedule)===antes);
+    t('v111 T: no toca la petición de la semana',w.S.peticion===null);
+    const w2=boot(JSON.parse(JSON.stringify(w.S)),{ahora:AHORA});
+    t('v111 T: sigue ahí al cerrar y abrir la app',w2.S.peticionIA&&w2.S.peticionIA.id===w.S.peticionIA.id);
+    const cod=['L','M','X','J','V','S','D'][w.weekDates(0).map(w.fmt).indexOf(dias[0])];
+    await llega(w,{analisis:'Quito el empuje',dias:[{dia_codigo:cod,accion:'sin_sesion',motivo:'hombro'}]});
+    t('v111 T: llega y no se aplica sola',/La revisión de tu semana está lista/.test(listo(w))&&JSON.stringify(w.S.schedule)===antes);
+    w.revisarIA();
+    t('v111 T: revisar la reabre con lo que se pidió',ver(w,'rev-bg')&&w.eval('REV').zonas[0]==='hombro'&&doc(w,'rev-nota').value==='me molesta al empujar'&&/Quito el empuje/.test(doc(w,'rev-prev').textContent));
+    const idR=w.S.peticionIA.id;w.revAplicar();await pausa();
+    t('v111 T: al aplicar cambia el día, se cierra y Atalaya lo sabe',w.mainAISess(dias[0]).skipped===true&&!w.S.peticionIA&&w.__p[w.__p.length-1].doneAnswer===idR&&!/revisión de tu semana/.test(listo(w)));
+    t('v111 T: la molestia queda registrada',w.S.molestias.some(x=>x.zonas.includes('hombro')));
+
+    // modificar una sesión
+    w=mk();w.openModify('2026-12-09');doc(w,'mod-note').value='corta';await w.modifyWithClaude();
+    p=w.__p[0];
+    t('v111 T: modificar se envía con un toque',p.dayAsk.kind==='modify'&&!ver(w,'mod-bg')&&/tu sesión adaptada \(9\/12\)/.test(listo(w)),JSON.stringify([w.__p.length,p&&p.dayAsk&&p.dayAsk.kind,ver(w,'mod-bg'),listo(w),doc(w,'mod-ia').textContent,doc(w,'mod-claude').style.display]));
+    await llega(w,SES);const tit=w.mainAISess('2026-12-09').title;w.revisarIA();
+    t('v111 T: se ve la sesión antes de aplicar',ver(w,'ia-bg')&&/Sesión de Claude/.test(doc(w,'ia-body').textContent)&&w.mainAISess('2026-12-09').title===tit);
+    w.aplicarIA();await pausa();
+    t('v111 T: y se aplica a ese día',w.mainAISess('2026-12-09').title==='Sesión de Claude'&&w.mainAISess('2026-12-09').userNote==='corta'&&!w.S.peticionIA&&!ver(w,'ia-bg'));
+    // con fallos: no deja aplicar y se corrige con un toque
+    w=mk();w.openModify('2026-12-09');await w.modifyWithClaude();
+    await llega(w,{titulo:'Mal',ejercicios:[{nombre:'Remo'}]});w.revisarIA();
+    t('v111 T: con errores no se puede aplicar',!/Aplicar a esta sesión/.test(doc(w,'ia-body').textContent)&&/Pedir la corrección/.test(doc(w,'ia-body').textContent));
+    w.S.peticionIA.at=new Date(new Date(AHORA).getTime()-5*60000).toISOString();const id1=w.S.peticionIA.id;
+    await w.corregirIA(w._iaFallos,'ia-msg');p=w.__p[w.__p.length-1];
+    t('v111 T: la corrección va con la respuesta y sus fallos',p.dayAsk.id!==id1&&/CORRECCIÓN/.test(p.dayAsk.prompt)&&/Falta "series"/.test(p.dayAsk.prompt)&&!w.S.peticionIA.resp&&!/CORRECCIÓN/.test(w.S.peticionIA.prompt));
+    // respuesta de otra petición
+    w.__r.answer={id:'f-otra-1',kind:'modify',savedAt:'2026-12-09T09:40:00.000Z',data:SES};await w.atalayaSync({ya:true});
+    t('v111 T: una respuesta de otra petición no se mezcla',!w.S.peticionIA.resp&&w.S.atalaya.hechoIA==='f-otra-1');
+
+    // generar una sesión
+    w=mk();w.openGen('2026-12-10',0);await w.generateWithClaude();
+    t('v111 T: generar una sesión se envía con un toque',w.__p[0].dayAsk.kind==='extra'&&/tu sesión nueva \(10\/12\)/.test(listo(w)));
+    await llega(w,SES);const nS=(w.S.schedule['2026-12-10']||[]).length;w.revisarIA();w.aplicarIA();
+    t('v111 T: y se añade al aplicarla',w.S.schedule['2026-12-10'].length===nS+1);
+
+    // la revisión de antes de entrenar
+    w=mk();w.preSesion('2026-12-09');w.preRevisar();
+    t('v111 T: antes de entrenar también hay botón',/Pedir la revisión a Claude/.test(doc(w,'pre-ia').textContent)&&!doc(w,'pre-mano').open);
+    await w.prePedir();
+    t('v111 T: avisa de que se puede cerrar o empezar',w.__p[0].dayAsk.kind==='today'&&/Puedes cerrar la app/.test(doc(w,'pre-ia').textContent));
+    const ej=w.mainAISess('2026-12-09').exercises.find(x=>!w.isBlock(x));
+    await llega(w,{analisis:'Baja una serie',ajustes:[{ejercicio:ej.nombre,series:Math.max(1,ej.series-1),motivo:'cansancio'}]});
+    t('v111 T: si llega con la pantalla abierta, se ofrece',/Ha llegado/.test(doc(w,'pre-ia').textContent));
+    w.revisarIA();
+    t('v111 T: se revisa como propuesta de Claude',/propuesta de Claude/.test(doc(w,'player-body').textContent)&&/Baja una serie/.test(doc(w,'player-body').textContent));
+    const s0=ej.series;w.preEmpezar(true);
+    t('v111 T: y se aplica al empezar',ej.series===s0-1&&!w.S.peticionIA);
+    w=mk();w.preSesion('2026-12-09');w.preRevisar();await w.prePedir();w.preEmpezar(false);
+    t('v111 T: empezar sin esperar la da por cerrada',!w.S.peticionIA);
+
+    // caducada, sin arranque, sin Atalaya, dos seguidas
+    w=mk();w.openModify('2026-12-09');await w.modifyWithClaude();await llega(w,SES);w.mainAISess('2026-12-09').done=true;w.renderPlanListo();
+    t('v111 T: si el entreno ya está hecho no se puede aplicar',/Ya no se puede aplicar/.test(listo(w))&&!/Revisar y aplicar/.test(listo(w)));
+    w=mk({start:{started:false,session:'',error:'Has llegado al límite de uso de Claude. Prueba más tarde.'}});w.openModify('2026-12-09');await w.modifyWithClaude();
+    t('v111 T: si Claude no arranca, lo dice y deja hacerlo a mano',/límite de uso.*a mano/.test(doc(w,'mod-ia').textContent)&&ver(w,'mod-bg')&&!w.S.peticionIA&&[...w.document.querySelectorAll('.ia-mano')].every(b=>b.style.display===''));
+    await w.modifyWithClaude(true);
+    t('v111 T: a mano sigue como siempre',doc(w,'mod-claude').style.display==='block'&&w.__p.length===1);
+    w=mk();w.S.atalaya.ia=false;w.openModify('2026-12-09');await w.modifyWithClaude();
+    t('v111 T: con una Atalaya sin esto, copiar y pegar',w.__p.length===0&&doc(w,'mod-claude').style.display==='block');
+    w=mk();await w.generarSemana();w.openModify('2026-12-09');await w.modifyWithClaude();
+    t('v111 T: dos peticiones casi a la vez no se mezclan',w.__p.length===1&&/Espera un par de minutos/.test(doc(w,'mod-ia').textContent));
+
+    // corregir el plan semanal
+    w=mk();const malo={semana_lunes:'2026-12-14',sesiones_ia:[{dia_codigo:'L',titulo:'A',ejercicios:[{nombre:'Remo'}]}]};
+    w.S.planRecibido={weekStart:'2026-12-14',savedAt:'z',plan:malo};w.revisarPlanRecibido();
+    t('v111 T: el plan semanal con fallos se corrige con un toque',/Pedir la corrección a Claude/.test(doc(w,'bridge-body').textContent));
+    await w.corregirSemana(w.document.createElement('button'));p=w.__p[w.__p.length-1];
+    t('v111 T: y vuelve a esperar esa semana',p.ask.weekStart==='2026-12-14'&&p.run&&/CORRECCIÓN/.test(p.ask.prompt)&&!w.S.planRecibido&&/preparando tu semana del 14\/12/.test(listo(w)));
+    w._vigilarPlan();w.S.peticion=null;w._vigilarPlan();
   }
   // E. reloj
   {

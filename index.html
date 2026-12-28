@@ -741,7 +741,7 @@ details.plg[open]>summary{margin-bottom:0}
         <div id="cloud-status" style="margin-top:7px;font-size:calc(12px*var(--fs))"></div>
       </details>
     </div>
-    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 110</div>
+    <div style="text-align:center;font-size:calc(11px*var(--fs));color:var(--text3);margin-top:16px">FitCoach IA · versión 111</div>
     <div id="sw-status" style="text-align:center;font-size:calc(11px*var(--fs));color:var(--warn);margin-top:4px;display:none"></div>
     <div style="text-align:center;margin-top:8px">
       <button class="btn btn-xs" onclick="checkForUpdate()">🔄 Buscar actualización</button>
@@ -825,6 +825,8 @@ details.plg[open]>summary{margin-bottom:0}
       <div id="mod-note-hint" class="note mt-6"></div></div>
     <button class="btn btn-primary btn-block" onclick="regenerateDayOffline()">⚡ Adaptar a mi material (offline)</button>
     <button class="btn btn-block mt-8" onclick="modifyWithClaude()">✨ Pedir a Claude (más detallado)</button>
+    <button class="btn btn-block mt-8 ia-mano" style="display:none" onclick="modifyWithClaude(true)">📋 Hacerlo a mano: copiar y pegar</button>
+    <div id="mod-ia" class="note mt-6" role="status"></div>
     <div id="mod-claude" style="display:none;margin-top:12px">
       <div class="divider"></div>
       <button class="btn btn-primary btn-block" onclick="copyModPrompt()" id="mod-copy">📋 Copiar mensaje para Claude</button>
@@ -851,6 +853,8 @@ details.plg[open]>summary{margin-bottom:0}
     <div class="fw6 mb-6 mt-12" style="font-size:calc(13px*var(--fs))">3 · Revisar</div>
     <button class="btn btn-primary btn-block" onclick="revConClaude()">✨ Revisar con Claude (recomendado)</button>
     <button class="btn btn-block mt-8" onclick="revOffline()">⚡ Revisar sin conexión</button>
+    <button class="btn btn-block mt-8 ia-mano" style="display:none" onclick="revConClaude(true)">📋 Hacerlo a mano: copiar y pegar</button>
+    <div id="rev-ia" class="note mt-6" role="status"></div>
     <p class="note mt-9"><b>Con Claude</b> recibe la semana entera (lo hecho y lo pendiente), tu explicación y las condiciones de cada día, y reorganiza lo pendiente para que la progresión prevista se resienta lo menos posible. <b>Sin conexión</b> aplica reglas: cambia de variante por el material, baja una serie y un escalón en lo que carga una zona con molestia articular (no lo sustituye) y recorta al tiempo de cada día; no interpreta tu texto.</p>
     <div id="rev-claude" style="display:none;margin-top:12px">
       <div class="divider"></div>
@@ -863,6 +867,14 @@ details.plg[open]>summary{margin-bottom:0}
       <button class="btn btn-block" onclick="revLeerClaude()">✓ Revisar propuesta</button>
     </div>
     <div id="rev-prev" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- v111: lo que devuelve Claude para una sesión, antes de aplicarlo -->
+<div class="sheet-bg" id="ia-bg">
+  <div class="sheet">
+    <div class="sheet-h"><h3>✨ Propuesta de Claude</h3><button class="btn btn-sm" onclick="closeSheet('ia-bg')">✕</button></div>
+    <div id="ia-body"></div>
   </div>
 </div>
 
@@ -883,6 +895,8 @@ details.plg[open]>summary{margin-bottom:0}
       <div id="gen-note-hint" class="note mt-6"></div></div>
     <button class="btn btn-primary btn-block" onclick="generateDayOffline()">⚡ Generar (offline)</button>
     <button class="btn btn-block mt-8" onclick="generateWithClaude()">✨ Pedir a Claude (más detallado)</button>
+    <button class="btn btn-block mt-8 ia-mano" style="display:none" onclick="generateWithClaude(true)">📋 Hacerlo a mano: copiar y pegar</button>
+    <div id="gen-ia" class="note mt-6" role="status"></div>
     <div id="gen-claude" style="display:none;margin-top:12px">
       <div class="divider"></div>
       <button class="btn btn-primary btn-block" onclick="copyGenPrompt()" id="gen-copy">📋 Copiar mensaje para Claude</button>
@@ -1256,6 +1270,7 @@ function initState(){
   ['dolorSeg','pruebas','informes'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
   if(S.planRecibido===undefined)S.planRecibido=null;
   if(S.peticion===undefined)S.peticion=null;
+  if(S.peticionIA===undefined)S.peticionIA=null; // v111
   if(S.lastBackup===undefined)S.lastBackup=''; // v73: fecha de la última copia exportada
   if(!S.healthLog)S.healthLog=[];
   if(S.musicMuted==null)S.musicMuted=false;
@@ -3743,9 +3758,11 @@ function cardioWeek(weekOffset,tipo){
   });
   const ritmo=(km>0&&minConKm>0)?minConKm/km:null;
   return {n,km:Math.round(km*10)/10,min:Math.round(min),
-    ritmo:ritmo?`${Math.floor(ritmo)}:${String(Math.round((ritmo%1)*60)).padStart(2,'0')}/km`:null,
+    ritmo:ritmo?`${durDeMin(ritmo).replace(/^(\d+)$/,'$1:00')}/km`:null, // v111: 5,995 min daba «5:60»
     fcMedia:fcs.length?Math.round(fcs.reduce((a,b)=>a+b,0)/fcs.length):null};
 }
+/* v111 · minutos con decimales → «37:35», o «37» si son justos. Los tiempos no se redondean al minuto. */
+function durDeMin(v){const t=Math.round((+v||0)*60),sg=t%60;return Math.floor(t/60)+(sg?':'+String(sg).padStart(2,'0'):'');}
 function minutosDe(v){
   const t=String(v==null?'':v).trim();
   const m=t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
@@ -4627,7 +4644,11 @@ function validateExercise(e,i,issues,dia){
 }
 /* v98: objetos que el plan puede dar por hechos sin que estén en el material */
 const MUEBLES_RE=/\b(silla|sillas|sofa|banco|cama|mesa|escalon|escalera|cajon|taburete)\b/;
-function _mueblesEn(txt){const m=_norm(txt).match(MUEBLES_RE);return m?m[1].replace('sofa','sofá').replace('escalon','escalón').replace('cajon','cajón'):null;}
+/* v111: «sin necesitar silla» o «no tienes marcada ninguna silla» dicen que NO se usa, y avisaban igual.
+   Solo se descartan negaciones del propio mueble: «sin levantarte de la silla» sí lo usa. */
+const _MUEBLE='(?:silla|sillas|sofa|banco|cama|mesa|escalon|escalera|cajon|taburete)';
+const MUEBLE_NEG_RE=new RegExp('\\b(?:sin(?: (?:necesitar|necesidad de|usar|utilizar|tener|recurrir a|depender de))?|en (?:lugar|vez) del?|ni|ningun|ninguna|no (?:hay|tienes|tengas|tengo|necesitas|necesita|hace falta|usa|usas|uses|requiere)(?: (?!para\\b|que\\b|en\\b|y\\b)[a-z]+){0,2})(?: (?:un|una|la|el|ningun|ninguna))? '+_MUEBLE+'\\b(?:(?:,| o| ni| y)(?: (?:un|una|la|el|ni|o))* '+_MUEBLE+'\\b)*','g');
+function _mueblesEn(txt){const m=_norm(txt).replace(MUEBLE_NEG_RE,' ').match(MUEBLES_RE);return m?m[1].replace('sofa','sofá').replace('escalon','escalón').replace('cajon','cajón'):null;}
 function validatePlan(plan){
   const issues={errors:[],warns:[]};
   const ses=plan&&plan.sesiones_ia;
@@ -4782,10 +4803,10 @@ function _checkSubida(e,antesDe,issues){
   const rA=repRange(ur.e.repsRef||''),rB=repRange(e.reps);
   if(rA&&rB&&rA[1]-rB[1]>2)issues.warns.push(`"${nom}": sube la carga y a la vez baja el rango (${ur.e.repsRef} → ${e.reps}). Son dos cambios a la vez: con la carga nueva, mismo rango y la parte baja como objetivo.`);
 }
-function validateSession(s,minutos){
+function validateSession(s,minutos,equipos){
   const issues={errors:[],warns:[]};
   if(!s||!Array.isArray(s.ejercicios)||!s.ejercicios.length){issues.errors.push('El JSON no contiene "ejercicios".');return issues;}
-  s.ejercicios.forEach((e,i)=>validateExercise(e,i,issues));
+  s.ejercicios.forEach((e,i)=>validateExercise(e,i,issues,equipos?{equipos,dia:'esta sesión'}:null));
   const tope=parseInt(minutos)||parseInt(S.profile.minutos)||45; // v80
   const est=estimateSessionMin(s.ejercicios);
   if(est>tope*1.1)issues.warns.push(`~${est} min estimados frente a los ${tope} min previstos. Pide menos ejercicios, menos series o descansos más cortos.`);
@@ -4807,6 +4828,7 @@ function previewBridge(){
   const issues=validatePlan(plan);
   window._pendingPlan=plan;window._bridgeRaw=raw;
   window._fixMsg=(issues.errors.length||issues.warns.length)?fixMsgFor(issues):'';
+  window._fixLista=issues.errors.concat(issues.warns); // v111
   const dates=weekDates(S.currentWeek);
   const rows=(plan.sesiones_ia||[]).map(s=>{
     const idx=DAYS.indexOf(s.dia_codigo);
@@ -4834,9 +4856,9 @@ function previewBridge(){
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:calc(12px*var(--fs))"><input type="checkbox" id="acc-metas"${_mios?'':' checked'}> Aceptar estas metas al aplicar${_mios?' (sustituyen las tuyas)':''}</label></div>`:'';
   const meso=(plan.mesociclo&&plan.mesociclo.enfoque)?`<div style="margin-top:4px;font-size:calc(12px*var(--fs));color:var(--text2)">🗓️ Fase: ${esc(plan.mesociclo.enfoque)}</div>`:'';
   const errBox=issues.errors.length?`<div style="background:rgba(255,69,58,.12);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:calc(12px*var(--fs))"><b>✕ Corrige antes de aplicar:</b><ul class="ul-tight">${issues.errors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    <button class="btn btn-xs mt-8" onclick="copyFixMsg()">📋 Copiar petición de corrección para Claude</button></div>`:'';
+    ${_btnCorreccionSemana()}</div>`:'';
   const warnBox=issues.warns.length?`<div style="background:rgba(255,214,10,.12);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:calc(12px*var(--fs))"><b>⚠ Avisos</b> (puedes aplicar igualmente):<ul class="ul-tight">${issues.warns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    ${issues.errors.length?'':'<button class="btn btn-xs mt-8" onclick="copyFixMsg()">📋 Copiar petición de corrección para Claude</button>'}</div>`:'';
+    ${issues.errors.length?'':_btnCorreccionSemana()}</div>`:'';
   document.getElementById('bridge-body').innerHTML=`
     <div style="font-weight:700;margin-bottom:10px">Revisa el plan antes de aplicarlo</div>
     ${errBox}${warnBox}
@@ -5105,7 +5127,7 @@ function openModify(key){
   document.getElementById('mod-claude').style.display='none';
   document.getElementById('mod-in')&&(document.getElementById('mod-in').value='');
   const mn=document.getElementById('mod-note');if(mn)mn.value='';showNoteHint('mod-note-hint','');
-  renderModEquip();
+  renderModEquip();pintarManoIA('mod-ia');
   openSheet('mod-bg');
 }
 function renderModEquip(){
@@ -5178,7 +5200,7 @@ function regenerateDayOffline(){
   if(summaryLines.length)setTimeout(()=>alert('Sesión adaptada a tu material manteniendo su estructura:\n\n'+summaryLines.join('\n')),150);
 }
 
-function modifyWithClaude(){
+function modifyWithClaude(aMano){
   const eqLabels=equipLabels(MOD.equipos);
   const eqDetail=equipDetailFor(MOD.equipos);
   const mins=document.getElementById('mod-min').value;
@@ -5208,12 +5230,13 @@ function modifyWithClaude(){
 Responde SOLO con JSON válido, sin backticks ni texto extra, con esta estructura (una sola sesión):
 {"titulo":"string","meta":"string breve","calentamiento":"string","vuelta_calma":"string","ejercicios":[{"nombre":"string","series":3,"reps":"8-12","descanso_seg":90,"rir":"1-3","tempo":"2-1-2","peso":"16 kg por mancuerna","descripcion":"string","musculos":"string","errores":["e1","e2"]}]}
 En "nombre" usa términos comunes en español (sentadilla, press de banca, remo, plancha, etc.).`;
+  if(!aMano&&iaAuto())return pedirIA('modificar',window._modPrompt,{key:MOD.key,equipos:MOD.equipos.slice(),mins:+mins,nota:userNoteFrom('mod-note')},'mod-ia'); // v111
   document.getElementById('mod-claude').style.display='block';
 }
 function copyModPrompt(){
   navigator.clipboard.writeText(window._modPrompt).then(()=>{const b=document.getElementById('mod-copy');b.textContent='✓ Copiado';setTimeout(()=>b.textContent='📋 Copiar mensaje para Claude',1800);}).catch(()=>{alert('Copia manual: '+window._modPrompt);});
 }
-function applyModify(){
+function applyModify(revisada){
   const raw=document.getElementById('mod-in').value.trim();if(!raw){alert('Pega la respuesta de Claude primero.');return;}
   let s;try{s=looseJSON(raw);}catch(e){alert('No se pudo leer el JSON. Copia la respuesta completa de Claude (desde la primera { hasta la última }).');return;}
   const issues=validateSession(s);
@@ -5222,7 +5245,7 @@ function applyModify(){
     if(confirm('Problemas en el JSON:\n- '+issues.errors.join('\n- ')+'\n\n¿Copiar un mensaje de corrección para pegarlo en Claude?'))copyFixMsg();
     return;
   }
-  if(issues.warns.length&&!confirm('Avisos:\n- '+issues.warns.join('\n- ')+'\n\n¿Aplicar de todos modos?')){window._fixMsg=fixMsgFor(issues);copyFixMsg();return;}
+  if(!revisada&&issues.warns.length&&!confirm('Avisos:\n- '+issues.warns.join('\n- ')+'\n\n¿Aplicar de todos modos?')){window._fixMsg=fixMsgFor(issues);copyFixMsg();return;}
   const key=MOD.key;cleanSession(s); // v72
   const entry={type:'ai',title:s.titulo||'Sesión modificada',meta:(s.meta||'')+' · modificada',warmup:s.calentamiento,cooldown:s.vuelta_calma,exercises:s.ejercicios,done:false};
   conservarRegistro(key,entry); // v74
@@ -5252,7 +5275,7 @@ function openGen(key,idx){
   const gc=document.getElementById('gen-claude');if(gc)gc.style.display='none';
   const gi=document.getElementById('gen-in');if(gi)gi.value='';
   const gn=document.getElementById('gen-note');if(gn)gn.value='';showNoteHint('gen-note-hint','');
-  renderGenObj();renderGenNiv();renderGenEquip();renderGenMode();
+  renderGenObj();renderGenNiv();renderGenEquip();renderGenMode();pintarManoIA('gen-ia');
   openSheet('gen-bg');
 }
 function _chipRow(host,items,isSel,onPick){
@@ -5312,7 +5335,7 @@ function generateDayOffline(){
   save();closeSheet('gen-bg');renderCal();
   selDay(key,weekDates(S.currentWeek).map(fmt).indexOf(key),true);
 }
-function generateWithClaude(){
+function generateWithClaude(aMano){
   const objetivo=GEN.objetivo||primaryGoal(S.profile.objetivos);
   const nivel=GEN.nivel||S.profile.nivel||'intermedio';
   const mins=document.getElementById('gen-min').value;
@@ -5335,12 +5358,13 @@ function generateWithClaude(){
 Responde SOLO con JSON válido (una sola sesión), sin backticks ni texto extra:
 {"titulo":"string","meta":"string breve","calentamiento":"string","vuelta_calma":"string","ejercicios":[{"nombre":"string","series":3,"reps":"8-12","descanso_seg":90,"rir":"1-3","tempo":"2-1-2","peso":"16 kg por mancuerna","descripcion":"string","musculos":"string","errores":["e1","e2"]}]}
 En "nombre" usa términos comunes en español (sentadilla, press de banca, remo, plancha, etc.).`;
+  if(!aMano&&iaAuto())return pedirIA('extra',window._genPrompt,{key:GEN.key,idx:GEN.idx,mode:GEN.mode,equipos:GEN.equipos.slice(),mins:+mins,nota:userNoteFrom('gen-note')},'gen-ia'); // v111
   document.getElementById('gen-claude').style.display='block';
 }
 function copyGenPrompt(){
   navigator.clipboard.writeText(window._genPrompt).then(()=>{const b=document.getElementById('gen-copy');b.textContent='✓ Copiado';setTimeout(()=>b.textContent='📋 Copiar mensaje para Claude',1800);}).catch(()=>{alert('Copia manual: '+window._genPrompt);});
 }
-function applyGen(){
+function applyGen(revisada){
   const raw=document.getElementById('gen-in').value.trim();if(!raw){alert('Pega la respuesta de Claude primero.');return;}
   let s;try{s=looseJSON(raw);}catch(e){alert('No se pudo leer el JSON. Copia la respuesta completa de Claude (desde la primera { hasta la última }).');return;}
   const issues=validateSession(s);
@@ -5349,7 +5373,7 @@ function applyGen(){
     if(confirm('Problemas en el JSON:\n- '+issues.errors.join('\n- ')+'\n\n¿Copiar un mensaje de corrección para pegarlo en Claude?'))copyFixMsg();
     return;
   }
-  if(issues.warns.length&&!confirm('Avisos:\n- '+issues.warns.join('\n- ')+'\n\n¿Aplicar de todos modos?')){window._fixMsg=fixMsgFor(issues);copyFixMsg();return;}
+  if(!revisada&&issues.warns.length&&!confirm('Avisos:\n- '+issues.warns.join('\n- ')+'\n\n¿Aplicar de todos modos?')){window._fixMsg=fixMsgFor(issues);copyFixMsg();return;}
   const key=GEN.key;cleanSession(s); // v72
   if(!S.schedule[key])S.schedule[key]=[];
   const repTag=_genModeTag(key);const tag=repTag!==null?repTag:' · extra';
@@ -5412,7 +5436,7 @@ function parseHealthJSON(obj,st){
     const as=avgMax(acc.steps);if(as!=null)h.avgSteps=as;
     const ae=avgMax(acc.energy);if(ae!=null)h.avgActiveKcal=ae;
     calcBio();saveProfile();
-    const wos=(obj.data.workouts||[]).map(w=>({date:(w.start||w.date||'').split(' ')[0].split('T')[0],type:w.name||w.type,duration:w.duration?(w.duration>600?Math.round(w.duration/60):Math.round(w.duration)):null,distance:w.distance&&w.distance.qty?w.distance.qty:(w.distance||null)}));
+    const wos=(obj.data.workouts||[]).map(w=>({date:(w.start||w.date||'').split(' ')[0].split('T')[0],type:w.name||w.type,duration:w.duration?(w.duration>600?w.duration/60:+w.duration):null,distance:w.distance&&w.distance.qty?w.distance.qty:(w.distance||null)}));
     added=importWorkoutsArr(wos,sinceMs);
   } else if(obj.activity||(obj.additional&&obj.additional.heart)){ // Health Export Kit
     const act=obj.activity||{};
@@ -5444,7 +5468,7 @@ function parseHealthJSON(obj,st){
       if(hrs.length)h.avgSleepH=+(hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(1);
     }
     calcBio();saveProfile();
-    const wos=(act.workouts||[]).map(w=>({date:(w.start||'').split('T')[0],type:w.type,duration:w.durationSec?Math.round(w.durationSec/60):(w.duration||null),distance:w.distanceKm!=null?w.distanceKm:(w.distance||null)}));
+    const wos=(act.workouts||[]).map(w=>({date:(w.start||'').split('T')[0],type:w.type,duration:w.durationSec?w.durationSec/60:(w.duration||null),distance:w.distanceKm!=null?w.distanceKm:(w.distance||null)}));
     added=importWorkoutsArr(wos,sinceMs);
   } else { st.textContent='JSON no reconocido. Usa el formato simple {markers, workouts}, Health Auto Export o Health Export Kit.';st.style.color='var(--danger)';return; }
 
@@ -5469,17 +5493,17 @@ function importWorkoutsArr(arr,sinceMs){
   arr.forEach(w=>{
     if(!w||!w.date)return;
     const t=Date.parse(w.date+'T00:00:00');if(isNaN(t)||(sinceMs&&t<sinceMs-86400000))return;
-    const durMin=w.duration?Math.round(w.duration):0;
+    const durMin=w.duration?minutosDe(w.duration):0;
     const title=woLabelTxt(w.type||'Entrenamiento');
     const sMs=t,eMs=t+(durMin||0)*60000;
-    parsed.push({key:w.date,title,duration:durMin||'?',distance:w.distance?(+w.distance).toFixed(1):'',feeling:'💪',notes:'(importado JSON)',date:w.date,imported:true,_s:sMs,_e:eMs,_type:title});
+    parsed.push({key:w.date,title,duration:durMin?durDeMin(durMin):'?',distance:w.distance?String(Math.round(w.distance*100)/100):'',feeling:'💪',notes:'(importado JSON)',date:w.date,imported:true,_s:sMs,_e:eMs,_type:title});
   });
   parsed.sort((a,b)=>a._s-b._s);
   const kept=[];
-  parsed.forEach(p=>{const dup=kept.find(k=>k._type===p._type&&p._s<k._e&&p._e>k._s);if(dup){if((+p.duration||0)>(+dup.duration||0)){dup.duration=p.duration;dup._e=p._e;}if(!dup.distance&&p.distance)dup.distance=p.distance;return;}kept.push(p);});
+  parsed.forEach(p=>{const dup=kept.find(k=>k._type===p._type&&p._s<k._e&&p._e>k._s);if(dup){if(minutosDe(p.duration)>minutosDe(dup.duration)){dup.duration=p.duration;dup._e=p._e;}if(!dup.distance&&p.distance)dup.distance=p.distance;return;}kept.push(p);});
   const existing=S.history.filter(x=>x.imported);
   kept.forEach(p=>{
-    const clash=existing.find(x=>x.key===p.key&&x.title===p._type&&Math.abs((+x.duration||0)-(+p.duration||0))<=3);
+    const clash=existing.find(x=>x.key===p.key&&x.title===p._type&&Math.abs(minutosDe(x.duration)-minutosDe(p.duration))<=3);
     if(clash)return;
     const e={key:p.key,title:p.title,duration:p.duration,distance:p.distance,feeling:p.feeling,notes:p.notes,date:p.key,imported:true};
     S.history.unshift(e);added++;
@@ -5786,13 +5810,13 @@ function importWorkouts(doc){
     const durUnit=w.getAttribute('durationUnit')||'min';
     dur=dur?parseFloat(dur):null;
     if(dur&&durUnit.toLowerCase().startsWith('s'))dur=dur/60;
-    const durMin=dur?Math.round(dur):0;
+    const durMin=dur||0;
     let dist=w.getAttribute('totalDistance');
     if(!dist){const ws=w.querySelector('WorkoutStatistics[type*="DistanceWalkingRunning"],WorkoutStatistics[type*="DistanceCycling"]');if(ws)dist=ws.getAttribute('sum');}
-    dist=dist?parseFloat(dist).toFixed(1):'';
+    dist=dist?String(Math.round(parseFloat(dist)*100)/100):'';
     const title=woLabel(type);
     const sMs=d.getTime(), eMs=sMs+(durMin||0)*60000;
-    parsed.push({key,title,duration:durMin||'?',distance:dist,feeling:'💪',notes:'(importado de Apple Salud)',date:key,imported:true,_s:sMs,_e:eMs,_type:title});
+    parsed.push({key,title,duration:durMin?durDeMin(durMin):'?',distance:dist,feeling:'💪',notes:'(importado de Apple Salud)',date:key,imported:true,_s:sMs,_e:eMs,_type:title});
   });
   // 1) dedup interno por solapamiento temporal del mismo tipo (misma sesión en 2 fuentes)
   parsed.sort((a,b)=>a._s-b._s);
@@ -5800,7 +5824,7 @@ function importWorkouts(doc){
   parsed.forEach(p=>{
     const dup=kept.find(k=>k._type===p._type && p._s < k._e && p._e > k._s);
     if(dup){ // conservar el de mayor duración / con distancia
-      if((+p.duration||0)>(+dup.duration||0)){dup.duration=p.duration;dup._e=p._e;}
+      if(minutosDe(p.duration)>minutosDe(dup.duration)){dup.duration=p.duration;dup._e=p._e;}
       if(!dup.distance&&p.distance)dup.distance=p.distance;
       return;
     }
@@ -5809,7 +5833,7 @@ function importWorkouts(doc){
   // 2) dedup contra el historial ya existente (re-importación): mismo día+tipo y solape o duración similar
   const existing=S.history.filter(h=>h.imported);
   kept.forEach(p=>{
-    const clash=existing.find(h=>h.key===p.key && h.title===p._type && Math.abs((+h.duration||0)-(+p.duration||0))<=3);
+    const clash=existing.find(h=>h.key===p.key && h.title===p._type && Math.abs(minutosDe(h.duration)-minutosDe(p.duration))<=3);
     if(clash)return; // ya estaba importado
     const e={key:p.key,title:p.title,duration:p.duration,distance:p.distance,feeling:p.feeling,notes:p.notes,date:p.key,imported:true};
     S.history.unshift(e);added++;
@@ -6293,6 +6317,7 @@ function preSesion(key){
   const sess=mainAISess(key);if(!sess||!sess.exercises)return;
   // si ya se revisó hoy, directo a la sesión
   if(sess.ajusteDia&&sess.ajusteDia.fecha===todayKey()){startPlayer(key);return;}
+  {const q=S.peticionIA;if(q&&q.tipo==='hoy'&&q.ctx.key===key&&q.resp&&!iaCaducada(q)){revisarIA();return;}} // v111
   PRE={key,estado:'normal',dolor:[],tipoDolor:'articular',props:null,fuente:'reglas',analisis:''};
   P={active:false,key:null,setLog:[]};
   document.getElementById('player').classList.add('show');
@@ -6352,12 +6377,15 @@ function renderPre(){
     <button class="btn ${hayCambios?'':'btn-primary'} btn-block mt-8" onclick="preEmpezar(false)">${hayCambios?'Empezar sin cambios':'▶ Empezar'}</button>
     <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border)">
       <div class="pl-count" style="margin-bottom:6px">¿Quieres la opinión de tu entrenador?</div>
-      <p class="note mb-9">Para los casos que las reglas no cubren bien —una molestia que se repite, un día raro— copia la revisión, pégala en tu proyecto de Claude y pega aquí su respuesta.</p>
-      <button class="btn btn-block" onclick="preCopiar()" id="pre-copy">📋 Copiar revisión para Claude</button>
-      <textarea id="pre-resp" placeholder="Pega aquí la respuesta de Claude" class="u-mh60" style="width:100%;margin-top:8px"></textarea>
-      <button class="btn btn-block mt-8" onclick="preLeerClaude()">📥 Leer respuesta de Claude</button>
+      <p class="note mb-9">Para los casos que las reglas no cubren bien: una molestia que se repite, un día raro.</p>
+      <div id="pre-ia"></div>
+      <details class="mt-8" id="pre-mano"${iaAuto()?'':' open'}><summary class="note">📋 Hacerlo a mano: copiar y pegar</summary>
+        <button class="btn btn-block mt-8" onclick="preCopiar()" id="pre-copy">📋 Copiar revisión para Claude</button>
+        <textarea id="pre-resp" placeholder="Pega aquí la respuesta de Claude" class="u-mh60" style="width:100%;margin-top:8px"></textarea>
+        <button class="btn btn-block mt-8" onclick="preLeerClaude()">📥 Leer respuesta de Claude</button></details>
       <div id="pre-err" class="note" style="color:var(--danger);margin-top:6px"></div>
     </div></div>`);
+  pintarPreIA(); // v111
 }
 function preRevisar(){PRE.props=ajustesDelDia(PRE.key,PRE);PRE.fuente='reglas';PRE.analisis='';renderPre();}
 /* --- Aplicar y empezar ----------------------------------------------------------------------- */
@@ -6392,6 +6420,7 @@ function preEmpezar(aplicar){
     save();
   }
   const k=PRE.key;
+  if(S.peticionIA&&S.peticionIA.tipo==='hoy'&&S.peticionIA.ctx.key===k)iaResuelta(); // v111: ya no hace falta la respuesta
   PRE=null;
   startPlayer(k);
 }
@@ -7374,7 +7403,7 @@ function finishSession(){
     if(si>=0){S.schedule[P.key][si].sets=P.setLog;save();}
   }
   // celebrar: estadísticas reales de la sesión y logros
-  const mins=P.startedAt?Math.max(1,Math.round((Date.now()-P.startedAt)/60000)):null;
+  const mins=P.startedAt?durDeMin(Math.max(1,(Date.now()-P.startedAt)/60000)):null;
   const totalSets=(P.sess.exercises||[]).reduce((a,e)=>a+(+e.series||0),0);
   const blockRes=P.blockResults||[];
   if(blockRes.length)window._blkNote=blockRes.join('\n');
@@ -7388,7 +7417,7 @@ function finishSession(){
     <div style="font-size:54px;margin-bottom:10px">🎉</div>
     <div style="font-size:calc(22px*var(--fs));font-weight:700;margin-bottom:14px">¡Sesión completada!</div>
     <div style="display:flex;justify-content:center;gap:18px;margin-bottom:18px">
-      ${mins?`<div><div class="u-t20">${mins}'</div><div class="u-cap10">duración</div></div>`:''}
+      ${mins?`<div><div class="u-t20">${mins}${mins.includes(':')?'':"'"}</div><div class="u-cap10">duración</div></div>`:''}
       <div><div class="u-t20">${totalSets}</div><div class="u-cap10">series</div></div>
       <div><div class="u-t20">🔥 ${st.streak}</div><div class="u-cap10">racha sem.</div></div>
     </div>
@@ -8314,7 +8343,7 @@ function abrirRevision(){
   const n=document.getElementById('rev-nota');if(n)n.value='';
   const ri=document.getElementById('rev-in');if(ri)ri.value='';
   const rc=document.getElementById('rev-claude');if(rc)rc.style.display='none';
-  revPintar();openSheet('rev-bg');
+  revPintar();pintarManoIA('rev-ia');openSheet('rev-bg');
 }
 function revPintar(){
   const m=document.getElementById('rev-motivo');
@@ -8495,9 +8524,10 @@ Responde SOLO con JSON válido, sin backticks ni texto extra, con esta estructur
 - "sin_sesion": ese día no se entrena.
 Incluye todos los días marcados «A REVISAR» (${REV.dias.map(k=>DAYS[keys.indexOf(k)]).join(', ')}). En "nombre" usa términos comunes en español.`;
 }
-function revConClaude(){
+function revConClaude(aMano){
   if(!_revMotivoOk())return;
   window._revPrompt=revPrompt();
+  if(!aMano&&iaAuto())return pedirIA('revision',window._revPrompt,{key:todayKey(),dias:REV.dias.slice(),zonas:REV.zonas.slice(),tipo:REV.tipo,desde:REV.desde,nota:userNoteFrom('rev-nota')},'rev-ia'); // v111
   const rc=document.getElementById('rev-claude');if(rc)rc.style.display='block';
   revLimpiarPrev();
   if(rc&&rc.scrollIntoView)setTimeout(()=>{try{rc.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
@@ -8687,7 +8717,7 @@ function revPintarPrev(){
     ${p.dias.map(fila).join('')}
     ${cambiosVol.length?`<div class="note mb-9">Volumen de la semana por grupo (series fraccionadas): ${esc(cambiosVol.join(' · '))}</div>`:''}
     <button class="btn btn-primary btn-block" onclick="revAplicar()">✓ Aplicar lo marcado</button>
-    ${hayErr&&p.fuente==='claude'?`<button class="btn btn-block mt-8" onclick="revCorreccion()">📋 Copiar petición de corrección para Claude</button>`:''}`;
+    ${hayErr&&p.fuente==='claude'?`<button class="btn btn-block mt-8" onclick="revCorreccion()">${REV.ia&&iaAuto()?'✨ Pedir la corrección a Claude':'📋 Copiar petición de corrección para Claude'}</button>`:''}`;
   if(el.scrollIntoView)setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
 }
 function revMarcar(k){
@@ -8700,6 +8730,7 @@ function revCorreccion(){
   const keys=weekDates(0).map(fmt);
   const lineas=[];
   p.dias.forEach(d=>{d.errores.concat(d.avisos).forEach(x=>lineas.push(`${DAYS[keys.indexOf(d.key)]}: ${x}`));});
+  if(REV.ia&&iaAuto()){corregirIA(lineas,'rev-ia');return;} // v111
   window._fixMsg='La revisión que me diste tiene estos problemas:\n- '+lineas.join('\n- ')+'\nDevuélvemela corregida y COMPLETA (todos los días a revisar), en texto plano, SOLO el JSON, con la misma estructura.';
   copyFixMsg();
 }
@@ -8734,12 +8765,13 @@ function revAplicar(){
   });
   if(!rec.dias.length){
     if(!confirm('No hay nada marcado para aplicar. ¿Cerrar sin cambios?'))return;
-    closeSheet('rev-bg');return;
+    closeSheet('rev-bg');if(REV.ia)iaResuelta();return;
   }
   if(REV.zonas.length)registrarMolestia(REV.zonas,REV.tipo,REV.desde,motivo.texto);
   if(!Array.isArray(S.revisiones))S.revisiones=[];
   S.revisiones.unshift(rec);S.revisiones=S.revisiones.slice(0,20);
   save();closeSheet('rev-bg');renderCal();renderProg();
+  if(REV.ia&&p.fuente==='claude')iaResuelta(); // v111
   const dias=rec.dias.map(x=>DAY_NAMES[keys.indexOf(x.key)]).join(', ');
   alert('✓ Revisión aplicada: '+dias+'.\n\nLo que ya habías hecho esta semana no ha cambiado. Puedes deshacer la revisión de cada día desde el calendario.');
 }
@@ -8790,7 +8822,7 @@ function ritmoRaro(h){
   const r=min/km,[lo,hi]=tipo==='carrera'?[2.7,15]:[6,40];
   if(r>=lo&&r<=hi)return '';
   const seg=Math.round(r*60);
-  return `${_nSer(km)} km en ${_nSer(Math.round(min))} min son ${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')} min por km, un ritmo poco creíble.`;
+  return `${_nSer(km)} km en ${durDeMin(min)} min son ${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')} min por km, un ritmo poco creíble.`;
 }
 function abrirCorreccion(i){
   const h=S.history[i];if(!h)return;
@@ -8991,16 +9023,17 @@ let _ataUlt=0,_ataEnCurso=null,_ataReloj=null;
 function atalayaSync(op){
   op=op||{};
   if(!atalayaOn())return Promise.resolve(false);
-  if(_ataEnCurso)return op.ask||op.ya?_ataEnCurso.then(()=>atalayaSync(op)):_ataEnCurso;
-  const freno=S.peticion?25000:300000;
+  if(_ataEnCurso)return op.ask||op.dayAsk||op.ya?_ataEnCurso.then(()=>atalayaSync(op)):_ataEnCurso;
+  const freno=S.peticion||iaEsperando()?25000:300000;
   if(op.auto&&!op.ya&&Date.now()-_ataUlt<freno)return Promise.resolve(false);
   _ataUlt=Date.now();
   _ataEnCurso=_atalayaPedir(op).finally(()=>{_ataEnCurso=null;});
   return _ataEnCurso;
 }
 async function _atalayaPedir(op){
-  const A=S.atalaya,body={have:A.have||'',week:semanaParaAtalaya()};
+  const A=S.atalaya,body={have:A.have||'',haveAnswer:A.haveIA||'',doneAnswer:A.hechoIA||'',week:semanaParaAtalaya()};
   if(op.ask){body.ask=op.ask;if(op.run)body.run=true;}
+  if(op.dayAsk){body.dayAsk=op.dayAsk;body.run=true;} // v111
   let arranque=null;
   let err='';
   /* v103: iOS puede dejar una petición colgada al suspender la app; sin límite, _ataEnCurso no se soltaba
@@ -9016,12 +9049,15 @@ async function _atalayaPedir(op){
       mezclarReloj(j.health);mezclarEntrenos(j.workouts);
       if(typeof j.healthAt==='string')A.relojAt=j.healthAt; // v104: cuándo llegó el último envío del Atajo
       A.auto=j.auto===true;
+      A.ia=Array.isArray(j.kinds); // v111: esta Atalaya sabe responder a algo más que la semana
       arranque=j.run||null;
       const p=j.plan;
       if(p&&p.plan&&Array.isArray(p.plan.sesiones_ia)&&/^\d{4}-\d{2}-\d{2}$/.test(p.weekStart||'')){
         S.planRecibido={weekStart:p.weekStart,savedAt:String(p.savedAt||''),plan:p.plan};
         A.have=String(p.savedAt||'');S.peticion=null;
       }
+      recibirIA(j.answer);
+      if(op.dayAsk)op.dayAsk.run=arranque;
       if(op.ask)S.peticion={weekStart:op.ask.weekStart,at:j.at||'',auto:!!(arranque&&arranque.started),url:arranque&&/^https:\/\/claude\.ai\//.test(arranque.session||'')?arranque.session:''};
       if(op.run&&!(arranque&&arranque.started))A.motivo=(arranque&&arranque.error)||'Atalaya no ha podido arrancar a Claude.';else A.motivo='';
     }
@@ -9043,7 +9079,7 @@ async function sincronizarAhora(b){
   if(enAjustes){ // la tarjeta se ha vuelto a pintar: el mensaje va en la nueva
     const m=document.getElementById('ata-msg');if(!m)return;
     m.style.display='';m.textContent=ok?'✓ Sincronizado a las '+new Date().toLocaleTimeString('es-ES')+'.':'No se ha podido sincronizar. El motivo está arriba.';
-  }else if(!S.planRecibido)alert(ok?'Todavía no hay plan. Atalaya te avisará cuando esté.':(S.atalaya.error||'No se ha podido comprobar.'));
+  }else if(!S.planRecibido&&!(S.peticionIA&&S.peticionIA.resp))alert(ok?(S.peticion?'Todavía no hay plan. Atalaya te avisará cuando esté.':'Todavía no ha llegado. Atalaya te avisará cuando esté.'):(S.atalaya.error||'No se ha podido comprobar.'));
 }
 function _horaCorta(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('es-ES',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});}
 function _datosReloj(k){const x=S.reloj[k]||{};
@@ -9051,7 +9087,7 @@ function _datosReloj(k){const x=S.reloj[k]||{};
 // Con una petición hecha y la app a la vista, se mira cada 30 s si ha llegado el plan
 function _vigilarPlan(){
   const hace=S.peticion&&S.peticion.at?Date.now()-new Date(S.peticion.at).getTime():Infinity;
-  if(!S.peticion||hace>3600000){clearInterval(_ataReloj);_ataReloj=null;return;}
+  if((!S.peticion||hace>3600000)&&!iaEsperando()){clearInterval(_ataReloj);_ataReloj=null;return;}
   if(!_ataReloj)_ataReloj=setInterval(()=>{if(!document.hidden)atalayaSync({auto:true});},30000);
 }
 const RELOJ_RANGO={hrv:[5,300],restingHR:[25,130],sleepH:[1,16],vo2max:[10,90],weight:[30,300],bodyFat:[3,70],steps:[1,100000],activeKcal:[1,10000]}; // v106: pasos y energía, solo días completos
@@ -9123,6 +9159,8 @@ function relojTxt(){
 /* --- pedir la semana --- */
 function pedirHTML(){
   if(!atalayaOn())return '';
+  if(S.atalaya.auto)return `<button class="btn btn-primary btn-block" onclick="EXC.off=S.currentWeek;closeSheet('bridge-bg');tab('plan');generarSemana()">✨ Generar con un toque</button>
+    <p class="note mt-8 mb-9">O a mano, copiando el mensaje:</p>`; // v111
   return `<div class="card" id="pedir-box" style="background:var(--surface2)">
     <div class="fw6 mb-6">📡 Sin copiar ni pegar</div>
     <p class="note mb-9">Envía el mensaje a Atalaya y pídeselo a Claude con una frase. El plan llega aquí y lo revisas antes de aplicarlo.</p>
@@ -9148,7 +9186,7 @@ function abrirClaudeFrase(){
    Si algo falla se dice por qué y queda a un toque la vía de siempre. */
 function pintarGenerar(){
   const b=document.getElementById('gen-btn'),a=document.getElementById('gen-mano');if(!b||!a)return;
-  const auto=atalayaOn()&&S.atalaya.auto;
+  const auto=atalayaOn()&&S.atalaya.auto;pintarManoIA();
   if(!b.disabled)b.textContent=auto?'✨ Generar mi semana':'✨ Generar con Claude (recomendado)';
   a.style.display=auto?'':'none';
 }
@@ -9158,6 +9196,7 @@ async function generarSemana(){
   if(!S.profile.peso||!S.profile.altura||!S.profile.edad){alert('Completa tus datos en Perfil primero (peso, altura y edad).');return;}
   const off=_semanaPlan();
   if(S.peticion&&S.peticion.auto&&_semanaDe(S.peticion.weekStart)===off&&_minEspera()<15&&!confirm('Claude ya está preparando esa semana. ¿Pedirla otra vez con los cambios de ahora?'))return;
+  if(_iaRecien(S.peticionIA)){alert(IA_ESPERA);return;} // v111
   _irASemanaPlan();
   const b=document.getElementById('gen-btn'),m=document.getElementById('gen-msg');
   const di=t=>{m.style.display=t?'':'none';m.textContent=t;};
@@ -9189,6 +9228,7 @@ function renderPlanListo(){
     h=`<div class="card"><div class="fw6">⏳ Esperando el plan del ${esc(_fechaCorta(q.weekStart))}</div>
       <div class="note mt-6">Pídeselo a Claude con la frase «${FRASE_CLAUDE}».</div>
       <div class="avisos-b"><button class="btn btn-sm btn-primary" onclick="abrirClaudeFrase()">Copiar la frase y abrir Claude</button><button class="btn btn-sm" onclick="sincronizarAhora(this)">Comprobar</button></div></div>`;
+  h+=tarjetaIA();pintarPreIA(); // v111
   ['plan-listo','plan-listo2'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=h;});
 }
 function olvidarPeticion(){S.peticion=null;save();renderPlanListo();}
@@ -9204,6 +9244,177 @@ function revisarPlanRecibido(){
 function descartarPlanRecibido(){
   if(!confirm('¿Descartar este plan? No se ha aplicado nada.'))return;
   S.planRecibido=null;save();renderPlanListo();
+}
+/* --- v111 · todo lo demás que se le pide a Claude, igual que la semana ---
+   Un toque lo envía, se puede cerrar la app, Atalaya avisa y aquí se revisa antes de aplicar.
+   S.peticionIA guarda lo que se pidió (para reabrirlo igual) y, cuando llega, la respuesta. Va aparte de
+   la semana: una petición de cada. El id evita que una respuesta tardía caiga en otra petición. */
+const IA_TIPOS={
+  revision:{kind:'review',que:'la revisión de tu semana',lista:'La revisión de tu semana está lista'},
+  modificar:{kind:'modify',que:'tu sesión adaptada',lista:'Tu sesión adaptada está lista'},
+  extra:{kind:'extra',que:'tu sesión nueva',lista:'Tu sesión nueva está lista'},
+  hoy:{kind:'today',que:'la revisión de hoy',lista:'La revisión de hoy está lista'}};
+const IA_ESPERA='Claude acaba de empezar con otra petición tuya. Espera un par de minutos y vuelve a tocar.';
+let _iaEnviando=false;
+function iaAuto(){return atalayaOn()&&!!S.atalaya.auto&&!!S.atalaya.ia;}
+function _iaHace(q){const t=q&&q.at?new Date(q.at).getTime():0;return t?Math.max(0,Math.floor((Date.now()-t)/60000)):Infinity;}
+function iaEsperando(){const q=S.peticionIA;return !!q&&!q.resp&&_iaHace(q)<60;}
+// dos arranques casi a la vez leerían la misma petición
+function _iaRecien(q){return !!q&&!q.resp&&q.auto!==false&&_iaHace(q)<2;}
+function iaCaducada(q){
+  const c=q.ctx,s=mainAISess(c.key);
+  if(q.tipo==='revision')return !c.dias.some(diaRevisable);
+  if(q.tipo==='hoy')return c.key!==todayKey()||!s||!!s.done||_revRegistrada(c.key);
+  if(q.tipo==='modificar')return !s||!!s.done||_revRegistrada(c.key);
+  return c.key<todayKey();
+}
+function pintarManoIA(msgId){
+  document.querySelectorAll('.ia-mano').forEach(b=>{b.style.display=iaAuto()?'':'none';});
+  const m=msgId&&document.getElementById(msgId);if(m)m.textContent='';
+}
+async function pedirIA(tipo,prompt,ctx,msgId,extra){
+  const di=t=>{const m=document.getElementById(msgId);if(m)m.textContent=t;};
+  if(_iaEnviando)return false;
+  const q=S.peticionIA;
+  if(_iaRecien(S.peticion)||_iaRecien(q)){di(IA_ESPERA);return false;}
+  if(q&&!extra&&!iaCaducada(q)&&!confirm(`${q.resp?'Tienes sin revisar':'Claude aún prepara'} ${IA_TIPOS[q.tipo].que}. Si pides otra cosa, se descarta. ¿Seguir?`))return false;
+  const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6).padEnd(4,'0');
+  const app=/^https:/.test(location.protocol)?(location.origin+location.pathname).slice(0,300):'';
+  const ask={kind:IA_TIPOS[tipo].kind,id,weekStart:weekKeyOf(ctx.key),prompt:prompt+(extra||''),app};
+  _iaEnviando=true;di('Enviando…');
+  let ok=false;
+  try{ok=await atalayaSync({dayAsk:ask});}finally{_iaEnviando=false;}
+  const r=ask.run;
+  if(!ok||!r||!r.started){
+    di((ok?(r&&r.error)||'Atalaya no ha podido arrancar a Claude.':S.atalaya.error||'No se ha enviado.')+' También puedes hacerlo a mano.');
+    return false;
+  }
+  S.peticionIA={id,tipo,ctx,prompt,at:new Date().toISOString(),url:/^https:\/\/claude\.ai\//.test(r.session||'')?r.session:''};
+  di('');save();
+  ['mod-bg','gen-bg','rev-bg','ia-bg'].forEach(closeSheet);
+  renderPlanListo();_vigilarPlan();
+  if(tipo!=='hoy'){tab('cal');try{window.scrollTo(0,0);}catch(e){}}
+  return true;
+}
+function recibirIA(a){
+  if(!a||!a.id||!a.data||typeof a.data!=='object')return;
+  const A=S.atalaya,q=S.peticionIA;
+  A.haveIA=String(a.savedAt||'');
+  if(q&&q.id===a.id)q.resp=a.data;
+  else A.hechoIA=String(a.id); // ya no se espera: que Atalaya cierre su aviso
+}
+function iaResuelta(){
+  const q=S.peticionIA;if(!q)return;
+  if(S.atalaya)S.atalaya.hechoIA=q.id;
+  S.peticionIA=null;save();renderPlanListo();
+  setTimeout(()=>atalayaSync({auto:true,ya:true}),0);
+}
+function descartarIA(){
+  const q=S.peticionIA;if(!q)return;
+  if(q.resp&&!iaCaducada(q)&&!confirm('¿Descartar esta propuesta? No se ha aplicado nada.'))return;
+  iaResuelta();
+}
+function tarjetaIA(){
+  const q=S.peticionIA;if(!q||!IA_TIPOS[q.tipo])return '';
+  const T=IA_TIPOS[q.tipo],dia=q.tipo==='modificar'||q.tipo==='extra'?` (${esc(_fechaCorta(q.ctx.key))})`:'',cad=iaCaducada(q);
+  if(q.resp||cad)return `<div class="card" style="border-color:var(--accent)"><div class="fw6">✨ ${cad&&!q.resp?'Pediste '+T.que:T.lista}${dia}</div>
+    <div class="note mt-6">${cad?'Ya no se puede aplicar: ese entreno está hecho o ha pasado.':'Nada cambia hasta que la apliques.'}</div>
+    <div class="avisos-b">${cad?'':'<button class="btn btn-sm btn-primary" onclick="revisarIA()">Revisar y aplicar</button>'}<button class="btn btn-sm" onclick="descartarIA()">Descartar</button></div></div>`;
+  const min=_iaHace(q);
+  return `<div class="card"><div class="fw6">⏳ Claude está preparando ${T.que}${dia}</div>
+    <div class="sess-m mt-6">${min>=15?`Han pasado ${min} min, más de lo normal. Mira qué ha pasado en Claude o vuelve a pedirla.`:'Puedes cerrar la app. Atalaya te avisará y aparecerá aquí para revisarla.'}</div>
+    <div class="avisos-b">${q.url?`<a class="btn btn-sm nodec" href="${esc(q.url)}" target="_blank" rel="noopener">Ver a Claude</a>`:''}<button class="btn btn-sm" onclick="sincronizarAhora(this)">Comprobar</button><button class="btn btn-sm" onclick="iaResuelta()">Dejar de esperar</button></div></div>`;
+}
+/* Reabre lo que se pidió, con las mismas opciones, y pasa la respuesta por las mismas comprobaciones que
+   si se hubiera pegado a mano. */
+function revisarIA(){
+  const q=S.peticionIA;if(!q||!q.resp)return;
+  if(iaCaducada(q)){renderPlanListo();return;}
+  const c=q.ctx,pon=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v;};
+  if(q.tipo==='revision'){
+    abrirRevision();
+    REV.dias=c.dias.filter(diaRevisable);REV.zonas=c.zonas.slice();REV.tipo=c.tipo;REV.desde=c.desde;REV.ia=q.id;
+    revPintar();pon('rev-nota',c.nota||'');pon('rev-in',JSON.stringify(q.resp));revLeerClaude();
+    return;
+  }
+  if(q.tipo==='hoy'){
+    if(P.active){alert('Termina o cierra antes la sesión guiada.');return;}
+    const r=propsDesdeClaude(q.resp,c.key);
+    PRE={key:c.key,estado:c.estado,dolor:c.dolor.slice(),tipoDolor:c.tipoDolor,props:r.props,fuente:'claude',analisis:r.analisis||'',ia:q.id};
+    P={active:false,key:null,setLog:[]};
+    document.getElementById('player').classList.add('show');
+    sincronizarFondo();document.body.style.overflow='hidden';renderPre();
+    const e=document.getElementById('pre-err');if(e&&r.errores.length)e.textContent=r.errores.join(' ');
+    return;
+  }
+  const s=JSON.parse(JSON.stringify(q.resp)),iss=validateSession(s,c.mins,c.equipos),ej=Array.isArray(s.ejercicios)?s.ejercicios.filter(Boolean):[];
+  const ant=q.tipo==='modificar'?mainAISess(c.key):null,dif=ant?_revDiff(ant.exercises,ej):[];
+  const caja=(t,l,col)=>l.length?`<div style="background:${col};border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:calc(12px*var(--fs))"><b>${t}</b><ul class="ul-tight">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+  const mal=iss.errors.length,hay=mal||iss.warns.length;
+  document.getElementById('ia-body').innerHTML=`<div class="fw6 mb-6">${esc(s.titulo||'Sesión')} · ${esc(_fechaCorta(c.key))}</div>
+    <p class="note mb-9">${esc(s.meta||'')}${mal?'':` · ~${estimateSessionMin(ej)} min de ${c.mins} disponibles`}</p>
+    ${caja('✕ No se puede aplicar así:',iss.errors,'rgba(255,69,58,.12)')}${caja('⚠ Avisos (puedes aplicarla igualmente):',iss.warns,'rgba(255,214,10,.12)')}
+    ${dif.length?`<div class="note mb-9"><b>Cambios:</b><br>${dif.map(x=>esc(x)).join('<br>')}</div>`:''}
+    <ul class="ul-tight mb-10" style="font-size:calc(13px*var(--fs))">${ej.map(e=>`<li>${isBlock(e)?esc(e.nombre)+' · '+esc(_fmtBlock(e,blockType(e))):esc(_revExLinea(e))}</li>`).join('')}</ul>
+    ${mal?'':`<button class="btn btn-primary btn-block" onclick="aplicarIA()">✓ ${q.tipo==='modificar'?'Aplicar a esta sesión':c.mode==='replace'?'Sustituir la planificada':'Añadir esta sesión'}</button>`}
+    ${hay&&iaAuto()?'<button class="btn btn-block mt-8" onclick="corregirIA(window._iaFallos,\'ia-msg\')">✨ Pedir la corrección a Claude</button>':''}
+    <button class="btn btn-block mt-8" onclick="closeSheet('ia-bg')">Ahora no</button>
+    <div id="ia-msg" class="note mt-6" role="status"></div>`;
+  window._iaFallos=iss.errors.concat(iss.warns);
+  openSheet('ia-bg');
+}
+function aplicarIA(){
+  const q=S.peticionIA;if(!q||!q.resp||iaCaducada(q)){closeSheet('ia-bg');renderPlanListo();return;}
+  const c=q.ctx,off=_semanaDe(weekKeyOf(c.key)),pre=q.tipo==='modificar'?'mod':'gen';
+  if(off!=null)S.currentWeek=off; // el día se enseña en su semana
+  document.getElementById(pre+'-in').value=JSON.stringify(q.resp);
+  document.getElementById(pre+'-note').value=c.nota||'';
+  if(pre==='mod'){MOD={key:c.key,equipos:c.equipos.slice()};applyModify(true);}
+  else{GEN=Object.assign({},GEN,{key:c.key,idx:c.idx,mode:c.mode,equipos:c.equipos.slice()});applyGen(true);}
+  closeSheet('ia-bg');iaResuelta();
+}
+function _bloqueCorreccion(resp,fallos){
+  return '\n\nCORRECCIÓN: ya me respondiste a esto y tu respuesta tenía estos problemas:\n- '+fallos.join('\n- ')
+    +'\nCorrígelos sin cambiar lo demás y devuelve el JSON COMPLETO, con la misma estructura. Tu respuesta anterior:\n'+JSON.stringify(resp);
+}
+function corregirIA(fallos,msgId){
+  const q=S.peticionIA;if(!q||!q.resp||!fallos||!fallos.length)return;
+  return pedirIA(q.tipo,q.prompt,q.ctx,msgId,_bloqueCorreccion(q.resp,fallos));
+}
+/* La corrección del plan semanal: la misma petición de la semana, con la respuesta anterior y sus fallos */
+function _btnCorreccionSemana(){
+  return (atalayaOn()&&S.atalaya.auto?'<button class="btn btn-xs mt-8" onclick="corregirSemana(this)">✨ Pedir la corrección a Claude</button> ':'')
+    +'<button class="btn btn-xs mt-8" onclick="copyFixMsg()">📋 Copiar petición de corrección para Claude</button>';
+}
+async function corregirSemana(b){
+  if(!window._pendingPlan||!(window._fixLista||[]).length||b.disabled)return;
+  if(_iaRecien(S.peticion)||_iaRecien(S.peticionIA)){alert(IA_ESPERA);return;}
+  b.disabled=true;b.textContent='Enviando…';
+  const app=/^https:/.test(location.protocol)?(location.origin+location.pathname).slice(0,300):'';
+  const ok=await atalayaSync({run:true,ask:{weekStart:fmt(weekDates(S.currentWeek)[0]),prompt:buildPrompt(S.bridgeMode||'adapt')+_bloqueCorreccion(window._pendingPlan,window._fixLista),app}});
+  if(ok&&S.peticion&&S.peticion.auto){
+    if(window._deAtalaya){S.planRecibido=null;window._deAtalaya=false;}
+    save();closeSheet('bridge-bg');tab('cal');renderPlanListo();return;
+  }
+  if(ok)S.peticion=null;
+  save();renderPlanListo();
+  b.disabled=false;b.textContent='✨ Pedir la corrección a Claude';
+  alert((ok?S.atalaya.motivo:S.atalaya.error)||'No se ha enviado.');
+}
+/* La revisión de antes de entrenar */
+function pintarPreIA(){
+  const el=document.getElementById('pre-ia');if(!el||!PRE)return;
+  const q=S.peticionIA,mia=q&&q.tipo==='hoy'&&q.ctx.key===PRE.key&&!iaCaducada(q);
+  if(PRE.ia||!iaAuto()&&!mia){el.innerHTML='';return;}
+  el.innerHTML=mia&&q.resp?'<button class="btn btn-primary btn-block mb-9" onclick="revisarIA()">✨ Ha llegado: revisar y aplicar</button>'
+    :mia?`<p class="note mb-9">⏳ Claude la está revisando. Puedes cerrar la app: Atalaya te avisará. O empieza ya, sin esperarla.</p>
+      <button class="btn btn-block mb-9" onclick="closePlayer();PRE=null">‹ Volver a Hoy</button>`
+    :'<button class="btn btn-block" onclick="prePedir()">✨ Pedir la revisión a Claude</button><div id="pre-ia-msg" class="note mt-6 mb-9" role="status"></div>';
+}
+async function prePedir(){
+  if(!PRE)return;
+  const c={key:PRE.key,estado:PRE.estado,dolor:PRE.dolor.slice(),tipoDolor:PRE.tipoDolor};
+  await pedirIA('hoy',buildDailyPrompt(PRE.key,PRE),c,'pre-ia-msg');
 }
 /* --- ajustes --- */
 function renderAtalaya(msg){
@@ -9222,7 +9433,7 @@ function renderAtalaya(msg){
     <p class="note mb-9">${u?`Reloj, ${esc(_fechaCorta(u))}: ${esc(_datosReloj(u))}. ${A.relojAt?`Recibido el ${esc(_horaCorta(A.relojAt))}. `:''}${ks.length} ${ks.length===1?'día':'días'} guardados.`:'Reloj: aún no ha llegado ningún dato. Crea el Atajo con los pasos de la guía de Atalaya.'}</p>
     ${llegaTxt()}
     <p class="note mb-9">${ultimoEntrenoTxt()}</p>
-    <p class="note mb-9">Semana con un botón: ${A.auto?'activada.':'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
+    <p class="note mb-9">Claude con un botón: ${A.auto?(A.ia?'activado para la semana, las revisiones, las sesiones y las correcciones.':'activado para la semana.'):'sin activar. Falta poner la tarea de Claude en Atalaya → Settings → FitCoach → «One-button weeks».'}</p>
     <button class="btn btn-block" id="ata-sync" onclick="sincronizarAhora(this)">🔄 Sincronizar ahora</button>
     <div class="note mt-6" id="ata-msg" role="status" style="display:none"></div>
     <button class="btn btn-block mt-8" onclick="desconectarAtalaya()">Desconectar</button>`;
@@ -9237,7 +9448,7 @@ async function conectarAtalaya(){
 }
 function desconectarAtalaya(){
   if(!confirm('¿Desconectar Atalaya? Los datos ya recibidos se quedan en el móvil.'))return;
-  S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};S.peticion=null;save();
+  S.atalaya={url:'',key:'',lastAt:'',have:'',error:''};S.peticion=null;S.peticionIA=null;save();
   clearInterval(_ataReloj);_ataReloj=null;renderAtalaya();renderPlanListo();
 }
 
@@ -9384,6 +9595,7 @@ function mezclarEntrenos(l){
     if(!w||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(w.start||'')||w.start.slice(0,10)>hoy)return;
     const min=r(w.min,1,1440);if(min==null)return;
     const x={min,tipo:cleanStr(w.type||'',60)};
+    const sg=r(w.sec,30,86400);if(sg!=null&&Math.abs(sg/60-min)<=1)x.seg=Math.round(sg); // v111
     const km=r(w.km,.05,300),kcal=r(w.kcal,1,10000),hr=r(w.hr,40,230);
     if(km!=null)x.km=km;if(kcal!=null)x.kcal=kcal;if(hr!=null)x.hr=hr;
     S.entrenos[w.start]=x;
@@ -9403,7 +9615,9 @@ function entrenosSinRegistrar(){
     return !S.entrenosOff[id];
   });
 }
-function entrenoTxt(id){const x=S.entrenos[id];return [`${x.min} min`,x.km&&`${_nSer(x.km)} km`,x.kcal&&`${x.kcal} kcal`,x.hr&&`${x.hr} lpm`].filter(Boolean).join(' · ');}
+// v111: con segundos si el Atajo los manda; si no, los minutos que llegan
+function entrenoDur(x){return x.seg?Math.floor(x.seg/60)+':'+String(x.seg%60).padStart(2,'0'):String(x.min);}
+function entrenoTxt(id){const x=S.entrenos[id];return [`${entrenoDur(x)} min`,x.km&&`${_nSer(x.km)} km`,x.kcal&&`${x.kcal} kcal`,x.hr&&`${x.hr} lpm`].filter(Boolean).join(' · ');}
 function _nombreEntreno(x){
   const c=claseEntreno(x.tipo);
   if(c==='carrera'){
@@ -9416,7 +9630,7 @@ function esCintaLog(){return (document.getElementById('l-type')||{}).value==='Ca
 function _notaReloj(t){const e=document.getElementById('l-reloj-nota');if(e){e.textContent=t;e.style.display=t?'':'none';}}
 function _rellenarLog(x){
   const p=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=String(v).replace('.',',');};
-  p('l-dur',x.min);
+  p('l-dur',entrenoDur(x));
   const n=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=Math.round(v);};n('l-kcal',x.kcal);n('l-hr',x.hr);
   durHint();ajustarCinta(x);
 }
@@ -9428,7 +9642,7 @@ function ajustarCinta(x){
   const km=x.km?String(x.km).replace('.',','):'',cinta=esCintaLog();
   if(cinta){if(d.value===km)d.value='';}else if(!d.value)d.value=km;
   d.placeholder=cinta?'los de la cinta':'7,34 (opcional)';
-  _notaReloj('⌚ Rellenado con tu reloj. '+(cinta?`Pon los km de la cinta${km?` (el reloj estima ${km})`:''} y, si hubo pausas, sus minutos.`:'Revísalo: la duración incluye las pausas.'));
+  _notaReloj('⌚ Rellenado con tu reloj. '+(cinta?`Pon los km de la cinta${km?` (el reloj estima ${km})`:''} y, si hubo pausas, sus minutos.`:'Revísalo: la duración incluye las pausas.')+(x.seg?'':' El Atajo no ha mandado los segundos: añádelos tú.'));
 }
 /* v108 · Pide a Atalaya lo último y rellena el formulario abierto, sin salir de él. */
 async function traerReloj(b){
